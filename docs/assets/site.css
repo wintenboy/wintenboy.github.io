@@ -395,7 +395,6 @@ h2 {
   max-width: 100%;
   margin-block: -.12em;
   padding-block: .12em;
-  overflow: clip;
   overflow-wrap: anywhere;
   vertical-align: bottom;
 }

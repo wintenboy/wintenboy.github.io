@@ -78,12 +78,20 @@ def project_figure(visual, caption, alt, prefix, full_size):
     if not (SITE / file).is_file():
         raise FileNotFoundError(SITE / file)
     href = escape(prefix + file.as_posix())
+    src = href
+    load = 'loading="lazy"'
+    if filename := visual.get("preview_file"):
+        preview_file = file.with_name(Path(filename).name)
+        if not (SITE / preview_file).is_file():
+            raise FileNotFoundError(SITE / preview_file)
+        src = escape(prefix + preview_file.as_posix())
+        load = 'fetchpriority="high"'
     width, height = int(visual["width"]), int(visual["height"])
     preview = f' data-preview="{escape(visual["preview"])}"' if visual.get("preview") else ""
     return f'''
           <figure class="project-figure">
             <a class="project-visual" href="{href}"{preview}>
-              <img src="{href}" alt="{escape(alt)}" width="{width}" height="{height}" loading="lazy" decoding="async">
+              <img src="{src}" alt="{escape(alt)}" width="{width}" height="{height}" {load} decoding="async">
               <span class="project-visual-action">{escape(full_size)}</span>
             </a>
             <figcaption>{escape(caption)}</figcaption>

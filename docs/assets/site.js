@@ -82,12 +82,12 @@
   function animateTitle(title) {
     const byLetter = title.dataset.motionTitle === "letters";
     const tokens = titleTokens.get(title) ?? prepareTitle(title, byLetter);
-    const transform = byLetter ? "translateY(1.05em) rotate(7deg)" : "translateY(.88em)";
+    const transform = byLetter ? "translateY(.24em) rotate(2deg)" : "translateY(.20em)";
 
     tokens.forEach((token, index) => {
       token.getAnimations().forEach((animation) => animation.cancel());
       const animation = token.animate(
-        [{ transform, opacity: .25 }, { transform: "none", opacity: 1 }],
+        [{ transform, opacity: .72 }, { transform: "none", opacity: 1 }],
         {
           delay: Math.min(index * (byLetter ? 34 : 58), 310),
           duration: 470,

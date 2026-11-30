@@ -139,6 +139,7 @@
       "case_study": "Solideo’s municipal-service prototype. Conversation flow, regulation search, and human review of forms.",
       "visual": {
         "file": "solideo-cv-architecture.webp",
+        "preview_file": "solideo-cv-architecture-preview.webp",
         "width": 3573,
         "height": 2473,
         "alt": "The chat sends requests through input checks to the orchestrator, which calls the regulation search, memory, and forms agents."

@@ -216,6 +216,7 @@ def section_items(profile, section):
 
 def render_index(profile, labels, language):
     page = page_path(language)
+    prefix = "../" * len(page.parent.parts)
     blocks = []
     for section in SECTIONS:
         section_href = page_link(page, language, section)
@@ -242,9 +243,14 @@ def render_index(profile, labels, language):
             f'<p class="index-more">{anchor(labels["view_all"][section], section_href)}</p>'
             if len(items) > len(previews) else ""
         )
+        figure = ""
+        if section == "projects":
+            example = next((item for item in items if item["id"] == "posco"), None)
+            if example:
+                figure = figure_for(example, prefix, labels["full_size_label"])
         blocks.append(f'''<section id="{anchor_id}" class="content-section" aria-labelledby="{anchor_id}-title">
       <h2 id="{anchor_id}-title"><a href="{section_href}" data-motion-title="letters">{escape(title)}</a></h2>
-      <div><ul class="index-list"{list_id}>{"".join(previews)}</ul>{view_all}</div>
+      <div><ul class="index-list"{list_id}>{"".join(previews)}</ul>{view_all}{figure}</div>
     </section>''')
     return "\n    ".join(blocks)
 

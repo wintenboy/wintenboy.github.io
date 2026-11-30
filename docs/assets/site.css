@@ -47,9 +47,14 @@ a:hover { text-decoration-thickness: 2px; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
 
 @media (hover: hover) and (pointer: fine) and (forced-colors: none) {
-  body { cursor: url("brush-cursor.png") 5 5, auto; }
-  :where(a[href], button, summary, select) { cursor: pointer; }
-  :where(p, figcaption, input, textarea, [contenteditable="true"]) { cursor: text; }
+  body {
+    --brush-action: url("brush-cursor-active.png") 5 5;
+    --brush-zoom: var(--brush-action), zoom-in;
+    cursor: url("brush-cursor.png") 5 5, auto;
+  }
+
+  :where(a[href], button, summary, select, [role="button"]) { cursor: var(--brush-action), pointer; }
+  :where(input, textarea, [contenteditable="true"]) { cursor: text; }
 }
 
 .brush-canvas {

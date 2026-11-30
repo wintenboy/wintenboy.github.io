@@ -46,7 +46,7 @@
   border: 1px solid var(--line);
   border-radius: 8px;
   background: #f1f0ec;
-  cursor: zoom-in;
+  cursor: var(--brush-zoom, zoom-in);
 }
 
 .project-visual:hover {

@@ -247,6 +247,8 @@ html[lang="ko"] .name-word + .name-word { margin-inline-start: 0; }
     animation: name-roll 680ms var(--motion-ease) backwards;
     animation-delay: calc(var(--word-index) * 82ms);
   }
+
+  .intro.reset-name .name-word > span { animation: none; }
 }
 
 @keyframes name-roll {
@@ -368,6 +370,18 @@ h2 {
   letter-spacing: -.053em;
 }
 
+.type-word {
+  display: inline-block;
+  max-width: 100%;
+  margin-block: -.12em;
+  padding-block: .12em;
+  overflow: clip;
+  overflow-wrap: anywhere;
+  vertical-align: bottom;
+}
+
+.type-token { display: inline-block; max-width: 100%; }
+
 .records {
   margin: 0;
   padding: 0;
@@ -468,7 +482,6 @@ html[lang="ko"] .route-heading h1 { letter-spacing: -.042em; }
 .article-body section { scroll-margin-top: 96px; }
 
 @media (prefers-reduced-motion: no-preference) {
-  .home-index .section-title-entered:not(:focus-within),
   .route-heading h1 { animation: page-arrival 420ms var(--motion-ease) backwards; }
 }
 

@@ -32,14 +32,84 @@
 
   if (!("IntersectionObserver" in window)) return;
 
-  const observer = new IntersectionObserver((entries) => {
-    for (const { target, isIntersecting, intersectionRatio } of entries) {
-      if (!isIntersecting || intersectionRatio < .4) continue;
-      observer.unobserve(target);
-      if (!reduce.matches && target.getBoundingClientRect().top >= 0) {
-        target.classList.add("section-title-entered");
+  const intro = document.querySelector(".intro");
+  const name = intro?.querySelector("h1");
+  if (name) {
+    let leftView = false;
+    const nameObserver = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) leftView = true;
+      if (entry.intersectionRatio < .7 || !leftView) return;
+      leftView = false;
+      if (reduce.matches) return;
+      intro.classList.add("reset-name");
+      // Commit the animation reset before replaying the word roll.
+      void name.offsetWidth;
+      intro.classList.remove("reset-name");
+    }, { threshold: [0, .7] });
+    nameObserver.observe(name);
+  }
+
+  if (!Element.prototype.animate) return;
+  const titleTokens = new WeakMap();
+  const activeAnimations = new Set();
+
+  function prepareTitle(title, byLetter) {
+    const label = title.textContent.trim();
+    const visual = document.createElement("span");
+    visual.setAttribute("aria-hidden", "true");
+    const tokens = [];
+
+    for (const word of label.split(/\s+/)) {
+      if (tokens.length) visual.append(" ");
+      const group = document.createElement("span");
+      group.className = "type-word";
+      for (const text of byLetter ? Array.from(word) : [word]) {
+        const token = document.createElement("span");
+        token.className = "type-token";
+        token.textContent = text;
+        group.append(token);
+        tokens.push(token);
       }
+      visual.append(group);
     }
-  }, { threshold: .4, rootMargin: "0px 0px -8% 0px" });
-  document.querySelectorAll(".home-index h2").forEach((heading) => observer.observe(heading));
+
+    title.setAttribute("aria-label", label);
+    title.replaceChildren(visual);
+    titleTokens.set(title, tokens);
+    return tokens;
+  }
+
+  function animateTitle(title) {
+    const byLetter = title.dataset.motionTitle === "letters";
+    const tokens = titleTokens.get(title) ?? prepareTitle(title, byLetter);
+    const transform = byLetter ? "translateY(1.05em) rotate(7deg)" : "translateY(.88em)";
+
+    tokens.forEach((token, index) => {
+      token.getAnimations().forEach((animation) => animation.cancel());
+      const animation = token.animate(
+        [{ transform, opacity: .25 }, { transform: "none", opacity: 1 }],
+        {
+          delay: Math.min(index * (byLetter ? 34 : 58), 310),
+          duration: 470,
+          easing: "cubic-bezier(.22, 1, .36, 1)",
+          fill: "backwards"
+        }
+      );
+      activeAnimations.add(animation);
+      const done = () => activeAnimations.delete(animation);
+      animation.finished.then(done, done);
+    });
+  }
+
+  reduce.addEventListener("change", () => {
+    if (reduce.matches) activeAnimations.forEach((animation) => animation.cancel());
+  });
+
+  const titleObserver = new IntersectionObserver((entries) => {
+    if (reduce.matches) return;
+    for (const { target, isIntersecting, intersectionRatio } of entries) {
+      if (isIntersecting && intersectionRatio >= .18) animateTitle(target);
+    }
+  }, { threshold: .18, rootMargin: "0px 0px -12% 0px" });
+  document.querySelectorAll("[data-motion-title]").forEach((heading) => titleObserver.observe(heading));
 })();

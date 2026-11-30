@@ -151,7 +151,7 @@ def translate_profile(profile, translation):
 
 def asset_version():
     digest = sha256()
-    for file in ("site.css", "projects.css", "site.js"):
+    for file in ("site.css", "projects.css", "site.js", "brush.js", "brush-cursor.png"):
         digest.update((SITE / "assets" / file).read_bytes())
     return digest.hexdigest()[:12]
 

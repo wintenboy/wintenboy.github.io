@@ -9,26 +9,54 @@
   transform: translateY(-50%) scale(1.02);
 }
 
+.home-page .contact-card {
+  padding: 0;
+}
+
+.home-page .contact-card .unnest-logo {
+  width: min(73%, 148px);
+  height: auto;
+  filter: invert(1);
+}
+
+.home-page .site-header__inner {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  row-gap: 5px;
+}
+
+.home-page .site-header__inner .nav-pill {
+  justify-self: start;
+}
+
 .wb-archive-links {
+  grid-column: 1 / -1;
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 7px;
-  margin-top: 18px;
-  padding: 8px 0 12px;
-  border-top: 1px solid #dce1d9;
+  gap: 2px 5px;
   font-size: 14px;
+  line-height: 1.25;
 }
 
 .wb-archive-links a {
   display: block;
-  border-radius: 6px;
-  padding: 6px 8px;
+  padding: 8px 9px;
+  border-radius: 8px;
   color: #415248;
 }
 
 .wb-archive-links a:hover,
 .wb-archive-links a:focus-visible {
   background: #e8ede6;
+}
+
+.wb-archive-links a:focus-visible {
+  outline: 2px solid #495e50;
+  outline-offset: 1px;
+}
+
+.home-page .home-shell {
+  padding-top: clamp(16px, 2vw, 24px);
 }
 
 .home-page .clients-card {

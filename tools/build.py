@@ -11,7 +11,7 @@ import subprocess
 from tempfile import TemporaryDirectory
 
 from reference_site import SITE_URL as PORTFOLIO_URL
-from reference_site import render_reference_site, scholar_url
+from reference_site import render_portfolio_header, render_reference_site, scholar_url
 
 ROOT = Path(__file__).resolve().parents[1]
 SITE = ROOT / "docs"
@@ -350,6 +350,7 @@ def render_education(profile, labels, details):
         )
     return template.substitute(
         name=escape(profile["name"]),
+        portfolio_header=render_portfolio_header("education"),
         degrees="\n".join(degrees),
         experience_title=escape(labels["experience_label"]),
         experience=timeline(profile["experience"]),
@@ -371,6 +372,7 @@ def render_academic_document(template, name, route, title, description, body):
         title=escape(f"{title} | {name}"),
         description=escape(description),
         canonical=escape(f"{PORTFOLIO_URL}/{route}/"),
+        portfolio_header=render_portfolio_header(route),
         body=body,
         related_links=links,
     )
@@ -563,7 +565,7 @@ def render_site(profile, copy):
     details = copy[language]
     pages = {
         SITE / page_path(language, route): document
-        for route, document in render_reference_site(profile, labels, details).items()
+        for route, document in render_reference_site(profile, details).items()
     }
     academic = Template((ROOT / "site/research.template.html").read_text(encoding="utf-8"))
     pages.update(

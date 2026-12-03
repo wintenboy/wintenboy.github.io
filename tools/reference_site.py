@@ -135,7 +135,37 @@ def canvas_art():
     }
 
 
-def render_reference_site(profile, labels, details):
+def render_portfolio_header(route):
+    destinations = (
+        ("", "Home"),
+        ("canvas", "Canvas"),
+        ("work", "Work"),
+        ("education", "Education"),
+        ("research", "Research"),
+        ("patents", "Patents"),
+        ("teaching", "Teaching"),
+    )
+    section = route.split("/", 1)[0]
+    links = []
+    for slug, label in destinations:
+        href = f"/{slug}/" if slug else "/"
+        current = ""
+        if slug == section:
+            page = "page" if slug == route else "location"
+            current = f' aria-current="{page}"'
+        links.append(f'<a class="nav-link" href="{href}"{current}>{label}</a>')
+
+    return (
+        '<header class="site-header portfolio-header" aria-label="Primary navigation">'
+        '<div class="site-header__inner"><nav class="nav-pill portfolio-nav" aria-label="Portfolio pages">'
+        + "".join(links)
+        + '</nav><a class="download-cv portfolio-cv" href="/cv/seungyeol-ryu-cv.pdf"'
+        ' download="Seungyeol-Ryu-CV.pdf" aria-label="Download CV as PDF">'
+        '<span class="portfolio-cv__verb">Download&nbsp;</span>CV</a></div></header>'
+    )
+
+
+def render_reference_site(profile, details):
     keys = ("home", "canvas", "work", "case-card", "case-dialog")
     templates = {key: (FRONTEND / f"{key}.html").read_text(encoding="utf-8") for key in keys}
     name = profile["name"]
@@ -158,13 +188,11 @@ def render_reference_site(profile, labels, details):
     common = {
         "LANG": "en",
         "NAME": escape(name),
-        "HOME": "/",
         "CANVAS": "/canvas/",
         "WORK": "/work/",
         "EDUCATION": "/education/",
         "RESEARCH": "/research/",
         "PORTRAIT": "/assets/portrait.webp",
-        "CV_LABEL": "Download CV as PDF",
         "CANVAS_LABEL": "Explore Canvas",
         "INTRO": f'<span class="hero-greeting">Hello, I’m</span> <span class="hero-full-name">{escape(name)}</span>',
         "INTRO_LINE_MARKUP": "<p>I research and build<br>industrial AI systems</p>",
@@ -189,11 +217,6 @@ def render_reference_site(profile, labels, details):
         "WORK_TITLE": "Selected work",
         "WORK_INTRO": "A closer look at my projects in industrial data and applied AI.",
     }
-    archive = "".join(
-        f'<a href="/{key}/">{escape(labels[key + "_label"])}</a>'
-        for key in ("education", "research", "patents", "teaching")
-    )
-    common["ARCHIVE_LINKS"] = f'<nav class="wb-archive-links" aria-label="Academic pages">{archive}</nav>'
     common.update(canvas_art())
     work, cases = work_content(templates, projects, details, name)
     work_title = f"Selected work | {name}"
@@ -207,6 +230,7 @@ def render_reference_site(profile, labels, details):
             "PAGE_TITLE": escape(title),
             "DESCRIPTION": escape(description),
             "CANONICAL": SITE_URL + url,
+            "PORTFOLIO_HEADER": render_portfolio_header(route),
         })
         if template == "home":
             style = '<style>.hero-actions .fight-button{text-decoration:none}.hero-avatar{object-fit:cover;object-position:center 24%}</style>'

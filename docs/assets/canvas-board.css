@@ -1,5 +1,6 @@
 .canvas-page {
   --canvas-gutter: clamp(16px, 3vw, 42px);
+  --canvas-intro-top: max(66px, calc(env(safe-area-inset-top) + 54px));
   --canvas-board-top: max(110px, calc(env(safe-area-inset-top) + 96px));
 }
 
@@ -28,7 +29,7 @@
 .canvas-intro {
   position: fixed;
   z-index: 49;
-  inset-block-start: max(66px, calc(env(safe-area-inset-top) + 54px));
+  inset-block-start: var(--canvas-intro-top);
   inset-inline: var(--canvas-gutter);
   display: flex;
   align-items: baseline;
@@ -124,6 +125,11 @@
 }
 
 @media (max-width: 639px) {
+  .canvas-page {
+    --canvas-intro-top: max(103px, calc(env(safe-area-inset-top) + 87px));
+    --canvas-board-top: max(147px, calc(env(safe-area-inset-top) + 131px));
+  }
+
   .canvas-shell .canvas-stage {
     height: 100dvh;
     min-height: 100svh;

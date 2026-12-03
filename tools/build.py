@@ -10,6 +10,9 @@ from string import Template
 import subprocess
 from tempfile import TemporaryDirectory
 
+from reference_site import SITE_URL as PORTFOLIO_URL
+from reference_site import render_reference_site, scholar_url
+
 ROOT = Path(__file__).resolve().parents[1]
 SITE = ROOT / "docs"
 PDF = Path("cv/seungyeol-ryu-cv.pdf")
@@ -29,6 +32,18 @@ ENGLISH_LABELS = {
     "cv_label": "CV",
     "portrait_label": "Portrait of Seungyeol Ryu",
     "full_size_label": "View full size",
+    "specimen": {
+        "title": "Tracing the edge of a steel plate",
+        "summary": "A schematic of how a rolling-line image becomes an input to a warping prediction.",
+        "instructions": "Click or press Enter to change the step. Drag or use the arrow keys to move the plate.",
+        "action": "Next analysis step",
+        "project_label": "View the POSCO project",
+        "steps": [
+            ["Rolling-line image", "Start with a frame showing the steel plate."],
+            ["Lower contour", "Trace the plate’s lower edge to describe its shape."],
+            ["Warping prediction", "Use the extracted shape to help forecast warping two passes ahead."],
+        ],
+    },
     "top_label": "Back to top",
     "patent_record_label": "Patent record",
     "co_inventor_label": "Co-inventor",
@@ -98,26 +113,41 @@ def project_figure(visual, caption, alt, prefix, full_size):
           </figure>'''
 
 
-def figure_for(item, prefix, full_size):
+def project_visual(item):
     if visual := item.get("visual"):
-        alt = item.get("visual_alt", visual["alt"])
         if filename := item.get("visual_file"):
-            visual = {**visual, "file": filename}
+            return {**visual, "file": filename}
+        return visual
+    return None
+
+
+def figure_for(item, prefix, full_size):
+    if visual := project_visual(item):
+        alt = item.get("visual_alt", visual["alt"])
         return project_figure(visual, item["caption"], alt, prefix, full_size)
     return ""
 
 
-def project_record(item, href, prefix, full_size):
+def project_record(item, href, prefix):
     metadata = f'{item["role"]}, {item["organization"]}'
-    figure = figure_for(item, prefix, full_size)
-    return f'''<li class="project">
+    cover = ""
+    if visual := project_visual(item):
+        filename = visual.get("preview_file", visual["file"])
+        asset = Path("assets/projects") / Path(filename).name
+        if not (SITE / asset).is_file():
+            raise FileNotFoundError(SITE / asset)
+        kind = escape(visual.get("preview", ""))
+        cover = f'''<div class="project-cover" data-preview="{kind}">
+            <img src="{escape(prefix + asset.as_posix())}" alt="" loading="lazy" decoding="async">
+          </div>'''
+    return f'''<li class="project"><a class="project-card" href="{escape(href)}">{cover}
           <div class="project-copy">
             <p class="metadata">{escape(metadata)}</p>
-            <h2><a href="{escape(href)}" data-motion-title="words">{escape(item["name"])}</a></h2>
+            <h2>{escape(item["name"])}</h2>
             <p class="project-date">{escape(item["period"])}</p>
             <p class="summary">{escape(item["summary"])}</p>
-          </div>{figure}
-        </li>'''
+          </div>
+        </a></li>'''
 
 
 def entry_info(section, item, labels):
@@ -159,7 +189,7 @@ def translate_profile(profile, translation):
 
 def asset_version():
     digest = sha256()
-    for file in ("site.css", "projects.css", "site.js", "brush.js", "brush-cursor.png", "brush-cursor-active.png"):
+    for file in ("site.css", "projects.css", "site.js"):
         digest.update((SITE / "assets" / file).read_bytes())
     return digest.hexdigest()[:12]
 
@@ -199,7 +229,7 @@ def render_shell(template, profile, labels, language, version, route, title, des
         english_current=' aria-current="page"' if language == "en" else "",
         korean_current=' aria-current="page"' if language == "ko" else "",
         page_title=escape(title),
-        korean_name=escape(profile["korean_name"]),
+        display_name=escape(profile["korean_name"] if language == "ko" else profile["name"]),
         home_href=escape("#top" if not route else page_link(page, language)),
         navigation="\n        ".join(navigation),
         description=escape(description),
@@ -216,9 +246,8 @@ def section_items(profile, section):
 
 def render_index(profile, labels, language):
     page = page_path(language)
-    prefix = "../" * len(page.parent.parts)
     blocks = []
-    for section in SECTIONS:
+    for section in ("research", "projects", "education", "patents", "teaching"):
         section_href = page_link(page, language, section)
         title = labels["profile_label"] if section == "education" else labels[section + "_label"]
         items = section_items(profile, section)
@@ -243,19 +272,29 @@ def render_index(profile, labels, language):
             f'<p class="index-more">{anchor(labels["view_all"][section], section_href)}</p>'
             if len(items) > len(previews) else ""
         )
-        figure = ""
-        if section == "projects":
-            example = next((item for item in items if item["id"] == "posco"), None)
-            if example:
-                figure = figure_for(example, prefix, labels["full_size_label"])
         blocks.append(f'''<section id="{anchor_id}" class="content-section" aria-labelledby="{anchor_id}-title">
-      <h2 id="{anchor_id}-title"><a href="{section_href}" data-motion-title="letters">{escape(title)}</a></h2>
-      <div><ul class="index-list"{list_id}>{"".join(previews)}</ul>{view_all}{figure}</div>
+      <h2 id="{anchor_id}-title"><a href="{section_href}">{escape(title)}</a></h2>
+      <ul class="index-list"{list_id}>{"".join(previews)}</ul>{view_all}
     </section>''')
     return "\n    ".join(blocks)
 
 
-def render_home(template, profile, labels, language):
+def render_specimen(template, profile, labels, language):
+    if not any(item["id"] == "posco" for item in profile["projects"]):
+        return ""
+    copy = labels["specimen"]
+    steps = []
+    for index, (name, note) in enumerate(copy["steps"]):
+        hidden = " hidden" if index else ""
+        steps.append(f'<p{hidden}><strong>{escape(name)}</strong> {escape(note)}</p>')
+    return template.substitute(
+        **{key: escape(value) for key, value in copy.items() if key != "steps"},
+        project_href=escape(page_link(page_path(language), language, "projects/posco")),
+        steps="\n      ".join(steps),
+    )
+
+
+def render_home(template, profile, labels, language, specimen):
     korean = language == "ko"
     social_links = "\n".join(anchor(item["label"], item["href"]) for item in profile["links"])
     current_roles = [
@@ -267,19 +306,15 @@ def render_home(template, profile, labels, language):
                      else f'{profile["role"]} at {profile["university"]}')
     current_roles.append(f'<li>{escape(academic_role)}</li>')
     name = profile["korean_name"] if korean else profile["name"]
-    animated_name = ("" if korean else " ").join(
-        f'<span class="name-word" style="--word-index: {index}"><span>{escape(word)}</span></span>'
-        for index, word in enumerate(list(name) if korean else name.split())
-    )
     return template.substitute(
         asset_prefix="../" if korean else "",
         name=escape(name),
-        animated_name=animated_name,
         current_roles="\n".join(current_roles),
         bio=escape(profile["bio"]),
         social_links=social_links,
         cv_label=escape(labels["cv_label"]),
         portrait_label=escape(labels["portrait_label"]),
+        specimen=render_specimen(specimen, profile, labels, language),
         index=render_index(profile, labels, language),
     )
 
@@ -288,7 +323,7 @@ def article_sections(sections):
     parts = []
     for heading, *paragraphs in sections:
         content = "".join(f"<p>{escape(p)}</p>" for p in paragraphs)
-        parts.append(f'<section><h2 data-motion-title="words">{escape(heading)}</h2>{content}</section>')
+        parts.append(f'<section><h2>{escape(heading)}</h2>{content}</section>')
     return "\n".join(parts)
 
 
@@ -298,27 +333,203 @@ def route_heading(title, meta="", reference="", back=""):
     return f'<header class="route-heading">{back}<h1>{escape(title)}</h1>{meta_html}{ref_html}</header>'
 
 
+def render_education(profile, labels, details):
+    template = Template((ROOT / "site/education.template.html").read_text(encoding="utf-8"))
+    logos = {
+        "Yonsei University": "yonsei.png",
+        "The Catholic University of Korea": "catholic.png",
+    }
+    degrees = []
+    for entry in profile["education"]:
+        mark = logos.get(entry["name"])
+        logo = f'<img class="academic-mark" src="/assets/canvas-logos/{mark}" alt="">' if mark else ""
+        degrees.append(
+            f'<li class="academic-degree"><p class="academic-period">{escape(entry["period"])}</p>'
+            f'{logo}<h2>{escape(entry["name"])}</h2>'
+            f'<p class="academic-program">{escape(entry["detail"])}</p></li>'
+        )
+    return template.substitute(
+        name=escape(profile["name"]),
+        degrees="\n".join(degrees),
+        experience_title=escape(labels["experience_label"]),
+        experience=timeline(profile["experience"]),
+        notes=article_sections(details["education"]),
+    )
+
+
+def render_academic_document(template, name, route, title, description, body):
+    section = route.split("/", 1)[0]
+    related = (
+        ("education", "Research experience", "/education/#experience"),
+        ("research", "Research", "/research/"),
+        ("work", "Projects", "/work/"),
+        ("patents", "Patents", "/patents/"),
+        ("teaching", "Teaching", "/teaching/"),
+    )
+    links = "\n      ".join(anchor(label, href) for key, label, href in related if key != section)
+    return template.substitute(
+        title=escape(f"{title} | {name}"),
+        description=escape(description),
+        canonical=escape(f"{PORTFOLIO_URL}/{route}/"),
+        body=body,
+        related_links=links,
+    )
+
+
+def render_academic_records(template, profile, labels, details, section):
+    name = profile["name"]
+    title = labels[f"{section}_label"]
+    patents = section == "patents"
+    introduction = (
+        "Patent records for review analysis, caregiver matching, and care recommendations."
+        if patents else
+        "Teaching assistantships in machine learning and industrial engineering at Yonsei University."
+    )
+    back_label = "All patents" if patents else "All courses"
+    more_label = "Read overview" if patents else "Course details"
+    pages = {}
+    records = []
+
+    for item in section_items(profile, section):
+        slug = item["id"]
+        route = f"{section}/{slug}"
+        heading = escape(item["name"])
+        period = escape(item["period"])
+        if patents:
+            category = escape(item["status"])
+            code = escape(item["number"])
+            description = item["title"]
+            source = anchor(item.get("link_label", labels["patent_record_label"]), item["href"])
+        else:
+            category = escape(item["institution"])
+            code = escape(item["code"])
+            description = item["role"]
+            source = ""
+
+        caption = escape(description)
+        overview = anchor(more_label, f"/{route}/")
+        records.append(f'''<li><article class="academic-record">
+          <div class="academic-record__meta">
+            <p>{category}</p>
+            <p class="academic-record__period">{period}</p>
+          </div>
+          <div class="academic-record__body">
+            <p class="academic-record__code">{code}</p>
+            <h2>{heading}</h2>
+            <p class="academic-record__caption">{caption}</p>
+            <div class="publication-links">{overview}{source}</div>
+          </div>
+        </article></li>''')
+
+        source_link = f'\n            <div class="publication-links">{source}</div>' if source else ""
+        body = f'''<article class="research-detail">
+          <a class="research-return" href="/{section}/">← {back_label}</a>
+          <header>
+            <p class="publication-kind"><span>{category}</span><span>{period}</span></p>
+            <h1>{heading}</h1>
+            <p class="academic-record__code">{code}</p>
+            <p class="publication-summary">{caption}</p>{source_link}
+          </header>
+          <div class="research-article-body">{article_sections(details[slug])}</div>
+        </article>'''
+        pages[route] = render_academic_document(template, name, route, item["name"], description, body)
+
+    index_body = f'''<header class="research-mast">
+      <div class="research-mast__row"><h1>{escape(title)}</h1></div>
+      <p class="research-deck">{escape(introduction)}</p>
+    </header>
+    <ul class="academic-record-list" role="list">{"".join(records)}</ul>'''
+    pages[section] = render_academic_document(template, name, section, title, introduction, index_body)
+    return pages
+
+
+
+def render_research(template, profile, details):
+    covers = {
+        "surface-defect-detection": ("record.webp", "inspection"),
+        "informs-2026": ("research.webp", "timeseries"),
+    }
+    name = profile["name"]
+    introduction = "I study how models learn from noisy industrial data and how to choose a classifier for each time series."
+
+    pages = {}
+    cards = []
+    for item in section_items(profile, "research"):
+        slug = item["id"]
+        title = item["title"]
+        route = f"research/{slug}"
+        year = escape(item["year"])
+        kind = (
+            f'<p class="publication-kind"><span>{escape(item["type"])}</span>'
+            f'<time datetime="{year}">{year}</time></p>'
+        )
+        citation = (
+            f'<p class="publication-citation"><cite>{escape(item["venue"])}</cite>'
+            f' <span>· {escape(item["details"])}</span></p>'
+        )
+        summary = f'<p class="publication-summary">{escape(item["summary"])}</p>' if item["summary"] else ""
+        source = anchor(item["link_label"], item["href"]) if item["href"] else ""
+        cover = ""
+        if slug in covers:
+            filename, subject = covers[slug]
+            cover = (
+                f'<div class="publication-cover publication-cover--{subject}">'
+                f'<img alt="" decoding="async" src="/assets/portfolio-art/{filename}"></div>'
+            )
+        card_links = anchor("Read overview", f"/{route}/") + source
+        cards.append(f'''<li><article class="publication-card{" has-cover" if cover else ""}">
+          {cover}
+          <div class="publication-card__text">
+            {kind}
+            <h2>{escape(title)}</h2>
+            {citation}
+            {summary}
+            <div class="publication-links">{card_links}</div>
+          </div>
+        </article></li>''')
+
+        credit = f'{item["credit"]} · {item["role"]}'
+        detail_links = f'<div class="publication-links">{source}</div>' if source else ""
+        detail_body = f'''<article class="research-detail">
+          <a class="research-return" href="/research/">← All research</a>
+          <header>
+            {kind}
+            <h1>{escape(title)}</h1>
+            {citation}
+            <p class="publication-credit">{escape(credit)}</p>
+            {summary}
+            {detail_links}
+          </header>
+          <div class="research-article-body">{article_sections(details[slug])}</div>
+        </article>'''
+        pages[route] = render_academic_document(template, name, route, title, item["summary"], detail_body)
+
+    index_body = f'''<header class="research-mast">
+      <div class="research-mast__row">
+        <h1>Research</h1>
+        <a class="research-scholar" href="{escape(scholar_url(profile))}" target="_blank" rel="noopener noreferrer">Google Scholar <span aria-hidden="true">↗</span></a>
+      </div>
+      <p class="research-deck">{escape(introduction)}</p>
+    </header>
+    <ul class="publication-list" role="list" aria-label="Publications and talks">{"".join(cards)}</ul>'''
+    pages["research"] = render_academic_document(template, name, "research", "Research", introduction, index_body)
+    return pages
+
+
 def render_section(profile, labels, language, section, details):
     page = page_path(language, section)
-    title = labels["profile_label"] if section == "education" else labels[section + "_label"]
+    title = labels[section + "_label"]
     heading = route_heading(title)
-    if section == "education":
-        content = f'''<div class="article-body">
-        <section><h2>{escape(labels["education_label"])}</h2><ul class="records">{timeline(profile["education"])}</ul></section>
-        <section id="experience"><h2>{escape(labels["experience_label"])}</h2><ul class="records">{timeline(profile["experience"])}</ul></section>
-        {article_sections(details["education"])}
-      </div>'''
-    else:
-        rows = []
-        for item in section_items(profile, section):
-            href = page_link(page, language, f'{section}/{item["id"]}')
-            if section == "projects":
-                rows.append(project_record(item, href, "../" * len(page.parent.parts), labels["full_size_label"]))
-            else:
-                name, date, meta, summary, reference = entry_info(section, item, labels)
-                rows.append(record(name, date, meta, summary, reference, href))
-        list_class = "project-records" if section == "projects" else "records"
-        content = f'<ul class="{list_class}">{"".join(rows)}</ul>'
+    rows = []
+    for item in section_items(profile, section):
+        href = page_link(page, language, f'{section}/{item["id"]}')
+        if section == "projects":
+            rows.append(project_record(item, href, "../" * len(page.parent.parts)))
+        else:
+            name, date, meta, summary, reference = entry_info(section, item, labels)
+            rows.append(record(name, date, meta, summary, reference, href))
+    list_class = "project-records" if section == "projects" else "records"
+    content = f'<ul class="{list_class}">{"".join(rows)}</ul>'
     return title, f'<div class="section-page">{heading}{content}</div>'
 
 
@@ -334,28 +545,58 @@ def render_detail(item, labels, language, section, details):
     return route, title, lead, body
 
 
-def render_site(profile, translation, copy):
+def redirect(href):
+    url = escape(href)
+    return f'''<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="refresh" content="0;url={url}">
+<link rel="canonical" href="{url}"><title>Redirecting</title></head>
+<body><a href="{url}">Continue to the portfolio</a></body></html>
+'''
+
+
+def render_site(profile, copy):
     shell = Template((ROOT / "site/index.template.html").read_text(encoding="utf-8"))
-    home = Template((ROOT / "site/home.template.html").read_text(encoding="utf-8"))
     version = asset_version()
-    pages = {}
-    for language in ("en", "ko"):
-        local = translate_profile(profile, translation) if language == "ko" else profile
-        labels = {**ENGLISH_LABELS, **translation["labels"]} if language == "ko" else ENGLISH_LABELS
-        details = copy[language]
-        name = local["korean_name"] if language == "ko" else local["name"]
-        routes = [("", name, local["bio"], render_home(home, local, labels, language))]
-        for section in SECTIONS:
-            title, body = render_section(local, labels, language, section, details)
-            routes.append((section, title, f"{name} · {title}", body))
-            if section != "education":
-                routes.extend(render_detail(item, labels, language, section, details)
-                              for item in section_items(local, section))
-        for route, title, description, body in routes:
-            pages[SITE / page_path(language, route)] = render_shell(
-                shell, local, labels, language, version, route, f"{title} | {name}" if route else name,
-                description or f"{name} · {title}", body,
-            )
+    language = "en"
+    labels = ENGLISH_LABELS
+    name = profile["name"]
+    details = copy[language]
+    pages = {
+        SITE / page_path(language, route): document
+        for route, document in render_reference_site(profile, labels, details).items()
+    }
+    academic = Template((ROOT / "site/research.template.html").read_text(encoding="utf-8"))
+    pages.update(
+        (SITE / page_path(language, route), document)
+        for route, document in render_research(academic, profile, details).items()
+    )
+    routes = []
+    for section in SECTIONS:
+        if section == "research":
+            continue
+        if section in ("patents", "teaching"):
+            records = render_academic_records(academic, profile, labels, details, section)
+            pages.update((SITE / page_path(language, route), document) for route, document in records.items())
+            continue
+        if section == "education":
+            pages[SITE / page_path(language, section)] = render_education(profile, labels, details)
+            continue
+        if section == "projects":
+            pages[SITE / page_path(language, section)] = redirect("/work/")
+            for item in profile["projects"]:
+                slug = item["id"]
+                pages[SITE / page_path(language, f"projects/{slug}")] = redirect(f"/work/{slug}/")
+            continue
+        title, body = render_section(profile, labels, language, section, details)
+        routes.append((section, title, f"{name} · {title}", body))
+        routes.extend(render_detail(item, labels, language, section, details)
+                      for item in section_items(profile, section))
+    for route, title, description, body in routes:
+        pages[SITE / page_path(language, route)] = render_shell(
+            shell, profile, labels, language, version, route, f"{title} | {name}",
+            description or f"{name} · {title}", body,
+        )
+    pages[SITE / "ko/index.html"] = redirect("/")
     return pages
 
 
@@ -365,9 +606,8 @@ def main():
     parser.add_argument("--site-only", action="store_true", help="Build the site without recompiling the CV.")
     args = parser.parse_args()
     profile = json.loads((ROOT / "content/profile.json").read_text(encoding="utf-8"))
-    korean = json.loads((ROOT / "content/profile.ko.json").read_text(encoding="utf-8"))
     details = json.loads((ROOT / "content/details.json").read_text(encoding="utf-8"))
-    pages = render_site(profile, korean, details)
+    pages = render_site(profile, details)
     if not args.site_only:
         compiler = args.typst or shutil.which("typst")
         if compiler is None:

@@ -1,0 +1,182 @@
+[
+  {
+    "id": "canvas-logo-yonsei",
+    "src": "/assets/canvas-logos/yonsei.png",
+    "alt": "Yonsei University logo",
+    "initialX": -173,
+    "initialY": 38,
+    "width": 158,
+    "height": 62,
+    "rotation": 0
+  },
+  {
+    "id": "canvas-logo-sk-hynix",
+    "src": "/assets/canvas-logos/sk-hynix.jpg",
+    "alt": "SK hynix logo",
+    "initialX": 181,
+    "initialY": 7,
+    "width": 142,
+    "height": 68,
+    "rotation": 1.4
+  },
+  {
+    "id": "canvas-ecopro",
+    "src": "/assets/portfolio-art/ecopro.webp",
+    "alt": "Illustration of a cathode material sample for the EcoPro BM project",
+    "initialX": 134,
+    "initialY": 82,
+    "width": 219,
+    "height": 152,
+    "rotation": 4
+  },
+  {
+    "id": "canvas-posco",
+    "src": "/assets/portfolio-art/posco.webp",
+    "alt": "Illustration of hot rolling for the POSCO project",
+    "initialX": -117,
+    "initialY": 124,
+    "width": 272,
+    "height": 191,
+    "rotation": -3.3
+  },
+  {
+    "id": "canvas-logo-ecopro",
+    "src": "/assets/canvas-logos/ecopro.jpg",
+    "alt": "EcoPro BM logo",
+    "initialX": 164,
+    "initialY": 191,
+    "width": 132,
+    "height": 61,
+    "rotation": 0
+  },
+  {
+    "id": "canvas-solideo",
+    "src": "/assets/portfolio-art/solideo.webp",
+    "alt": "Solideo municipal services concept",
+    "initialX": 139,
+    "initialY": 261,
+    "width": 223,
+    "height": 157,
+    "rotation": 3.4
+  },
+  {
+    "id": "canvas-logo-posco",
+    "src": "/assets/canvas-logos/posco.png",
+    "alt": "POSCO logo",
+    "initialX": -185,
+    "initialY": 288,
+    "width": 135,
+    "height": 61,
+    "rotation": 0
+  },
+  {
+    "id": "canvas-experience",
+    "src": "/assets/portfolio-art/experience.webp",
+    "alt": "Illustration of an industrial engineering research workspace",
+    "initialX": -118,
+    "initialY": 388,
+    "width": 238,
+    "height": 157,
+    "rotation": 2.6
+  },
+  {
+    "id": "canvas-logo-solideo",
+    "src": "/assets/canvas-logos/solideo.png",
+    "alt": "Solideo logo",
+    "initialX": 85,
+    "initialY": 388,
+    "width": 128,
+    "height": 61,
+    "rotation": 0
+  },
+  {
+    "id": "canvas-logo-catholic",
+    "src": "/assets/canvas-logos/catholic.png",
+    "alt": "The Catholic University of Korea logo",
+    "initialX": -136,
+    "initialY": 492,
+    "width": 164,
+    "height": 65,
+    "rotation": 0
+  },
+  {
+    "id": "canvas-research",
+    "src": "/assets/portfolio-art/research.webp",
+    "alt": "Steel surfaces and time-series data",
+    "initialX": 105,
+    "initialY": 514,
+    "width": 260,
+    "height": 178,
+    "rotation": -3.9
+  },
+  {
+    "id": "canvas-portrait",
+    "src": "/assets/portfolio-art/canvas-portrait.webp",
+    "alt": "Steel edge under blue inspection light",
+    "initialX": -173,
+    "initialY": 648,
+    "width": 140,
+    "height": 212,
+    "rotation": -5
+  },
+  {
+    "id": "canvas-topics",
+    "src": "/assets/portfolio-art/topics.webp",
+    "alt": "Illustrative laboratory readouts",
+    "initialX": 107,
+    "initialY": 753,
+    "width": 228,
+    "height": 165,
+    "rotation": 4.5
+  },
+  {
+    "id": "canvas-wide",
+    "src": "/assets/portfolio-art/canvas-wide.webp",
+    "alt": "Machine-vision equipment on a rolling line",
+    "initialX": -109,
+    "initialY": 931,
+    "width": 255,
+    "height": 156,
+    "rotation": 2
+  },
+  {
+    "id": "canvas-care-products",
+    "src": "/assets/portfolio-art/care-products.webp",
+    "alt": "Care products in a home setting",
+    "initialX": 150,
+    "initialY": 916,
+    "width": 192,
+    "height": 135,
+    "rotation": -3.8
+  },
+  {
+    "id": "canvas-care-matching",
+    "src": "/assets/portfolio-art/care-matching.webp",
+    "alt": "Caregiver and patient matching concept",
+    "initialX": 122,
+    "initialY": 1101,
+    "width": 224,
+    "height": 160,
+    "rotation": 3.9
+  },
+  {
+    "id": "canvas-record",
+    "src": "/assets/portfolio-art/record.webp",
+    "alt": "Optical inspection of a steel sample",
+    "initialX": -147,
+    "initialY": 1160,
+    "width": 203,
+    "height": 145,
+    "rotation": -2
+  },
+  {
+    "id": "canvas-projects",
+    "src": "/assets/portfolio-art/projects.webp",
+    "alt": "Industrial materials collage",
+    "initialX": 4,
+    "initialY": 1376,
+    "width": 301,
+    "height": 156,
+    "rotation": -3
+  }
+]

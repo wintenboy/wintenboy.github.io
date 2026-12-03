@@ -1,0 +1,147 @@
+.canvas-page {
+  --canvas-gutter: clamp(16px, 3vw, 42px);
+  --canvas-board-top: max(110px, calc(env(safe-area-inset-top) + 96px));
+}
+
+.canvas-shell {
+  width: 100%;
+}
+
+.canvas-page .site-header,
+.canvas-intro {
+  pointer-events: none;
+}
+
+.canvas-page .site-header__inner {
+  left: auto;
+  flex: none;
+  width: calc(100% - 2 * var(--canvas-gutter));
+  max-width: none;
+  margin-inline: auto;
+  transform: none;
+}
+
+.canvas-page .site-header a {
+  pointer-events: auto;
+}
+
+.canvas-intro {
+  position: fixed;
+  z-index: 49;
+  inset-block-start: max(66px, calc(env(safe-area-inset-top) + 54px));
+  inset-inline: var(--canvas-gutter);
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 0;
+}
+
+.canvas-intro h1 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(32px, 4vw, 42px);
+  font-weight: 400;
+  line-height: 1;
+}
+
+.canvas-intro p {
+  margin: 0;
+  color: #5e635c;
+  font-size: 12px;
+  line-height: 1.4;
+  text-align: right;
+}
+
+.canvas-help-touch {
+  display: none;
+}
+
+.canvas-shell .canvas-stage {
+  --canvas-scroll-height: calc(var(--canvas-stage-height-desktop, 1280px) * var(--canvas-layout-scale));
+  width: 100%;
+  min-height: max(100svh, calc(var(--canvas-scroll-height) + var(--canvas-board-top)));
+  padding-top: 0;
+  background: transparent;
+  cursor: auto;
+}
+
+.canvas-shell .canvas-board {
+  top: var(--canvas-board-top);
+}
+
+.canvas-stage .draggable-image {
+  cursor: grab;
+}
+
+.canvas-stage:is(.is-panning, .is-space-panning),
+.canvas-stage:is(.is-panning, .is-space-panning) .draggable-image,
+.canvas-stage.is-moving .draggable-image.is-active {
+  cursor: grabbing;
+}
+
+.canvas-shell .draggable-image > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 10px;
+  box-shadow: 0 3px 8px #222b1b24, 0 13px 22px #222b1b17;
+  object-fit: cover;
+  filter: none;
+}
+
+.canvas-shell .draggable-image:is(.is-active, :focus-visible)::after {
+  border: 1px solid #496c5a;
+  border-radius: 12px;
+}
+
+.canvas-shell [data-canvas-image-id^="canvas-logo-"] > img {
+  box-sizing: border-box;
+  padding: 7px 14px;
+  background: #fff;
+  object-fit: contain;
+}
+
+.canvas-shell [data-canvas-image-id="canvas-logo-solideo"] > img {
+  background: #26272b;
+}
+
+.canvas-shell [data-canvas-image-id="canvas-logo-ecopro"] > img {
+  padding: 0;
+  object-fit: cover;
+}
+
+@media (min-width: 1100px) {
+  .canvas-shell .canvas-stage {
+    --canvas-layout-scale: var(--canvas-desktop-scale, 1);
+  }
+}
+
+@media (min-width: 640px) and (max-width: 1099px) {
+  .canvas-shell .canvas-stage {
+    --canvas-scroll-height: var(--canvas-stage-height-tablet, 1120px);
+  }
+}
+
+@media (max-width: 639px) {
+  .canvas-shell .canvas-stage {
+    height: 100dvh;
+    min-height: 100svh;
+  }
+}
+
+@media (max-width: 639px) and (pointer: coarse) {
+  .canvas-help-desktop {
+    display: none;
+  }
+
+  .canvas-intro .canvas-help-touch {
+    display: block;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .canvas-shell .canvas-stage.is-mobile-native .draggable-image img {
+    animation: none;
+  }
+}

@@ -5,26 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="$description">
   <meta name="color-scheme" content="light">
-  <meta name="theme-color" content="#faf9f6">
+  <meta name="theme-color" content="#ffffff">
   <title>$page_title</title>
-  <link rel="alternate" hreflang="en" href="$english_url">
-  <link rel="alternate" hreflang="ko" href="$korean_url">
+  <link rel="icon" href="${asset_prefix}favicon.svg?v=owl-face" type="image/svg+xml">
   <link rel="stylesheet" href="${asset_prefix}assets/site.css?v=$asset_version">
   <link rel="stylesheet" href="${asset_prefix}assets/projects.css?v=$asset_version">
-  <script src="${asset_prefix}assets/site.js?v=$asset_version" defer></script>
-  <script src="${asset_prefix}assets/brush.js?v=$asset_version" defer></script>
 </head>
 <body id="top">
-  <div class="reading-progress" aria-hidden="true"></div>
   <a class="skip" href="#main">$skip_label</a>
   <div class="page">
     <header class="masthead">
-      <a class="wordmark" href="$home_href" lang="ko">$korean_name</a>
-      <nav class="language-switch" aria-label="$language_label">
-        <span class="language-indicator" aria-hidden="true"></span>
-        <a href="$english_path" lang="en" hreflang="en" aria-label="English"$english_current>EN</a>
-        <a href="$korean_path" lang="ko" hreflang="ko"$korean_current>한국어</a>
-      </nav>
+      <a class="wordmark" href="$home_href">$display_name</a>
       <nav class="site-nav" aria-label="$sections_label">
         $navigation
       </nav>

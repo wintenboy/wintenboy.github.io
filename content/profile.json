@@ -18,6 +18,16 @@
     "Time-series classification",
     "Federated learning"
   ],
+  "skills": [
+    { "name": "Codex", "icon": "codex.svg" },
+    { "name": "Claude", "icon": "claude.svg" },
+    { "name": "Figma", "icon": "figma.svg" },
+    { "name": "Flower", "icon": "flower.png" },
+    { "name": "PyTorch", "icon": "pytorch.svg" },
+    { "name": "Linux", "icon": "linux.png" },
+    { "name": "Docker", "icon": "docker.svg" },
+    { "name": "Jenkins", "icon": "jenkins.svg", "href": "https://www.jenkins.io/" }
+  ],
   "links": [
     {
       "label": "Google Scholar",
@@ -132,6 +142,7 @@
     {
       "id": "solideo",
       "name": "AI assistant for municipal services",
+      "card_title": "Municipal AI",
       "organization": "Solideo",
       "role": "Project manager",
       "period": "Mar 2026–present",
@@ -149,6 +160,7 @@
     {
       "id": "ecopro",
       "name": "Metal contamination detection in battery cathode materials",
+      "card_title": "Metal impurities",
       "organization": "EcoPro BM",
       "role": "Researcher",
       "period": "Jan–May 2025",
@@ -165,6 +177,7 @@
     {
       "id": "posco",
       "name": "Predicting plate-tip warping during rolling",
+      "card_title": "Plate-tip warping",
       "organization": "POSCO",
       "role": "Researcher",
       "period": "Dec 2024–Nov 2025",
@@ -181,6 +194,7 @@
     {
       "id": "care-products",
       "name": "Care product recommendation system",
+      "card_title": "Care products",
       "organization": "National Research Foundation of Korea",
       "role": "Research assistant",
       "period": "Jul–Dec 2023",
@@ -201,6 +215,7 @@
     {
       "id": "care-matching",
       "name": "Patient–caregiver matching",
+      "card_title": "Caregiver matching",
       "organization": "National Research Foundation of Korea",
       "role": "Research assistant",
       "period": "Sep 2022–Jan 2023",

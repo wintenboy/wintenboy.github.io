@@ -1,0 +1,131 @@
+.home-page .experience-card .experience-image {
+  inset: 50% 22px auto auto;
+  width: min(31%, 148px);
+  height: auto;
+  transform: translateY(-50%);
+}
+
+.home-page .experience-card:hover .experience-image {
+  transform: translateY(-50%) scale(1.02);
+}
+
+.wb-archive-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 7px;
+  margin-top: 18px;
+  padding: 8px 0 12px;
+  border-top: 1px solid #dce1d9;
+  font-size: 14px;
+}
+
+.wb-archive-links a {
+  display: block;
+  border-radius: 6px;
+  padding: 6px 8px;
+  color: #415248;
+}
+
+.wb-archive-links a:hover,
+.wb-archive-links a:focus-visible {
+  background: #e8ede6;
+}
+
+.home-page .clients-card {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  padding: 0;
+}
+
+.home-page .clients-card .clients-image {
+  position: static;
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  margin: 0;
+  object-fit: cover;
+  object-position: 50% 52%;
+  transform: none;
+}
+
+.home-page .clients-card .card-copy {
+  position: static;
+  width: auto;
+  padding: 15px 16px 16px;
+  background: #f1f3ed;
+}
+
+.home-page .clients-card h3 {
+  font-size: 30px;
+  line-height: 1;
+}
+
+.research-card-destination {
+  display: inline-block;
+  margin-top: 11px;
+  color: #354e3f;
+  font-size: 12px;
+  font-weight: 550;
+}
+
+.clients-card:hover .research-card-destination {
+  text-decoration: underline;
+  text-underline-offset: 0.16em;
+}
+
+.hero .fight-button[data-game-active="true"] {
+  background: #e8ede6;
+  color: #354e3f;
+}
+
+.hero .arcade-game {
+  position: absolute;
+  z-index: 2;
+  inset-block-start: 32px;
+  inset-inline-end: 8px;
+  inline-size: 156px;
+  block-size: 146px;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.arcade-game[hidden] {
+  display: none;
+}
+
+.arcade-sprites {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.arcade-paddle {
+  position: absolute;
+  top: 0;
+  left: 0;
+  box-sizing: border-box;
+  width: clamp(26px, 24%, 38px);
+  height: 6px;
+  border: 1px solid #495e50;
+  border-radius: 2px;
+  background: #627767;
+  box-shadow: inset 0 1px #a9b6ab;
+  will-change: transform;
+}
+
+@media (max-width: 639px) {
+  .hero .arcade-game {
+    inset-block-start: 0;
+    inset-inline-end: 0;
+    inline-size: 116px;
+    block-size: 66px;
+  }
+}
+
+@media (any-pointer: coarse) {
+  .hero .arcade-game {
+    pointer-events: auto;
+    touch-action: none;
+  }
+}

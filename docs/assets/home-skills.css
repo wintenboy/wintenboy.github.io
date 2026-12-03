@@ -1,0 +1,101 @@
+.home-page .hero {
+  height: auto;
+  min-height: 252px;
+}
+
+.hero .hero-copy {
+  height: auto;
+  min-height: 124px;
+}
+
+.hero .hero-phoenix-title {
+  align-items: flex-end;
+}
+
+.hero .hero-phoenix-title > #hero-title {
+  min-width: 0;
+  white-space: normal;
+}
+
+.hero-greeting,
+.hero-full-name {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+@media (min-width: 760px) {
+  .hero .hero-phoenix-title {
+    width: max-content;
+  }
+
+  .hero .hero-phoenix-title > #hero-title {
+    white-space: nowrap;
+  }
+}
+
+.current-card.skills-card {
+  gap: 0;
+  padding: 17px;
+}
+
+.skills-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 9px 5px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.skill-chip {
+  display: grid;
+  min-width: 0;
+  justify-items: center;
+  gap: 5px;
+}
+
+.skill-chip__tile {
+  display: grid;
+  width: 100%;
+  max-width: 35px;
+  aspect-ratio: 1;
+  place-items: center;
+  border-radius: 11px;
+  background: linear-gradient(145deg, #f9f9f8, #e7e7e5);
+  box-shadow: -3px -3px 7px #ffffffb3, 3px 4px 8px #97959143,
+    inset 0 1px 1px #ffffffac;
+}
+
+.skill-chip__tile img {
+  display: block;
+  width: 65%;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: contain;
+}
+
+.skill-chip__name {
+  color: #505050;
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: -.01em;
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+a.skill-chip__name:is(:hover, :focus-visible) {
+  text-decoration: underline;
+}
+
+@media (max-width: 680px) {
+  .current-card.skills-card {
+    padding: 19px 13px;
+  }
+
+  .skills-grid {
+    margin-inline: -3px;
+    margin-top: 16px;
+    column-gap: 4px;
+  }
+}

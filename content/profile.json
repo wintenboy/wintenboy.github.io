@@ -16,7 +16,8 @@
   "topics": [
     "Surface defect detection",
     "Time-series classification",
-    "Federated learning"
+    "Federated learning",
+    "AI Agent"
   ],
   "skills": [
     { "name": "Codex", "icon": "codex.svg" },

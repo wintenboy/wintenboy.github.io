@@ -475,12 +475,11 @@ def render_research(template, profile, details):
         if slug in covers:
             filename, subject = covers[slug]
             cover = (
-                f'<div class="publication-cover publication-cover--{subject}">'
+                f'\n          <div class="publication-cover publication-cover--{subject}">'
                 f'<img alt="" decoding="async" src="/assets/portfolio-art/{filename}"></div>'
             )
         card_links = anchor("Read overview", f"/{route}/") + source
-        cards.append(f'''<li><article class="publication-card{" has-cover" if cover else ""}">
-          {cover}
+        cards.append(f'''<li><article class="publication-card{" has-cover" if cover else ""}">{cover}
           <div class="publication-card__text">
             {kind}
             <h2>{escape(title)}</h2>

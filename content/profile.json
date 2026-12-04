@@ -40,6 +40,20 @@
   ],
   "research": [
     {
+      "id": "furnace-process-forecasting",
+      "type": "Journal article",
+      "year": "2026",
+      "title": "Cross-Component Representation Learning for Volatile Industrial Time Series Forecasting: Application to Furnace Process Monitoring",
+      "venue": "IEEE Access",
+      "details": "DOI 10.1109/ACCESS.2026.3760048",
+      "credit": "Seoung Hyung Nam, Youn Jae Choi, Seung Yeol Ryu, Gyeong Taek Lee, and Chang Ouk Kim",
+      "role": "Co-author",
+      "summary": "Forecasting volatile industrial time series for furnace process monitoring.",
+      "href": "https://doi.org/10.1109/ACCESS.2026.3760048",
+      "link_label": "Read the paper",
+      "featured": true
+    },
+    {
       "id": "surface-defect-detection",
       "type": "Journal article",
       "year": "2026",

@@ -72,8 +72,6 @@
 #section("Patents")
 #records(d.patents, patent)
 
-#pagebreak()
-
 #section("Projects")
 #records(d.projects, project)
 #section("Teaching")

@@ -5,6 +5,9 @@
       ["At the Catholic University of Korea", "I worked in the Applied AI Lab on caregiver matching and care product recommendations. The first project led to a granted patent. The second led to a published application."],
       ["At UNNEST", "I am the CTO. We build AI agents that organizations can run on their own networks."]
     ],
+    "furnace-process-forecasting": [
+      ["Cross-component representation learning", "The study presents a way to learn representations across components for forecasting industrial time series. It applies this approach to furnace process monitoring, where future values must be estimated from measurements that fluctuate over time."]
+    ],
     "surface-defect-detection": [
       ["Temperature for positive pairs", "A production image labeled normal may still contain a defect. We made two augmented views of each training image. We compared their cosine similarity with the similarities between those views and the rest of the mini-batch. The p-value from a two-sided one-sample t-test picked one of two InfoNCE temperatures. At the lower temperature, difficult negative pairs have a stronger effect on training."],
       ["Scoring new images", "After training, we used k-nearest neighbors on the encoder features before the projection layer. Each image got one anomaly score. Locating the faulty region within an image would need a separate evaluation."],

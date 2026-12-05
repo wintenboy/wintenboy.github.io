@@ -166,14 +166,20 @@ def render_portfolio_header(route):
 
 
 def render_reference_site(profile, details):
-    keys = ("home", "canvas", "work", "case-card", "case-dialog")
+    keys = ("home", "canvas", "work", "case-card", "case-dialog", "skills-park")
     templates = {key: (FRONTEND / f"{key}.html").read_text(encoding="utf-8") for key in keys}
     name = profile["name"]
     projects = profile["projects"]
     current = next(iter(profile["professional_experience"]), {})
     contact = current.get("href") or next(iter(profile["links"]), {}).get("href") or "/education/"
+    catalog = json.loads((ROOT / "content/skills.json").read_text(encoding="utf-8"))
+    park = json.loads((ROOT / "content/skills-park.json").read_text(encoding="utf-8"))
+    park_data = json.dumps({
+        "catalog": catalog,
+        "map": {key: park[key] for key in ("width", "height", "trails")},
+    }, ensure_ascii=False).replace("<", "\\u003c")
     skills = []
-    for skill in profile.get("skills", []):
+    for skill in catalog["skills"][:8]:
         label = escape(skill["name"])
         icon = escape(skill["icon"])
         if "href" in skill:
@@ -209,6 +215,10 @@ def render_reference_site(profile, details):
         "TOPICS_IMG": artwork("topics"),
         "TOPIC_CHIPS": "".join(f'<span class="industry-chip">{escape(topic)}</span>' for topic in profile.get("topics", [])),
         "SKILL_ITEMS": "".join(skills),
+        "PARK_IMAGE": escape(park["image"]),
+        "PARK_WIDTH": park["width"],
+        "PARK_HEIGHT": park["height"],
+        "PARK_DATA": park_data,
         "GOOGLE_SCHOLAR": escape(scholar_url(profile)),
         "RESEARCH_NOTE": "Publications and conference presentations.",
         "RESEARCH_IMG": artwork("research"),
@@ -241,6 +251,7 @@ def render_reference_site(profile, details):
         "": page("home", "", name, profile["bio"]),
         "canvas": page("canvas", "canvas", f"Canvas | {name}", profile["bio"]),
         "work": page("work", "work", work_title, common["WORK_INTRO"]),
+        "skills": page("skills-park", "skills", f"Skills Park | {name}", "An interactive 2D pixel park."),
     }
     for item in cases:
         route = "work/" + item["slug"]

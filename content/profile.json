@@ -19,16 +19,6 @@
     "Federated learning",
     "AI Agent"
   ],
-  "skills": [
-    { "name": "Codex", "icon": "codex.svg" },
-    { "name": "Claude", "icon": "claude.svg" },
-    { "name": "Figma", "icon": "figma.svg" },
-    { "name": "Flower", "icon": "flower.png" },
-    { "name": "PyTorch", "icon": "pytorch.svg" },
-    { "name": "Linux", "icon": "linux.png" },
-    { "name": "Docker", "icon": "docker.svg" },
-    { "name": "Jenkins", "icon": "jenkins.svg", "href": "https://www.jenkins.io/" }
-  ],
   "links": [
     {
       "label": "Google Scholar",

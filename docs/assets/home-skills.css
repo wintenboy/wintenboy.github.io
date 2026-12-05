@@ -99,3 +99,33 @@ a.skill-chip__name:is(:hover, :focus-visible) {
     column-gap: 4px;
   }
 }
+
+.skills-park-link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.skills-park-link::after {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  border-radius: inherit;
+  content: "";
+}
+
+.skills-park-link span {
+  display: inline-block;
+  margin-left: 4px;
+  color: #586753;
+  font: 700 13px/1 system-ui, sans-serif;
+  vertical-align: .22em;
+}
+
+.skills-park-link:focus-visible::after {
+  box-shadow: inset 0 0 0 2px #526e52;
+}
+
+.skills-card a.skill-chip__name {
+  position: relative;
+  z-index: 2;
+}

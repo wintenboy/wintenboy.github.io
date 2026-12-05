@@ -1,0 +1,22 @@
+{
+  "image": "/assets/skills/park-map.webp",
+  "width": 1536,
+  "height": 1024,
+  "artwork": {
+    "source": "OpenAI ImageGen, original flat top-down park background",
+    "prompt": "Use case: stylized-concept\nAsset type: original 2D top-down pixel-game map for a small amusement park that will be played in a browser.\nScene: a cheerful original flat tilemap, straight overhead with all paths on an orthogonal grid. Wide 3:2 rectangular canvas, rendered as crisp big pixels like a hand-made 16-bit sprite game. Natural spring colors: mint and olive grass, light warm peach paths, cornflower blue water, coral and pale yellow ride accents.\nLayout: a broad continuous rectangular loop of pale walkable paths, with an open paved area at the center and horizontal and vertical connectors. In the upper-left fenced grass block place a simple readable Ferris wheel pixel icon; in the upper-right block place a colorful spinning carousel as a circular top-down striped canopy. A little popcorn kiosk sits on the lower-left grass, and a pond with a narrow straight bridge sits to the lower right. Small flowers, trees, planters and fences occupy the grass edges. Preserve lots of uninterrupted path and plaza area for game characters to roam later. Show the whole park in one frame.\nStyle: visibly flat 2D game art, simplified hand-placed pixel clusters, discrete four-direction grid, clean silhouettes, untextured large flat areas, short minimal shadows. No isometric view, no 3D volume, no perspective. Original assets and layout.\nConstraints: no characters, people, text, lettering, icons for interface, brand references, logos, watermarks, or surrounding mockup.",
+    "references": [
+      "https://kenney.nl/assets/tiny-town",
+      "https://kenney.nl/assets/ui-pack-pixel-adventure",
+      "https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/main/skills/disciplines/create-game-assets/SKILL.md"
+    ]
+  },
+  "trails": [
+    [[96, 112], [768, 112], [1440, 112], [1440, 528], [1440, 753], [1440, 921], [768, 921], [96, 921], [96, 528], [96, 112]],
+    [[96, 528], [390, 528], [640, 528], [768, 528], [900, 528], [1140, 528], [1440, 528]],
+    [[768, 112], [768, 320], [768, 463], [768, 528], [768, 595], [768, 756], [768, 921]],
+    [[640, 528], [640, 480], [768, 463], [900, 480], [900, 528]],
+    [[640, 528], [640, 594], [768, 595], [900, 594], [900, 528]],
+    [[1440, 753], [1294, 753], [1060, 753], [984, 753]]
+  ]
+}

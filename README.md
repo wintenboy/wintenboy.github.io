@@ -15,6 +15,14 @@ For a project, `summary` is the short entry used in the project list and CV. `ca
 
 For a patent, use `name` for the homepage label and copy `title` from the patent document. The patent index, detail page, and English CV use the full title.
 
+## Skills Park
+
+Add a skill to `content/skills.json` with a `name` and an `icon` filename. Place the image in `docs/assets/skills/`. The park includes every skill and the homepage previews the first eight.
+
+To give a skill custom artwork, set `sprite.file` to a transparent PNG in the same folder. For a vertical strip of equal-sized frames, also set `sprite.frames`. The icon becomes the character when a skill has no custom sprite.
+
+The park artwork, reference links, generation prompt, and path coordinates are recorded in `content/skills-park.json`. Run `python tools/build.py --site-only` after editing either data file.
+
 ## GitHub Pages
 
 GitHub Pages publishes from `/docs` on the `main` branch of `wintenboy/wintenboy.github.io`. Keep records meant for public release in this repository.

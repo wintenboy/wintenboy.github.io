@@ -56,26 +56,40 @@ function mount(card, toggle, field) {
     return clamp(y, EDGE, bounds.height - size - EDGE);
   }
 
-  function keepToggleClickable(npc) {
-    const x = bounds.left + npc.x;
-    const y = bounds.top + npc.y;
-    const overlaps = x + size > toggleBounds.left && x < toggleBounds.right
-      && y + size > toggleBounds.top && y < toggleBounds.bottom;
-    npc.button.classList.toggle("over-toggle", overlaps && !npc.drag);
+  function overlapsToggle(x, y) {
+    const left = bounds.left + x;
+    const top = bounds.top + y;
+    return left + size > toggleBounds.left && left < toggleBounds.right
+      && top + size > toggleBounds.top && top < toggleBounds.bottom;
+  }
+
+  function clearOfToggle(x, y) {
+    if (!overlapsToggle(x, y)) return [x, y];
+    const gap = 3;
+    const edges = [
+      [limitX(toggleBounds.left - bounds.left - size - gap), y],
+      [limitX(toggleBounds.right - bounds.left + gap), y],
+      [x, limitY(toggleBounds.top - bounds.top - size - gap)],
+      [x, limitY(toggleBounds.bottom - bounds.top + gap)],
+    ];
+    const freeEdges = edges.filter(([left, top]) => !overlapsToggle(left, top));
+    freeEdges.sort(([ax, ay], [bx, by]) => Math.hypot(ax - x, ay - y) - Math.hypot(bx - x, by - y));
+    return freeEdges[0] || [x, y];
   }
 
   function measureToggle() {
     if (field.hidden) return;
     toggleBounds = toggle.getBoundingClientRect();
-    characters.forEach(keepToggleClickable);
+    for (const npc of characters) {
+      if (!npc.drag && overlapsToggle(npc.x, npc.y)) place(npc, npc.x, npc.y);
+    }
   }
 
   function place(npc, x, y) {
-    npc.x = limitX(x);
-    npc.y = limitY(y);
+    const point = [limitX(x), limitY(y)];
+    [npc.x, npc.y] = npc.drag ? point : clearOfToggle(...point);
     npc.button.style.transform = "translate3d(" + npc.x + "px, " + npc.y + "px, 0)";
     npc.button.classList.toggle("label-above", npc.y + size + 13 > bounds.height);
-    keepToggleClickable(npc);
   }
 
   function pose(npc, frame) {
@@ -85,14 +99,39 @@ function mount(card, toggle, field) {
   }
 
   function chooseDestination(npc) {
-    const angle = Math.random() * 2 * Math.PI;
-    const distance = 85 + Math.random() * 170;
-    npc.targetX = limitX(npc.x + Math.cos(angle) * distance);
-    npc.targetY = limitY(npc.y + Math.sin(angle) * distance);
-    if (Math.hypot(npc.x - npc.targetX, npc.y - npc.targetY) < 20) {
-      npc.targetX = limitX(Math.random() * (bounds.width - size));
-      npc.targetY = limitY(Math.random() * (bounds.height - size));
+    const minTrip = Math.min(180, Math.min(bounds.width, bounds.height) * .27);
+    let bestDistance = -1;
+    for (let attempt = 0; attempt < 5; attempt++) {
+      const [x, y] = clearOfToggle(
+        limitX(Math.random() * (bounds.width - size)),
+        limitY(Math.random() * (bounds.height - size)),
+      );
+      const distance = Math.hypot(x - npc.x, y - npc.y);
+      if (distance > bestDistance) {
+        npc.targetX = x;
+        npc.targetY = y;
+        bestDistance = distance;
+      }
+      if (distance >= minTrip) break;
     }
+  }
+
+  function walkDirection(npc, dx, dy, distance) {
+    let x = dx / distance;
+    let y = dy / distance;
+    const spacing = size * 1.2;
+    for (const other of characters) {
+      const gapX = npc.x - other.x;
+      const gapY = npc.y - other.y;
+      const gap = Math.hypot(gapX, gapY);
+      if (gap > 0 && gap < spacing) {
+        const weight = (1 - gap / spacing) * 1.2 / gap;
+        x += gapX * weight;
+        y += gapY * weight;
+      }
+    }
+    const length = Math.hypot(x, y) || 1;
+    return [x / length, y / length];
   }
 
   function sizeField() {
@@ -102,13 +141,13 @@ function mount(card, toggle, field) {
     measureToggle();
     for (const npc of characters) {
       place(npc, npc.x, npc.y);
-      npc.targetX = limitX(npc.targetX);
-      npc.targetY = limitY(npc.targetY);
+      [npc.targetX, npc.targetY] = clearOfToggle(limitX(npc.targetX), limitY(npc.targetY));
     }
   }
 
   function tick(now) {
-    const elapsed = Math.min(.05, (now - (previousTime || now)) / 1000);
+    const elapsed = Math.min(.08, (now - (previousTime || now)) / 1000);
+    const reduced = motion.matches;
     previousTime = now;
     for (const npc of characters) {
       const keyboardFocus = document.activeElement === npc.button && npc.button.matches(":focus-visible");
@@ -116,34 +155,36 @@ function mount(card, toggle, field) {
       const dx = npc.targetX - npc.x;
       const dy = npc.targetY - npc.y;
       const distance = Math.hypot(dx, dy);
-      if (distance < 2) {
+      if (distance < 3) {
         chooseDestination(npc);
-        npc.waitUntil = now + 220 + Math.random() * 550;
+        npc.waitUntil = now + 150 + Math.random() * 300;
         pose(npc, 0);
         continue;
       }
 
-      const stride = Math.min(distance, elapsed * (now < npc.launchUntil ? 325 : npc.speed));
-      if (Math.abs(dx) > 3) npc.button.classList.toggle("faces-left", dx < 0);
-      place(npc, npc.x + dx / distance * stride, npc.y + dy / distance * stride);
-      pose(npc, 1 + (Math.floor(now / 155 + npc.phase) % 2));
+      const launching = !reduced && now < npc.launchUntil;
+      const speed = launching ? 325 : npc.speed * (reduced ? .72 : 1);
+      const stride = Math.min(distance, elapsed * speed);
+      const [directionX, directionY] = launching ? [dx / distance, dy / distance]
+        : walkDirection(npc, dx, dy, distance);
+      const nextX = limitX(npc.x + directionX * stride);
+      const nextY = limitY(npc.y + directionY * stride);
+      if (overlapsToggle(nextX, nextY) || (stride > .1 && Math.hypot(nextX - npc.x, nextY - npc.y) < .08)) {
+        chooseDestination(npc);
+        continue;
+      }
+      if (Math.abs(directionX) > .06) npc.button.classList.toggle("faces-left", directionX < 0);
+      place(npc, nextX, nextY);
+      if (!reduced) pose(npc, 1 + (Math.floor(now / 120 + npc.phase) % 2));
     }
-
     loop = requestAnimationFrame(tick);
   }
 
   function updateMotion() {
-    cancelAnimationFrame(loop);
-    loop = 0;
-    previousTime = 0;
-    if (field.hidden) return;
-    if (motion.matches) {
-      for (const npc of characters) {
-        npc.animation?.cancel();
-        if (!npc.button.classList.contains("is-reacting")) pose(npc, 0);
-      }
-    } else {
-      loop = requestAnimationFrame(tick);
+    if (!motion.matches) return;
+    for (const npc of characters) {
+      npc.animation?.cancel();
+      if (!npc.button.classList.contains("is-reacting")) pose(npc, 0);
     }
   }
 
@@ -198,6 +239,8 @@ function mount(card, toggle, field) {
         drag.moved = true;
         button.classList.add("is-dragging");
         npc.animation?.cancel();
+        clearTimeout(npc.reaction);
+        button.classList.remove("is-reacting");
         pose(npc, 0);
       }
       event.stopPropagation();
@@ -209,13 +252,15 @@ function mount(card, toggle, field) {
       if (!drag || drag.id !== event.pointerId) return;
       npc.drag = null;
       button.classList.remove("is-dragging");
-      keepToggleClickable(npc);
-      if (drag.moved || event.type !== "pointerup") {
-        const now = performance.now();
-        npc.suppressClickUntil = now + 320;
-        npc.waitUntil = now + 350;
-        chooseDestination(npc);
+      const tap = event.type === "pointerup" && !drag.moved
+        && Math.hypot(event.clientX - drag.x, event.clientY - drag.y) < 5;
+      if (tap) {
+        react(npc);
+        return;
       }
+      place(npc, npc.x, npc.y);
+      npc.waitUntil = performance.now() + 200;
+      chooseDestination(npc);
     }
     for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) {
       button.addEventListener(type, release, options);
@@ -223,7 +268,7 @@ function mount(card, toggle, field) {
 
     button.addEventListener("click", event => {
       event.stopPropagation();
-      if (event.detail === 0 || performance.now() >= npc.suppressClickUntil) react(npc);
+      if (event.detail === 0) react(npc);
     }, options);
 
     button.addEventListener("keydown", event => {
@@ -283,11 +328,10 @@ function mount(card, toggle, field) {
         button, targetX, targetY, frame: 0,
         art: button.querySelector(".skill-character__art"),
         sprite: button.querySelector(".skill-character__sprite"),
-        speed: 27 + Math.random() * 24,
+        speed: 65 + Math.random() * 29,
         phase: index % 2,
         waitUntil: now + delay,
         launchUntil: now + delay + 570,
-        suppressClickUntil: 0,
       };
       const origin = tile.getBoundingClientRect();
       place(npc,
@@ -297,7 +341,8 @@ function mount(card, toggle, field) {
       animate(npc, POP, {delay, duration: 460, easing: "ease-out", fill: "backwards"});
       return npc;
     });
-    updateMotion();
+    previousTime = 0;
+    loop = requestAnimationFrame(tick);
   }
 
   function hide() {

@@ -68,10 +68,6 @@
   -webkit-tap-highlight-color: transparent;
 }
 
-.skill-character.over-toggle {
-  pointer-events: none;
-}
-
 .skill-character:is(:hover, :focus-visible) {
   z-index: 1;
 }

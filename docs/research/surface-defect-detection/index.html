@@ -9,7 +9,8 @@
   <link rel="icon" href="/favicon.svg?v=owl-face" type="image/svg+xml">
   <link rel="canonical" href="https://wintenboy.com/research/surface-defect-detection/">
   <link rel="stylesheet" href="/_astro/global.BKloBOnK.css" data-astro-transition-persist="global-styles">
-  <link rel="stylesheet" href="/assets/research.css?v=academic-records">
+  <link rel="stylesheet" href="/assets/academic-theme.css">
+  <link rel="stylesheet" href="/assets/research.css?v=academic-theme">
   <meta name="astro-view-transitions-enabled" content="true">
   <meta name="astro-view-transitions-fallback" content="swap">
   <script type="module" src="/_astro/ClientRouter.astro_astro_type_script_index_0_lang.CJCPA1Zx.js"></script>
@@ -29,7 +30,11 @@
             <p class="publication-summary">Training a surface defect detector when images labeled normal can contain defects.</p>
             <div class="publication-links"><a href="https://doi.org/10.1109/ACCESS.2026.3752900">Read the paper</a></div>
           </header>
-          <div class="research-article-body"><section><h2>Temperature for positive pairs</h2><p>A production image labeled normal may still contain a defect. We made two augmented views of each training image. We compared their cosine similarity with the similarities between those views and the rest of the mini-batch. The p-value from a two-sided one-sample t-test picked one of two InfoNCE temperatures. At the lower temperature, difficult negative pairs have a stronger effect on training.</p></section>
+          <div class="research-article-body"><section id="abstract" class="publication-abstract" aria-labelledby="abstract-title">
+              <h2 id="abstract-title">Abstract</h2>
+              <p>Surface defect detection plays a critical role in industrial quality control and infrastructure maintenance. Existing surface defect detection studies assume that pure normal data without abnormal samples can be collected and used for training, but this assumption is difficult to meet in reality. This study proposes a novel self-supervised learning-based surface defect detection model for robust detection when trained on surface datasets containing abnormal samples. The proposed model applies the one-sample t-test during the self-supervised learning process. Then, we apply an adaptive learning technique that selects the temperature based on the p-value to achieve robust performance. The method was evaluated on the surface crack dataset at abnormal training rates of 0.1%, 1%, and 10%, and on the magnetic tile and KolektorSDD2 datasets at a 10% rate. At a 10% abnormal training rate, the proposed method achieved the highest macro-average ROC AUC across the three datasets among the four models evaluated on all three. With each dataset weighted equally, its macro-average was 0.906, exceeding that of the second-best method, SoftPatch, by 1.5 percentage points. These results support adaptive temperature selection for image-level defect detection without requiring labels for abnormal training samples.</p>
+              <p class="publication-abstract__credit"><a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
+            </section><section><h2>Temperature for positive pairs</h2><p>A production image labeled normal may still contain a defect. We made two augmented views of each training image. We compared their cosine similarity with the similarities between those views and the rest of the mini-batch. The p-value from a two-sided one-sample t-test picked one of two InfoNCE temperatures. At the lower temperature, difficult negative pairs have a stronger effect on training.</p></section>
 <section><h2>Scoring new images</h2><p>After training, we used k-nearest neighbors on the encoder features before the projection layer. Each image got one anomaly score. Locating the faulty region within an image would need a separate evaluation.</p></section>
 <section><h2>What the temperature comparison showed</h2><p>The adaptive rule gave a higher mean ROC AUC than the fixed and random settings tested on Surface Crack and Magnetic Tile. We also evaluated image-level detection on KolektorSDD2. Similarities within a mini-batch share samples, so in the paper we used the p-value as a training rule.</p></section></div>
         </article>

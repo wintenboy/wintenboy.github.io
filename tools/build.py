@@ -378,6 +378,18 @@ def render_academic_document(template, name, route, title, description, body):
     )
 
 
+def teaching_mark(course_code):
+    marks = {
+        "DSS": ("sk-hynix.jpg", "SK hynix"),
+        "IIE": ("yonsei.png", "Yonsei University"),
+    }
+    mark = marks.get(course_code.strip().upper()[:3])
+    if mark is None:
+        return ""
+    filename, label = mark
+    return f'<img class="academic-record__mark" src="/assets/canvas-logos/{filename}" alt="{label}" decoding="async">'
+
+
 def render_academic_records(template, profile, labels, details, section):
     name = profile["name"]
     title = labels[f"{section}_label"]
@@ -397,6 +409,7 @@ def render_academic_records(template, profile, labels, details, section):
         route = f"{section}/{slug}"
         heading = escape(item["name"])
         period = escape(item["period"])
+        mark = ""
         if patents:
             category = escape(item["status"])
             code = escape(item["number"])
@@ -407,12 +420,16 @@ def render_academic_records(template, profile, labels, details, section):
             code = escape(item["code"])
             description = item["role"]
             source = ""
+            mark = teaching_mark(item["code"])
 
         caption = escape(description)
         overview = anchor(more_label, f"/{route}/")
+        category_label = f'<p>{category}</p>'
+        if mark:
+            category_label = f'<div class="academic-record__institution">{mark}{category_label}</div>'
         records.append(f'''<li><article class="academic-record">
           <div class="academic-record__meta">
-            <p>{category}</p>
+            {category_label}
             <p class="academic-record__period">{period}</p>
           </div>
           <div class="academic-record__body">
@@ -427,7 +444,7 @@ def render_academic_records(template, profile, labels, details, section):
         body = f'''<article class="research-detail">
           <a class="research-return" href="/{section}/">← {back_label}</a>
           <header>
-            <p class="publication-kind"><span>{category}</span><span>{period}</span></p>
+            <p class="publication-kind">{mark}<span>{category}</span><span>{period}</span></p>
             <h1>{heading}</h1>
             <p class="academic-record__code">{code}</p>
             <p class="publication-summary">{caption}</p>{source_link}
@@ -478,7 +495,9 @@ def render_research(template, profile, details):
                 f'\n          <div class="publication-cover publication-cover--{subject}">'
                 f'<img alt="" decoding="async" src="/assets/portfolio-art/{filename}"></div>'
             )
-        card_links = anchor("Read overview", f"/{route}/") + source
+        abstract = item.get("abstract")
+        overview_href = f"/{route}/#abstract" if abstract else f"/{route}/"
+        card_links = anchor("Read overview", overview_href) + source
         cards.append(f'''<li><article class="publication-card{" has-cover" if cover else ""}">{cover}
           <div class="publication-card__text">
             {kind}
@@ -491,6 +510,18 @@ def render_research(template, profile, details):
 
         credit = f'{item["credit"]} · {item["role"]}'
         detail_links = f'<div class="publication-links">{source}</div>' if source else ""
+        abstract_section = ""
+        if abstract:
+            attribution = escape(abstract.get("credit", ""))
+            if abstract.get("license"):
+                attribution = anchor(*abstract["license"])
+            if attribution:
+                attribution = f'<p class="publication-abstract__credit">{attribution}</p>'
+            abstract_section = f'''<section id="abstract" class="publication-abstract" aria-labelledby="abstract-title">
+              <h2 id="abstract-title">Abstract</h2>
+              <p>{escape(abstract["text"])}</p>
+              {attribution}
+            </section>'''
         detail_body = f'''<article class="research-detail">
           <a class="research-return" href="/research/">← All research</a>
           <header>
@@ -501,7 +532,7 @@ def render_research(template, profile, details):
             {summary}
             {detail_links}
           </header>
-          <div class="research-article-body">{article_sections(details[slug])}</div>
+          <div class="research-article-body">{abstract_section}{article_sections(details[slug])}</div>
         </article>'''
         pages[route] = render_academic_document(template, name, route, title, item["summary"], detail_body)
 

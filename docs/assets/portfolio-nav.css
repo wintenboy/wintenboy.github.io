@@ -2,6 +2,11 @@
   gap: 10px;
 }
 
+:is(.work-page, .work-case-page) .site-header::before,
+:is(.work-page, .work-case-page) .site-header::after {
+  content: none;
+}
+
 .nav-pill.portfolio-nav {
   width: auto;
   height: auto;

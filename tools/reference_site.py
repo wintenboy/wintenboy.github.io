@@ -10,6 +10,10 @@ FRONTEND = ROOT / "site/reference"
 SITE_URL = "https://wintenboy.com"
 ART = "/assets/portfolio-art"
 TOKEN = re.compile(r"@@WB_([A-Z_0-9]+)@@")
+PORTFOLIO_THEME = (
+    '<meta name="theme-color" content="#f8f8f4">\n'
+    '  <link rel="stylesheet" href="/assets/portfolio-theme.css" data-astro-transition-persist="portfolio-theme">'
+)
 
 
 def substitute(template, values):
@@ -241,6 +245,7 @@ def render_reference_site(profile, details):
             "DESCRIPTION": escape(description),
             "CANONICAL": SITE_URL + url,
             "PORTFOLIO_HEADER": render_portfolio_header(route),
+            "PORTFOLIO_THEME": PORTFOLIO_THEME,
         })
         if template == "home":
             style = '<style>.hero-actions .fight-button{text-decoration:none}.hero-avatar{object-fit:cover;object-position:center 24%}</style>'

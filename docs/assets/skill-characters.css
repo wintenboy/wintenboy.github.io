@@ -5,14 +5,7 @@
 .skills-park-page {
   margin: 0;
   min-height: 100vh;
-  background: var(--color-white);
-  color: var(--color-black);
   font: 400 16px/1.45 var(--font-body);
-}
-
-.skills-park-page::before {
-  opacity: .17;
-  animation: none;
 }
 
 .park {

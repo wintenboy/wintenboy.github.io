@@ -1,3 +1,11 @@
+.home-page #hero-title {
+  color: var(--portfolio-ink);
+}
+
+.home-page .industry-chip {
+  background: var(--portfolio-soft);
+}
+
 .home-page .experience-card .experience-image {
   inset: 50% 22px auto auto;
   width: min(31%, 148px);
@@ -41,7 +49,7 @@
   position: static;
   width: auto;
   padding: 15px 16px 16px;
-  background: #f1f3ed;
+  background: var(--portfolio-soft);
 }
 
 .home-page .clients-card h3 {
@@ -52,7 +60,7 @@
 .research-card-destination {
   display: inline-block;
   margin-top: 11px;
-  color: #354e3f;
+  color: var(--portfolio-link);
   font-size: 12px;
   font-weight: 550;
 }
@@ -63,8 +71,8 @@
 }
 
 .hero .fight-button[data-game-active="true"] {
-  background: #e8ede6;
-  color: #354e3f;
+  background: var(--portfolio-soft);
+  color: var(--portfolio-link);
 }
 
 .hero .arcade-game {

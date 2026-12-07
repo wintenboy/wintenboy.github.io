@@ -1,0 +1,70 @@
+:root {
+  --portfolio-paper: #f8f8f4;
+  --portfolio-panel: #fcfcf8;
+  --portfolio-soft: #e9eee6;
+  --portfolio-line: #d6ded3;
+  --portfolio-ink: #213629;
+  --portfolio-copy: #324538;
+  --portfolio-muted: #4e6154;
+  --portfolio-link: #3d674d;
+  --portfolio-link-hover: #173c2b;
+  --portfolio-focus: #507459;
+  --color-white: var(--portfolio-panel);
+  --color-black: var(--portfolio-ink);
+  --color-card: var(--portfolio-panel);
+  --color-muted: var(--portfolio-muted);
+  --color-body: var(--portfolio-copy);
+  --guide-dash: none;
+}
+
+html,
+body {
+  background-color: var(--portfolio-paper);
+  color: var(--portfolio-ink);
+}
+
+body::before {
+  opacity: 0.17;
+  animation: none;
+}
+
+.bento-card:not(.contact-card),
+.case-card {
+  background-color: var(--portfolio-panel);
+  box-shadow: inset 0 0 0 1px var(--portfolio-line);
+}
+
+.bento-card p,
+.case-copy p,
+.work-intro p,
+.case-modal__header p,
+.case-modal__intro p,
+.case-modal__team,
+.case-modal__body p,
+.case-modal__body li,
+.case-study-figure figcaption {
+  color: var(--portfolio-copy);
+}
+
+.case-modal__body {
+  border-color: var(--portfolio-line);
+  background: var(--portfolio-soft);
+}
+
+.case-modal__zoom-control {
+  border-color: var(--portfolio-line);
+  background: var(--portfolio-panel);
+}
+
+.case-modal__project-link {
+  color: var(--portfolio-link);
+}
+
+.case-modal__project-link:hover {
+  color: var(--portfolio-link-hover);
+}
+
+a:focus-visible {
+  outline: 2px solid var(--portfolio-focus);
+  outline-offset: 3px;
+}

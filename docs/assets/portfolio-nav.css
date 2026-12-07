@@ -2,15 +2,17 @@
   gap: 10px;
 }
 
-:is(.work-page, .work-case-page) .site-header::before,
-:is(.work-page, .work-case-page) .site-header::after {
-  content: none;
-}
-
 .nav-pill.portfolio-nav {
   width: auto;
   height: auto;
   gap: 2px;
+  background: var(--portfolio-soft);
+}
+
+.portfolio-header .portfolio-cv {
+  border-color: var(--portfolio-line);
+  background: var(--portfolio-panel);
+  color: var(--portfolio-ink);
 }
 
 .portfolio-nav::before {
@@ -25,18 +27,18 @@
 }
 
 .portfolio-nav .nav-link:hover {
-  background: #ffffff8c;
+  background: var(--portfolio-panel);
   opacity: 1;
 }
 
 .portfolio-nav .nav-link[aria-current] {
-  background: var(--color-white);
+  background: var(--portfolio-panel);
   box-shadow: 0 5px 13px -7px #00000047, inset 0 1px #ffffffeb;
 }
 
 .portfolio-nav .nav-link:focus-visible,
 .portfolio-cv:focus-visible {
-  outline: 2px solid #495e50;
+  outline: 2px solid var(--portfolio-focus);
   outline-offset: -2px;
 }
 

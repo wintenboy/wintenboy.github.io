@@ -10,6 +10,7 @@ from string import Template
 import subprocess
 from tempfile import TemporaryDirectory
 
+from reference_site import PORTFOLIO_THEME
 from reference_site import SITE_URL as PORTFOLIO_URL
 from reference_site import render_portfolio_header, render_reference_site, scholar_url
 
@@ -351,6 +352,7 @@ def render_education(profile, labels, details):
     return template.substitute(
         name=escape(profile["name"]),
         portfolio_header=render_portfolio_header("education"),
+        portfolio_theme=PORTFOLIO_THEME,
         degrees="\n".join(degrees),
         experience_title=escape(labels["experience_label"]),
         experience=timeline(profile["experience"]),
@@ -373,6 +375,7 @@ def render_academic_document(template, name, route, title, description, body):
         description=escape(description),
         canonical=escape(f"{PORTFOLIO_URL}/{route}/"),
         portfolio_header=render_portfolio_header(route),
+        portfolio_theme=PORTFOLIO_THEME,
         body=body,
         related_links=links,
     )

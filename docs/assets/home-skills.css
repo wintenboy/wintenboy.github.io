@@ -61,7 +61,7 @@
   aspect-ratio: 1;
   place-items: center;
   border-radius: 11px;
-  background: linear-gradient(145deg, #f9f9f8, #e7e7e5);
+  background: linear-gradient(145deg, var(--portfolio-panel), var(--portfolio-soft));
   box-shadow: -3px -3px 7px #ffffffb3, 3px 4px 8px #97959143,
     inset 0 1px 1px #ffffffac;
 }
@@ -75,7 +75,7 @@
 }
 
 .skill-chip__name {
-  color: #505050;
+  color: var(--portfolio-muted);
   font-size: 9px;
   font-weight: 500;
   letter-spacing: -.01em;
@@ -116,13 +116,13 @@ a.skill-chip__name:is(:hover, :focus-visible) {
 .skills-park-link span {
   display: inline-block;
   margin-left: 4px;
-  color: #586753;
+  color: var(--portfolio-link);
   font: 700 13px/1 system-ui, sans-serif;
   vertical-align: .22em;
 }
 
 .skills-park-link:focus-visible::after {
-  box-shadow: inset 0 0 0 2px #526e52;
+  box-shadow: inset 0 0 0 2px var(--portfolio-focus);
 }
 
 .skills-card a.skill-chip__name {

@@ -48,7 +48,7 @@
 
 .canvas-intro p {
   margin: 0;
-  color: #5e635c;
+  color: var(--portfolio-muted);
   font-size: 12px;
   line-height: 1.4;
   text-align: right;
@@ -92,7 +92,7 @@
 }
 
 .canvas-shell .draggable-image:is(.is-active, :focus-visible)::after {
-  border: 1px solid #496c5a;
+  border: 1px solid var(--portfolio-focus);
   border-radius: 12px;
 }
 

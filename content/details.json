@@ -1,5 +1,8 @@
 {
   "en": {
+    "hyundai-green-food-cds": [
+      ["The forecasting projects", "One project examined price signals for U.S. pork. The other developed a beef price forecasting model. Both projects addressed how to anticipate price changes when purchasing imported meat."]
+    ],
     "education": [
       ["At Yonsei", "I joined the System Intelligence Lab in 2024. My first-author paper in IEEE Access looks at training a surface defect detector on data that already contains defects. At INFORMS I presented a method for choosing a classifier for each time series."],
       ["At the Catholic University of Korea", "I worked in the Applied AI Lab on caregiver matching and care product recommendations. The first project led to a granted patent. The second led to a published application."],

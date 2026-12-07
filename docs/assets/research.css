@@ -388,9 +388,11 @@
   padding: clamp(17px, 3vw, 27px);
 }
 
-.academic-record h2 {
+.academic-record :is(h2, h3) {
   margin-block: 6px 8px;
+  font-family: var(--font-display);
   font-size: clamp(29px, 4vw, 39px);
+  font-weight: 400;
   line-height: 1;
 }
 
@@ -398,6 +400,33 @@
   max-width: 66ch;
   overflow-wrap: anywhere;
   color: var(--portfolio-muted);
+  font-size: 14px;
+  line-height: 1.52;
+}
+
+.teaching-section + .teaching-section {
+  margin-top: clamp(27px, 5vw, 43px);
+}
+
+.teaching-section > h2 {
+  margin-bottom: 12px;
+  font-size: clamp(31px, 5vw, 43px);
+  line-height: 1.05;
+}
+
+.mentoring-record .academic-record__mark {
+  width: min(143px, 100%);
+  height: 34px;
+}
+
+.mentoring-detail .publication-kind .academic-record__mark {
+  width: 128px;
+  height: 28px;
+}
+
+.research-page .mentoring-outcome {
+  margin-top: 6px;
+  color: var(--portfolio-link);
   font-size: 14px;
   line-height: 1.52;
 }

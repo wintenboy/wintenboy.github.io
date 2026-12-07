@@ -381,16 +381,68 @@ def render_academic_document(template, name, route, title, description, body):
     )
 
 
+def academic_record_mark(filename, label):
+    return (
+        f'<img class="academic-record__mark" src="/assets/canvas-logos/{escape(filename)}" '
+        f'alt="{escape(label)}" decoding="async">'
+    )
+
+
 def teaching_mark(course_code):
     marks = {
         "DSS": ("sk-hynix.jpg", "SK hynix"),
         "IIE": ("yonsei.png", "Yonsei University"),
     }
     mark = marks.get(course_code.strip().upper()[:3])
-    if mark is None:
-        return ""
-    filename, label = mark
-    return f'<img class="academic-record__mark" src="/assets/canvas-logos/{filename}" alt="{label}" decoding="async">'
+    return academic_record_mark(*mark) if mark else ""
+
+
+def render_mentoring(template, profile, details):
+    records = []
+    pages = {}
+    for item in profile.get("mentoring", []):
+        slug = item.get("id")
+        if not slug:
+            continue
+        route = f"teaching/{slug}"
+        company = escape(item["detail"])
+        program = escape(item["name"])
+        period = escape(item["period"])
+        role = escape(item["role"])
+        summary = escape(item["summary"])
+        outcome = escape(item["outcome"])
+        mark = academic_record_mark(item["logo"], item["detail"])
+        records.append(f'''<li><article class="academic-record mentoring-record">
+          <div class="academic-record__meta">{mark}<p class="academic-record__period">{period}</p></div>
+          <div class="academic-record__body">
+            <p class="academic-record__code">{role} · {program}</p>
+            <h3>{company}</h3>
+            <p class="academic-record__caption">{summary}</p>
+            <p class="mentoring-outcome">{outcome}</p>
+            <div class="publication-links">{anchor("Mentoring details", f"/{route}/")}</div>
+          </div>
+        </article></li>''')
+
+        title = f'{item["detail"]} mentoring'
+        sections = [*details[slug], ("Recognition", item["outcome"])]
+        body = f'''<article class="research-detail mentoring-detail">
+          <a class="research-return" href="/teaching/#mentoring">← All mentoring</a>
+          <header>
+            <p class="publication-kind">{mark}<span>{role}</span><span>{period}</span></p>
+            <h1>{escape(title)}</h1>
+            <p class="publication-citation">{program} · {escape(item["host"])}</p>
+            <p class="publication-summary">{summary}</p>
+          </header>
+          <div class="research-article-body">{article_sections(sections)}</div>
+        </article>'''
+        pages[route] = render_academic_document(template, profile["name"], route, title, item["summary"], body)
+
+    if not records:
+        return "", pages
+    return f'''<section class="teaching-section" id="mentoring" aria-labelledby="mentoring-title">
+      <h2 id="mentoring-title">Industry mentoring</h2>
+      <ul class="academic-record-list" role="list">{"".join(records)}</ul>
+    </section>''', pages
 
 
 def render_academic_records(template, profile, labels, details, section):
@@ -400,10 +452,11 @@ def render_academic_records(template, profile, labels, details, section):
     introduction = (
         "Patent records for review analysis, caregiver matching, and care recommendations."
         if patents else
-        "Teaching assistantships in machine learning and industrial engineering at Yonsei University."
+        "Teaching assistantships at Yonsei University and industry mentoring in applied data science."
     )
     back_label = "All patents" if patents else "All courses"
     more_label = "Read overview" if patents else "Course details"
+    record_heading = "h2" if patents else "h3"
     pages = {}
     records = []
 
@@ -437,7 +490,7 @@ def render_academic_records(template, profile, labels, details, section):
           </div>
           <div class="academic-record__body">
             <p class="academic-record__code">{code}</p>
-            <h2>{heading}</h2>
+            <{record_heading}>{heading}</{record_heading}>
             <p class="academic-record__caption">{caption}</p>
             <div class="publication-links">{overview}{source}</div>
           </div>
@@ -456,11 +509,21 @@ def render_academic_records(template, profile, labels, details, section):
         </article>'''
         pages[route] = render_academic_document(template, name, route, item["name"], description, body)
 
+    records_html = f'<ul class="academic-record-list" role="list">{"".join(records)}</ul>'
+    if not patents:
+        mentoring, mentoring_pages = render_mentoring(template, profile, details)
+        pages.update(mentoring_pages)
+        records_html = f'''{mentoring}
+    <section class="teaching-section" aria-labelledby="courses-title">
+      <h2 id="courses-title">Courses</h2>
+      {records_html}
+    </section>'''
+
     index_body = f'''<header class="research-mast">
       <div class="research-mast__row"><h1>{escape(title)}</h1></div>
       <p class="research-deck">{escape(introduction)}</p>
     </header>
-    <ul class="academic-record-list" role="list">{"".join(records)}</ul>'''
+    {records_html}'''
     pages[section] = render_academic_document(template, name, section, title, introduction, index_body)
     return pages
 

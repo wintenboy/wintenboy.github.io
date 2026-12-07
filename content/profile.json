@@ -278,9 +278,16 @@
   ],
   "mentoring": [
     {
-      "name": "Citizen Data Scientist program",
-      "detail": "Hyundai Department Store Group",
-      "period": "Feb–Mar 2026"
+      "id": "hyundai-green-food-cds",
+      "name": "Citizen Data Scientist (CDS) program",
+      "detail": "Hyundai Green Food",
+      "period": "Feb–Mar 2026",
+      "role": "Project mentor",
+      "host": "Hyundai Department Store Group",
+      "topic": "Imported meat price forecasting",
+      "summary": "Mentored two Hyundai Green Food employees on forecasting prices for imported meat procurement.",
+      "outcome": "Both mentees received Excellence Awards.",
+      "logo": "hyundai-green-food.png"
     },
     {
       "name": "DSS program, 7th cohort",

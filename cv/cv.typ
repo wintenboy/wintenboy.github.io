@@ -39,6 +39,12 @@
   detail: item.role + ", " + item.institution,
   period: item.period,
 ))
+#let mentorship(item) = entry((
+  name: (item.name, item.at("role", default: none)).filter(part => part != none).join(" · "),
+  detail: (item.detail, item.at("topic", default: none), item.at("outcome", default: none))
+    .filter(part => part != none).join(" · "),
+  period: item.period,
+))
 #let professional(item) = {
   let url = item.at("href", default: "")
   let name = if url != "" { link(url, item.name) } else { item.name }
@@ -77,6 +83,6 @@
 #section("Teaching")
 #records(d.teaching, course)
 #section("Mentoring")
-#records(d.mentoring, entry)
+#records(d.mentoring, mentorship)
 #section("Honors")
 #records(d.recognition, entry)

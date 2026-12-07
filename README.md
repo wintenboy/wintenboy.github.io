@@ -15,6 +15,8 @@ For a project, `summary` is the short entry used in the project list and CV. `ca
 
 For a patent, use `name` for the homepage label and copy `title` from the patent document. The patent index, detail page, and English CV use the full title.
 
+Mentoring entries live in `content/profile.json` and appear in the CV. Add an `id` and matching entry in `content/details.json` to publish a mentoring case on Teaching. Store its logo in `docs/assets/canvas-logos/`.
+
 ## Skills Park
 
 Add a skill to `content/skills.json` with a `name` and an `icon` filename. Place the image in `docs/assets/skills/`. The park includes every skill and the homepage previews the first eight.

@@ -290,14 +290,26 @@
       "logo": "hyundai-green-food.png"
     },
     {
+      "id": "sk-hynix-dss-7th-cohort",
       "name": "DSS program, 7th cohort",
+      "title": "DSS 7th Cohort",
       "detail": "SK hynix",
-      "period": "Sep 2024–Aug 2026"
+      "period": "Sep 2024–Aug 2026",
+      "role": "Research mentor",
+      "host": "Yonsei University",
+      "summary": "Mentored projects on detecting anomalies in bonding process signals and forecasting NAND memory prices.",
+      "logo": "sk-hynix.jpg"
     },
     {
+      "id": "sk-hynix-dss-6th-cohort",
       "name": "DSS program, 6th cohort",
+      "title": "DSS 6th Cohort",
       "detail": "SK hynix",
-      "period": "Dec 2024–Aug 2025"
+      "period": "Dec 2024–Aug 2025",
+      "role": "Research mentor",
+      "host": "Yonsei University",
+      "summary": "Mentored projects on wafer overlay correction, anomaly detection in wafer test data, and automation scheduling.",
+      "logo": "sk-hynix.jpg"
     }
   ],
   "recognition": [

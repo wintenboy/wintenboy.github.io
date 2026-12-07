@@ -405,32 +405,36 @@ def render_mentoring(template, profile, details):
         if not slug:
             continue
         route = f"teaching/{slug}"
-        company = escape(item["detail"])
-        program = escape(item["name"])
+        heading = item.get("title", item["detail"])
+        context = escape(item["detail"] if "title" in item else item["name"])
         period = escape(item["period"])
         role = escape(item["role"])
         summary = escape(item["summary"])
-        outcome = escape(item["outcome"])
+        outcome = item.get("outcome")
+        outcome_html = (
+            f'\n            <p class="mentoring-outcome">{escape(outcome)}</p>' if outcome else ""
+        )
         mark = academic_record_mark(item["logo"], item["detail"])
         records.append(f'''<li><article class="academic-record mentoring-record">
           <div class="academic-record__meta">{mark}<p class="academic-record__period">{period}</p></div>
           <div class="academic-record__body">
-            <p class="academic-record__code">{role} · {program}</p>
-            <h3>{company}</h3>
-            <p class="academic-record__caption">{summary}</p>
-            <p class="mentoring-outcome">{outcome}</p>
+            <p class="academic-record__code">{role} · {context}</p>
+            <h3>{escape(heading)}</h3>
+            <p class="academic-record__caption">{summary}</p>{outcome_html}
             <div class="publication-links">{anchor("Mentoring details", f"/{route}/")}</div>
           </div>
         </article></li>''')
 
-        title = f'{item["detail"]} mentoring'
-        sections = [*details[slug], ("Recognition", item["outcome"])]
+        title = f"{heading} mentoring"
+        sections = list(details[slug])
+        if outcome:
+            sections.append(("Recognition", outcome))
         body = f'''<article class="research-detail mentoring-detail">
           <a class="research-return" href="/teaching/#mentoring">← All mentoring</a>
           <header>
             <p class="publication-kind">{mark}<span>{role}</span><span>{period}</span></p>
             <h1>{escape(title)}</h1>
-            <p class="publication-citation">{program} · {escape(item["host"])}</p>
+            <p class="publication-citation">{context} · {escape(item["host"])}</p>
             <p class="publication-summary">{summary}</p>
           </header>
           <div class="research-article-body">{article_sections(sections)}</div>

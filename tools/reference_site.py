@@ -12,7 +12,7 @@ ART = "/assets/portfolio-art"
 TOKEN = re.compile(r"@@WB_([A-Z_0-9]+)@@")
 PORTFOLIO_THEME = (
     '<meta name="theme-color" content="#f8f8f4">\n'
-    '  <link rel="stylesheet" href="/assets/portfolio-theme.css" data-astro-transition-persist="portfolio-theme">'
+    '  <link rel="stylesheet" href="/assets/portfolio-theme.css?v=content-colors">'
 )
 
 

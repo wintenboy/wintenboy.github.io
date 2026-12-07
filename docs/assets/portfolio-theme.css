@@ -23,6 +23,11 @@ body {
   color: var(--portfolio-ink);
 }
 
+main,
+main h1 {
+  color: var(--portfolio-ink);
+}
+
 body::before {
   opacity: 0.17;
   animation: none;

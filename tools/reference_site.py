@@ -5,14 +5,15 @@ import json
 from pathlib import Path
 import re
 
+from seo import SITE_URL, page_head, profile_schema
+
 ROOT = Path(__file__).resolve().parents[1]
 FRONTEND = ROOT / "site/reference"
-SITE_URL = "https://wintenboy.com"
 ART = "/assets/portfolio-art"
 TOKEN = re.compile(r"@@WB_([A-Z_0-9]+)@@")
 PORTFOLIO_THEME = (
     '<meta name="theme-color" content="#f8f8f4">\n'
-    '  <link rel="stylesheet" href="/assets/portfolio-theme.css?v=content-colors">'
+    '  <link rel="stylesheet" href="/assets/portfolio-theme.css?v=portfolio-polish">'
 )
 
 
@@ -36,10 +37,12 @@ def project_image(project):
     return image
 
 
-def case_content(project, sections):
+def case_content(project, sections, heading_level=3):
+    heading_tag = f"h{heading_level}"
+
     def block(title, *lines):
         text = "".join(f"<p>{escape(line)}</p>" for line in lines)
-        return f'<div class="case-modal__intro-block"><h3>{title}</h3>{text}</div>'
+        return f'<div class="case-modal__intro-block"><{heading_tag}>{title}</{heading_tag}>{text}</div>'
 
     role = block("My role", project["role"], project["organization"])
     duration = block("Timeline", project["period"])
@@ -51,7 +54,7 @@ def case_content(project, sections):
     rows = []
     for heading, *paragraphs in sections:
         text = "".join(f"<p>{escape(paragraph)}</p>" for paragraph in paragraphs)
-        rows.append(f'<section class="case-study-section"><h3>{escape(heading)}</h3>{text}</section>')
+        rows.append(f'<section class="case-study-section"><{heading_tag}>{escape(heading)}</{heading_tag}>{text}</section>')
     return intro, "\n".join(rows)
 
 
@@ -88,7 +91,7 @@ def work_content(templates, projects, details, name):
         "CARDS": "\n".join(cards),
         "DIALOGS": "\n".join(dialogs),
         "CASE_METADATA": escape(json.dumps(metadata, ensure_ascii=False)),
-    }, metadata
+    }
 
 
 def canvas_tile_markup(tile):
@@ -170,7 +173,7 @@ def render_portfolio_header(route):
 
 
 def render_reference_site(profile, details):
-    keys = ("home", "canvas", "work", "case-card", "case-dialog", "skills-park")
+    keys = ("home", "canvas", "work", "case-card", "case-dialog", "case-page", "skills-park", "owl")
     templates = {key: (FRONTEND / f"{key}.html").read_text(encoding="utf-8") for key in keys}
     name = profile["name"]
     projects = profile["projects"]
@@ -180,7 +183,7 @@ def render_reference_site(profile, details):
     park = json.loads((ROOT / "content/skills-park.json").read_text(encoding="utf-8"))
     park_data = json.dumps({
         "catalog": catalog,
-        "map": {key: park[key] for key in ("width", "height", "trails")},
+        "map": {key: park[key] for key in ("width", "height", "trails", "attractions")},
     }, ensure_ascii=False).replace("<", "\\u003c")
     skills = []
     for skill in catalog["skills"][:8]:
@@ -192,7 +195,7 @@ def render_reference_site(profile, details):
             caption = f'<span class="skill-chip__name">{label}</span>'
         skills.append(
             '<li class="skill-chip"><span class="skill-chip__tile">'
-            f'<img src="/assets/skills/{icon}" alt="" width="24" height="24">'
+            f'<img src="/assets/skills/{icon}" alt="" width="24" height="24" fetchpriority="low">'
             f'</span>{caption}</li>'
         )
     common = {
@@ -203,13 +206,11 @@ def render_reference_site(profile, details):
         "EDUCATION": "/education/",
         "RESEARCH": "/research/",
         "PORTRAIT": "/assets/portrait.webp",
-        "CANVAS_LABEL": "Explore Canvas",
-        "INTRO": f'<span class="hero-greeting">Hello, I’m</span> <span class="hero-full-name">{escape(name)}</span>',
-        "INTRO_LINE_MARKUP": "<p>I research and build<br>industrial AI systems</p>",
-        "STATUS": "Research &amp; projects",
-        "KNIGHTS_COPY": "Take a look around the portfolio.",
+        "BIO": escape(profile["bio"]),
+        "OWL": templates["owl"],
         "CONTACT": escape(contact),
         "CONTACT_LABEL": "Visit the UNNEST website",
+        "CONTACT_ROLE": escape(current.get("detail", "")),
         "EXPERIENCE": escape(profile["university"]),
         "EXPERIENCE_NOTE": escape(profile["role"]),
         "EXPERIENCE_IMG": "/assets/canvas-logos/yonsei.png",
@@ -217,48 +218,56 @@ def render_reference_site(profile, details):
         "PROJECT_IMG": artwork("projects"),
         "TOPICS_TITLE": "Research areas",
         "TOPICS_IMG": artwork("topics"),
-        "TOPIC_CHIPS": "".join(f'<span class="industry-chip">{escape(topic)}</span>' for topic in profile.get("topics", [])),
+        "TOPIC_CHIPS": "".join(f'<li>{escape(topic)}</li>' for topic in profile.get("topics", [])),
         "SKILL_ITEMS": "".join(skills),
         "PARK_IMAGE": escape(park["image"]),
         "PARK_WIDTH": park["width"],
         "PARK_HEIGHT": park["height"],
         "PARK_DATA": park_data,
         "GOOGLE_SCHOLAR": escape(scholar_url(profile)),
-        "RESEARCH_NOTE": "Publications and conference presentations.",
         "RESEARCH_IMG": artwork("research"),
-        "RESEARCH_TITLE": "Research record",
-        "PLAYLIST_IMG": artwork("record"),
         "WORK_TITLE": "Selected work",
-        "WORK_INTRO": "A closer look at my projects in industrial data and applied AI.",
+        "WORK_INTRO": "Industrial projects in process modeling, computer vision, and applied AI.",
     }
     common.update(canvas_art())
-    work, cases = work_content(templates, projects, details, name)
+    work = work_content(templates, projects, details, name)
     work_title = f"Selected work | {name}"
     common.update(work, WORK_PAGE_TITLE=escape(work_title), WORK_DESCRIPTION=escape(common["WORK_INTRO"]),
                   WORK_CANONICAL=SITE_URL + "/work/")
 
-    def page(template, route, title, description):
-        url = "/" + (route + "/" if route else "")
+    def page(template, route, title, description, image, **values):
         source = substitute(templates[template], {
             **common,
-            "PAGE_TITLE": escape(title),
-            "DESCRIPTION": escape(description),
-            "CANONICAL": SITE_URL + url,
+            **values,
+            "SEO": page_head(name, route, title, description, image=image,
+                             schema=profile_schema(profile) if not route else None),
             "PORTFOLIO_HEADER": render_portfolio_header(route),
             "PORTFOLIO_THEME": PORTFOLIO_THEME,
         })
-        if template == "home":
-            style = '<style>.hero-actions .fight-button{text-decoration:none}.hero-avatar{object-fit:cover;object-position:center 24%}</style>'
-            source = source.replace("</head>", style + "</head>", 1)
         return source.rstrip() + "\n"
 
     pages = {
-        "": page("home", "", name, profile["bio"]),
-        "canvas": page("canvas", "canvas", f"Canvas | {name}", profile["bio"]),
-        "work": page("work", "work", work_title, common["WORK_INTRO"]),
-        "skills": page("skills-park", "skills", f"Skills Park | {name}", "An interactive 2D pixel park."),
+        "": page("home", "", f"{name} | Industrial AI Researcher",
+                 f"{name}, graduate researcher at Yonsei University and CTO at UNNEST. Research and projects in industrial AI, surface inspection, time series, and AI agents.",
+                 (artwork("research"), "Steel surface images and time-series plots")),
+        "canvas": page("canvas", "canvas", f"Canvas | {name}",
+                       "An interactive canvas of industrial AI projects, university labs, and industry collaborations.",
+                       (artwork("canvas-wide"), "Collage of the portfolio’s industrial research and projects")),
+        "work": page("work", "work", work_title, common["WORK_INTRO"],
+                     (artwork("posco"), "A hot steel plate on a rolling line")),
+        "skills": page("skills-park", "skills", f"Skills Park | {name}",
+                       "Explore a playable 2D pixel park, try its attractions, and meet the technology stack as roaming characters.",
+                       (park["image"], "Pixel-art park with a Ferris wheel, carousel, popcorn stand, and pond")),
     }
-    for item in cases:
-        route = "work/" + item["slug"]
-        pages[route] = page("work", route, item["title"], item["description"])
+    for project in projects:
+        slug = project["id"]
+        route = "work/" + slug
+        image = project_image(project)
+        intro, body = case_content(project, details[slug], heading_level=2)
+        image_alt = f'Illustration for {project["name"]}'
+        pages[route] = page(
+            "case-page", route, f'{project["name"]} | {name}', project["summary"], (image, image_alt),
+            CASE_NAME=escape(project["name"]), CASE_SUMMARY=escape(project["summary"]),
+            CASE_IMAGE=escape(image), CASE_IMAGE_ALT=escape(image_alt), CASE_INTRO=intro, CASE_BODY=body,
+        )
     return pages

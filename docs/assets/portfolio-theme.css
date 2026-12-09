@@ -1,4 +1,22 @@
+@font-face {
+  font-family: "Instrument Serif";
+  src: url("/_astro/fonts/0758a5bd40b322c1.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: Inter;
+  src: url("/_astro/fonts/e868cdf4720e9ea5.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+}
+
 :root {
+  --font-display: "Instrument Serif", Georgia, serif;
+  --font-body: Inter, system-ui, sans-serif;
   --portfolio-paper: #f8f8f4;
   --portfolio-panel: #fcfcf8;
   --portfolio-soft: #e9eee6;
@@ -21,6 +39,7 @@ html,
 body {
   background-color: var(--portfolio-paper);
   color: var(--portfolio-ink);
+  font-family: var(--font-body);
 }
 
 main,

@@ -1,3 +1,5 @@
+import {installAttractions, rideSeat} from "./park-attractions.js";
+
 const dataElement = document.getElementById("park-data");
 if (dataElement) mountPark(JSON.parse(dataElement.textContent));
 
@@ -46,6 +48,25 @@ function nextStop(npc) {
   npc.target = choices[Math.floor(Math.random() * choices.length)];
 }
 
+function pathBetween(start, finish) {
+  const queue = [start];
+  const previous = new Map([[start, null]]);
+  for (const node of queue) {
+    if (node === finish) {
+      const path = [];
+      for (let step = node; step; step = previous.get(step)) path.push(step);
+      return path.reverse();
+    }
+    for (const neighbor of node.neighbors) {
+      if (!previous.has(neighbor)) {
+        previous.set(neighbor, node);
+        queue.push(neighbor);
+      }
+    }
+  }
+  return [];
+}
+
 function skillAsset(file) {
   return "/assets/skills/" + encodeURIComponent(file);
 }
@@ -69,6 +90,7 @@ function mountPark({catalog, map}) {
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const edges = parkGraph(map.trails);
   if (!edges.length || !catalog.skills.length) return;
+  const stops = new Map(edges.flat().map(node => [node.x + "," + node.y, node]));
 
   let paused = false;
   let frame = 0;
@@ -95,17 +117,66 @@ function mountPark({catalog, map}) {
     npc.waitUntil = performance.now() + 160;
   }
 
+  function leaveAttraction(npc) {
+    if (!npc.visit) return;
+    npc.visit.scene.guest = null;
+    npc.visit = null;
+    delete npc.button.dataset.visiting;
+    npc.button.classList.remove("is-riding");
+    pose(npc, 0);
+  }
+
+  function startAttraction(scene) {
+    if (paused) setPaused(false);
+    const stop = stops.get(scene.stop.join(","));
+    if (!stop) return;
+    const available = characters.filter(npc => !npc.drag && !npc.visit && document.activeElement !== npc.button);
+    const guest = available.sort((a, b) =>
+      Math.hypot(a.x - stop.x, a.y - stop.y) - Math.hypot(b.x - stop.x, b.y - stop.y))[0];
+    if (!guest) return;
+    const trail = nearestTrail(edges, guest.x, guest.y);
+    const path = pathBetween(trail.next, stop);
+    if (!path.length) return;
+    guest.visit = {scene, waypoints: [trail, ...path]};
+    scene.guest = guest;
+  }
+
+  function finishAttraction(scene) {
+    const guest = scene.guest;
+    if (!guest) return;
+    if (guest.visit.boarded) place(guest, ...scene.stop);
+    leaveAttraction(guest);
+    returnToTrail(guest);
+  }
+
   function tick(now) {
     const delta = Math.min(.07, (now - (lastTime || now)) / 1000);
     lastTime = now;
+    attractions.tick(delta);
     for (const npc of characters) {
       const keyboardFocus = document.activeElement === npc.button && npc.button.matches(":focus-visible");
+      if (npc.visit?.boarded && !npc.drag) {
+        place(npc, ...rideSeat(npc.visit.scene));
+        continue;
+      }
       if (npc.drag || keyboardFocus || now < npc.waitUntil) continue;
 
-      const dx = npc.target.x - npc.x;
-      const dy = npc.target.y - npc.y;
+      const target = npc.visit?.waypoints[0] ?? npc.target;
+      const dx = target.x - npc.x;
+      const dy = target.y - npc.y;
       const distance = Math.hypot(dx, dy);
       if (distance < 2) {
+        if (npc.visit) {
+          npc.visit.waypoints.shift();
+          if (!npc.visit.waypoints.length) {
+            npc.visit.boarded = true;
+            const {scene} = npc.visit;
+            npc.button.dataset.visiting = scene.id;
+            npc.button.classList.toggle("is-riding", scene.id === "ferris-wheel" || scene.id === "carousel");
+            pose(npc, 0);
+          }
+          continue;
+        }
         nextStop(npc);
         npc.waitUntil = now + 90 + Math.random() * 280;
         pose(npc, 0);
@@ -170,6 +241,7 @@ function mountPark({catalog, map}) {
       if (!drag.moved && Math.hypot(event.clientX - drag.x, event.clientY - drag.y) < 5) return;
       if (!drag.moved) {
         drag.moved = true;
+        leaveAttraction(npc);
         window.clearTimeout(npc.greeting);
         npc.animation?.cancel();
         button.classList.remove("is-greeting");
@@ -200,6 +272,7 @@ function mountPark({catalog, map}) {
       }[event.key];
       if (!direction) return;
       event.preventDefault();
+      leaveAttraction(npc);
       place(npc, npc.x + direction[0] * 23, npc.y + direction[1] * 23);
       npc.movedByKey = true;
     });
@@ -270,12 +343,13 @@ function mountPark({catalog, map}) {
     return npc;
   });
 
+  const attractions = installAttractions(world, map, {start: startAttraction, finish: finishAttraction});
   roster.hidden = false;
   pauseButton.disabled = false;
-  pauseButton.addEventListener("click", () => {
-    paused = !paused;
+  function setPaused(value) {
+    paused = value;
     pauseButton.setAttribute("aria-pressed", String(paused));
-    pauseButton.setAttribute("aria-label", paused ? "Resume characters" : "Pause characters");
+    pauseButton.setAttribute("aria-label", paused ? "Resume park" : "Pause park");
     pauseButton.querySelector(".park-pause__label").textContent = paused ? "Resume" : "Pause";
     cancelAnimationFrame(frame);
     if (paused) {
@@ -286,9 +360,11 @@ function mountPark({catalog, map}) {
       lastTime = 0;
       frame = requestAnimationFrame(tick);
     }
-  });
+  }
+  pauseButton.addEventListener("click", () => setPaused(!paused));
   reduced.addEventListener("change", () => {
     if (reduced.matches) {
+      setPaused(true);
       for (const npc of characters) {
         npc.animation?.cancel();
         if (!npc.button.classList.contains("is-greeting")) pose(npc, 0);
@@ -296,5 +372,5 @@ function mountPark({catalog, map}) {
     }
   });
   viewport.scrollLeft = (world.clientWidth - viewport.clientWidth) / 2;
-  frame = requestAnimationFrame(tick);
+  setPaused(reduced.matches);
 }

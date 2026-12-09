@@ -11,13 +11,14 @@ import subprocess
 from tempfile import TemporaryDirectory
 
 from reference_site import PORTFOLIO_THEME
-from reference_site import SITE_URL as PORTFOLIO_URL
 from reference_site import render_portfolio_header, render_reference_site, scholar_url
+from seo import SITE_URL as PORTFOLIO_URL
+from seo import page_head, sitemap
 
 ROOT = Path(__file__).resolve().parents[1]
 SITE = ROOT / "docs"
 PDF = Path("cv/seungyeol-ryu-cv.pdf")
-SITE_URL = "https://wintenboy.github.io/"
+SITE_URL = f"{PORTFOLIO_URL}/"
 SECTIONS = ("education", "research", "projects", "patents", "teaching")
 ENGLISH_LABELS = {
     "language_label": "Language",
@@ -350,7 +351,10 @@ def render_education(profile, labels, details):
             f'<p class="academic-program">{escape(entry["detail"])}</p></li>'
         )
     return template.substitute(
-        name=escape(profile["name"]),
+        seo=page_head(
+            profile["name"], "education", f'Education | {profile["name"]}',
+            f'{profile["name"]}’s education at Yonsei University and The Catholic University of Korea, and graduate research experience.',
+        ),
         portfolio_header=render_portfolio_header("education"),
         portfolio_theme=PORTFOLIO_THEME,
         degrees="\n".join(degrees),
@@ -371,9 +375,7 @@ def render_academic_document(template, name, route, title, description, body):
     )
     links = "\n      ".join(anchor(label, href) for key, label, href in related if key != section)
     return template.substitute(
-        title=escape(f"{title} | {name}"),
-        description=escape(description),
-        canonical=escape(f"{PORTFOLIO_URL}/{route}/"),
+        seo=page_head(name, route, f"{title} | {name}", description),
         portfolio_header=render_portfolio_header(route),
         portfolio_theme=PORTFOLIO_THEME,
         body=body,
@@ -511,7 +513,11 @@ def render_academic_records(template, profile, labels, details, section):
           </header>
           <div class="research-article-body">{article_sections(details[slug])}</div>
         </article>'''
-        pages[route] = render_academic_document(template, name, route, item["name"], description, body)
+        search_description = description if patents else (
+            f'{name} was a teaching assistant for {item["name"]} ({item["code"]}) '
+            f'at {item["institution"]} in {item["period"]}.'
+        )
+        pages[route] = render_academic_document(template, name, route, item["name"], search_description, body)
 
     records_html = f'<ul class="academic-record-list" role="list">{"".join(records)}</ul>'
     if not patents:
@@ -604,7 +610,8 @@ def render_research(template, profile, details):
           </header>
           <div class="research-article-body">{abstract_section}{article_sections(details[slug])}</div>
         </article>'''
-        pages[route] = render_academic_document(template, name, route, title, item["summary"], detail_body)
+        description = item["summary"] or f'{item["type"]} at {item["venue"]} ({item["year"]}). Authorship, overview, and source.'
+        pages[route] = render_academic_document(template, name, route, title, description, detail_body)
 
     index_body = f'''<header class="research-mast">
       <div class="research-mast__row">
@@ -651,7 +658,7 @@ def redirect(href):
     url = escape(href)
     return f'''<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta http-equiv="refresh" content="0;url={url}">
-<link rel="canonical" href="{url}"><title>Redirecting</title></head>
+<link rel="canonical" href="{PORTFOLIO_URL}{url}"><title>Redirecting</title></head>
 <body><a href="{url}">Continue to the portfolio</a></body></html>
 '''
 
@@ -673,6 +680,7 @@ def render_site(profile, copy):
         for route, document in render_research(academic, profile, details).items()
     )
     routes = []
+    aliases = {"ko": "/"}
     for section in SECTIONS:
         if section == "research":
             continue
@@ -684,10 +692,10 @@ def render_site(profile, copy):
             pages[SITE / page_path(language, section)] = render_education(profile, labels, details)
             continue
         if section == "projects":
-            pages[SITE / page_path(language, section)] = redirect("/work/")
+            aliases[section] = "/work/"
             for item in profile["projects"]:
                 slug = item["id"]
-                pages[SITE / page_path(language, f"projects/{slug}")] = redirect(f"/work/{slug}/")
+                aliases[f"projects/{slug}"] = f"/work/{slug}/"
             continue
         title, body = render_section(profile, labels, language, section, details)
         routes.append((section, title, f"{name} · {title}", body))
@@ -698,7 +706,11 @@ def render_site(profile, copy):
             shell, profile, labels, language, version, route, f"{title} | {name}",
             description or f"{name} · {title}", body,
         )
-    pages[SITE / "ko/index.html"] = redirect("/")
+    pages[SITE / "sitemap.xml"] = sitemap(
+        "" if path.parent == SITE else path.parent.relative_to(SITE).as_posix() for path in pages
+    )
+    pages[SITE / "robots.txt"] = f"User-agent: *\nAllow: /\nSitemap: {PORTFOLIO_URL}/sitemap.xml\n"
+    pages.update((SITE / page_path(language, route), redirect(href)) for route, href in aliases.items())
     return pages
 
 

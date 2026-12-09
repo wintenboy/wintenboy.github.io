@@ -3,16 +3,30 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="Meet Seungyeol Ryu’s technology stack in a playable 2D pixel park.">
   <title>Skills Park | Seungyeol Ryu</title>
   <link rel="canonical" href="https://wintenboy.com/skills/">
+  <meta name="description" content="Explore a playable 2D pixel park, try its attractions, and meet the technology stack as roaming characters.">
+  <meta name="robots" content="max-image-preview:large">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:site_name" content="Seungyeol Ryu">
+  <meta property="og:title" content="Skills Park | Seungyeol Ryu">
+  <meta property="og:description" content="Explore a playable 2D pixel park, try its attractions, and meet the technology stack as roaming characters.">
+  <meta property="og:url" content="https://wintenboy.com/skills/">
+  <meta property="og:image" content="https://wintenboy.com/assets/skills/park-map.webp">
+  <meta property="og:image:alt" content="Pixel-art park with a Ferris wheel, carousel, popcorn stand, and pond">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Skills Park | Seungyeol Ryu">
+  <meta name="twitter:description" content="Explore a playable 2D pixel park, try its attractions, and meet the technology stack as roaming characters.">
+  <meta name="twitter:image" content="https://wintenboy.com/assets/skills/park-map.webp">
+  <meta name="twitter:image:alt" content="Pixel-art park with a Ferris wheel, carousel, popcorn stand, and pond">
   <link rel="icon" href="/favicon.svg">
   <link rel="stylesheet" href="/_astro/global.BKloBOnK.css">
   <link rel="stylesheet" href="/assets/portfolio-type.css">
-  <link rel="stylesheet" href="/assets/skill-characters.css?v=portfolio-theme">
-  <script type="module" src="/assets/skill-characters.js?v=park"></script>
+  <link rel="stylesheet" href="/assets/skill-characters.css?v=attractions">
+  <script type="module" src="/assets/skill-characters.js?v=attractions"></script>
 <meta name="theme-color" content="#f8f8f4">
-  <link rel="stylesheet" href="/assets/portfolio-theme.css?v=content-colors">
+  <link rel="stylesheet" href="/assets/portfolio-theme.css?v=portfolio-polish">
 </head>
 <body class="skills-park-page">
   <main class="park">
@@ -23,9 +37,9 @@
     <header class="park-header">
       <div>
         <h1>Skills Park</h1>
-        <p id="park-instructions">Click a character to greet it. Drag to move it.</p>
+        <p id="park-instructions">Choose an attraction or greet a character. Drag characters to move them.</p>
       </div>
-      <button class="park-pause" id="park-pause" type="button" aria-label="Pause characters" aria-pressed="false" disabled>
+      <button class="park-pause" id="park-pause" type="button" aria-label="Pause park" aria-pressed="false" disabled>
         <span class="park-pause__symbol" aria-hidden="true"></span>
         <span class="park-pause__label">Pause</span>
       </button>
@@ -35,17 +49,20 @@
       <div class="park-viewport" id="park-viewport" tabindex="0" aria-label="Park map. Scroll horizontally on smaller screens.">
         <div class="park-map" id="park-map" style="--park-aspect: 1536 / 1024">
           <img class="park-map__ground" src="/assets/skills/park-map.webp" width="1536" height="1024" alt="A pixel-art amusement park with a Ferris wheel, carousel, popcorn stand, and pond" draggable="false" fetchpriority="high">
+          <canvas class="park-effects" width="1536" height="1024" aria-hidden="true"></canvas>
+          <div class="park-attractions" role="group" aria-label="Attractions"></div>
           <div class="park-characters" id="park-characters" role="group" aria-label="Park characters"></div>
         </div>
       </div>
       <p class="park-pan-hint">Swipe the map to explore.</p>
     </section>
 
+    <p class="park-ride-status" role="status" hidden></p>
     <nav class="park-roster" aria-label="Find a character" id="park-roster" hidden></nav>
     <p class="park-sr-only" id="park-character-instructions">Press Enter or Space to greet this character. Drag or use the arrow keys to move it.</p>
 
-    <script id="park-data" type="application/json">{"catalog": {"atlas": {"file": "characters.png", "columns": 8, "frames": 4}, "skills": [{"name": "Codex", "icon": "codex.svg", "sprite": {"column": 0}, "color": "#8776e5"}, {"name": "Claude", "icon": "claude.svg", "sprite": {"column": 1}, "color": "#dc8167"}, {"name": "Figma", "icon": "figma.svg", "sprite": {"column": 2}, "color": "#aa79da"}, {"name": "Flower", "icon": "flower.png", "sprite": {"column": 3}, "color": "#8eaa72"}, {"name": "PyTorch", "icon": "pytorch.svg", "sprite": {"column": 4}, "color": "#e97150"}, {"name": "Linux", "icon": "linux.png", "sprite": {"column": 5}, "color": "#d8a759"}, {"name": "Docker", "icon": "docker.svg", "sprite": {"column": 6}, "color": "#429ac8"}, {"name": "Jenkins", "icon": "jenkins.svg", "href": "https://www.jenkins.io/", "sprite": {"column": 7}, "color": "#cf6e73"}]}, "map": {"width": 1536, "height": 1024, "trails": [[[96, 112], [768, 112], [1440, 112], [1440, 528], [1440, 753], [1440, 921], [768, 921], [96, 921], [96, 528], [96, 112]], [[96, 528], [390, 528], [640, 528], [768, 528], [900, 528], [1140, 528], [1440, 528]], [[768, 112], [768, 320], [768, 463], [768, 528], [768, 595], [768, 756], [768, 921]], [[640, 528], [640, 480], [768, 463], [900, 480], [900, 528]], [[640, 528], [640, 594], [768, 595], [900, 594], [900, 528]], [[1440, 753], [1294, 753], [1060, 753], [984, 753]]]}}</script>
-    <noscript><p>Enable JavaScript to play with the characters.</p></noscript>
+    <script id="park-data" type="application/json">{"catalog": {"atlas": {"file": "characters.png", "columns": 8, "frames": 4}, "skills": [{"name": "Codex", "icon": "codex.svg", "sprite": {"column": 0}, "color": "#8776e5"}, {"name": "Claude", "icon": "claude.svg", "sprite": {"column": 1}, "color": "#dc8167"}, {"name": "Figma", "icon": "figma.svg", "sprite": {"column": 2}, "color": "#aa79da"}, {"name": "Flower", "icon": "flower.png", "sprite": {"column": 3}, "color": "#8eaa72"}, {"name": "PyTorch", "icon": "pytorch.svg", "sprite": {"column": 4}, "color": "#e97150"}, {"name": "Linux", "icon": "linux.png", "sprite": {"column": 5}, "color": "#d8a759"}, {"name": "Docker", "icon": "docker.svg", "sprite": {"column": 6}, "color": "#429ac8"}, {"name": "Jenkins", "icon": "jenkins.svg", "href": "https://www.jenkins.io/", "sprite": {"column": 7}, "color": "#cf6e73"}]}, "map": {"width": 1536, "height": 1024, "trails": [[[96, 112], [768, 112], [1440, 112], [1440, 528], [1440, 753], [1440, 921], [768, 921], [345, 921], [96, 921], [96, 528], [96, 112]], [[96, 528], [390, 528], [640, 528], [768, 528], [900, 528], [1140, 528], [1440, 528]], [[768, 112], [768, 320], [768, 463], [768, 528], [768, 595], [768, 756], [768, 921]], [[640, 528], [640, 480], [768, 463], [900, 480], [900, 528]], [[640, 528], [640, 594], [768, 595], [900, 594], [900, 528]], [[1440, 753], [1294, 753], [1060, 753], [984, 753]]], "attractions": [{"id": "ferris-wheel", "label": "Ferris wheel", "activity": "The Ferris wheel is turning.", "marker": [395, 473], "stop": [390, 528], "center": [395, 298], "seconds": 13}, {"id": "carousel", "label": "Carousel", "activity": "The carousel is turning.", "marker": [1140, 473], "stop": [1140, 528], "center": [1140, 297], "seconds": 11}, {"id": "popcorn", "label": "Popcorn stand", "activity": "Fresh popcorn is popping.", "marker": [345, 890], "stop": [345, 921], "center": [346, 653], "seconds": 8}, {"id": "pond", "label": "Pond", "activity": "The ducks are swimming.", "marker": [1175, 888], "stop": [1294, 753], "center": [1174, 674], "seconds": 12}]}}</script>
+    <noscript><p>Enable JavaScript to play with the characters and attractions.</p></noscript>
   </main>
 </body>
 </html>

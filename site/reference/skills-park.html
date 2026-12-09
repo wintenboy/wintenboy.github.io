@@ -3,14 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="Meet Seungyeol Ryu’s technology stack in a playable 2D pixel park.">
-  <title>@@WB_PAGE_TITLE@@</title>
-  <link rel="canonical" href="@@WB_CANONICAL@@">
+  @@WB_SEO@@
   <link rel="icon" href="/favicon.svg">
   <link rel="stylesheet" href="/_astro/global.BKloBOnK.css">
   <link rel="stylesheet" href="/assets/portfolio-type.css">
-  <link rel="stylesheet" href="/assets/skill-characters.css?v=portfolio-theme">
-  <script type="module" src="/assets/skill-characters.js?v=park"></script>
+  <link rel="stylesheet" href="/assets/skill-characters.css?v=attractions">
+  <script type="module" src="/assets/skill-characters.js?v=attractions"></script>
 @@WB_PORTFOLIO_THEME@@
 </head>
 <body class="skills-park-page">
@@ -22,9 +20,9 @@
     <header class="park-header">
       <div>
         <h1>Skills Park</h1>
-        <p id="park-instructions">Click a character to greet it. Drag to move it.</p>
+        <p id="park-instructions">Choose an attraction or greet a character. Drag characters to move them.</p>
       </div>
-      <button class="park-pause" id="park-pause" type="button" aria-label="Pause characters" aria-pressed="false" disabled>
+      <button class="park-pause" id="park-pause" type="button" aria-label="Pause park" aria-pressed="false" disabled>
         <span class="park-pause__symbol" aria-hidden="true"></span>
         <span class="park-pause__label">Pause</span>
       </button>
@@ -34,17 +32,20 @@
       <div class="park-viewport" id="park-viewport" tabindex="0" aria-label="Park map. Scroll horizontally on smaller screens.">
         <div class="park-map" id="park-map" style="--park-aspect: @@WB_PARK_WIDTH@@ / @@WB_PARK_HEIGHT@@">
           <img class="park-map__ground" src="@@WB_PARK_IMAGE@@" width="@@WB_PARK_WIDTH@@" height="@@WB_PARK_HEIGHT@@" alt="A pixel-art amusement park with a Ferris wheel, carousel, popcorn stand, and pond" draggable="false" fetchpriority="high">
+          <canvas class="park-effects" width="@@WB_PARK_WIDTH@@" height="@@WB_PARK_HEIGHT@@" aria-hidden="true"></canvas>
+          <div class="park-attractions" role="group" aria-label="Attractions"></div>
           <div class="park-characters" id="park-characters" role="group" aria-label="Park characters"></div>
         </div>
       </div>
       <p class="park-pan-hint">Swipe the map to explore.</p>
     </section>
 
+    <p class="park-ride-status" role="status" hidden></p>
     <nav class="park-roster" aria-label="Find a character" id="park-roster" hidden></nav>
     <p class="park-sr-only" id="park-character-instructions">Press Enter or Space to greet this character. Drag or use the arrow keys to move it.</p>
 
     <script id="park-data" type="application/json">@@WB_PARK_DATA@@</script>
-    <noscript><p>Enable JavaScript to play with the characters.</p></noscript>
+    <noscript><p>Enable JavaScript to play with the characters and attractions.</p></noscript>
   </main>
 </body>
 </html>

@@ -1,0 +1,71 @@
+.work-detail {
+  width: min(100% - 40px, 58rem);
+  margin-inline: auto;
+  padding: clamp(36px, 7vw, 88px) 0 90px;
+}
+
+.work-detail__back {
+  color: var(--portfolio-link);
+}
+
+.work-detail h1 {
+  max-width: 17ch;
+  margin: 18px 0 14px;
+  font: 400 clamp(2.65rem, 6vw, 5rem)/.99 var(--font-display);
+  overflow-wrap: anywhere;
+}
+
+.work-detail__summary {
+  max-width: 57ch;
+  margin-bottom: 26px;
+  color: var(--portfolio-copy);
+  font-size: 1.08rem;
+  line-height: 1.6;
+}
+
+.work-detail__image {
+  display: block;
+  width: 100%;
+  aspect-ratio: 2 / 1;
+  object-fit: cover;
+  border-radius: 14px;
+  background: var(--portfolio-soft);
+}
+
+.work-detail__intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: 16px 28px;
+  margin-top: 25px;
+  padding: 24px;
+  border: 1px solid var(--portfolio-line);
+  border-radius: 14px;
+  background: var(--portfolio-panel);
+}
+
+.work-detail__body {
+  max-width: 66ch;
+  margin-top: 34px;
+}
+
+.work-detail h2 {
+  margin: 0;
+  font: 400 1.75rem/1.1 var(--font-display);
+}
+
+.work-detail :is(section, .case-modal__intro-block) p {
+  margin: 10px 0 0;
+  color: var(--portfolio-copy);
+  line-height: 1.65;
+}
+
+.work-detail :is(.case-modal__intro-block + .case-modal__intro-block, .case-study-section + .case-study-section) {
+  margin-top: 23px;
+}
+
+@media (max-width: 580px) {
+  .work-detail__intro {
+    grid-template-columns: 1fr;
+    padding: 17px;
+  }
+}

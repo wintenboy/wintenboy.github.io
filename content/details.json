@@ -4,12 +4,38 @@
       ["The forecasting projects", "One project examined price signals for U.S. pork. The other developed a beef price forecasting model. Both projects addressed how to anticipate price changes when purchasing imported meat."]
     ],
     "sk-hynix-dss-7th-cohort": [
-      ["Bonding process monitoring", "One project looked for unusual patterns in signals from the bonding process. I reviewed the experimental setup and discussed how to interpret the anomaly detection results."],
-      ["NAND price forecasting", "Another project examined how to predict the direction of NAND price changes. I reviewed how the data were prepared and how the forecasting experiments were designed."]
+      [
+        "Anomaly detection in stack bonding",
+        "Sensor traces from a normal bonding cycle can vary with the recipe and the equipment head. The project trained a masked autoencoder on normal runs to estimate what the sensor traces should look like for a given recipe. Differences between the predicted and measured traces provided a signal for detecting anomalies.",
+        "Standardizing those differences by sensor channel and focusing on the largest deviations made local anomalies easier to detect in the study. I checked that anomalous samples stayed out of training, helped plan comparisons across autoencoder variants and bonding heads, and reviewed how to turn the deviations into anomaly scores."
+      ],
+      [
+        "Forecasting the direction of NAND flash prices",
+        "The project estimated the probability that monthly NAND flash contract prices would rise, using supply and demand indicators alongside macroeconomic data. Bayesian logistic regression had the highest average balanced accuracy across the forecast horizons evaluated. Balanced accuracy gives equal weight to correctly predicting rises and falls.",
+        "I helped define the prediction target, align the indicators with the dates they would have been available, and set up evaluation in chronological order. I also reviewed how an uneven mix of price increases and decreases affected the interpretation of accuracy and F1."
+      ],
+      [
+        "Yield analysis for wafer laser dicing",
+        "Direct quality measurements were limited at the laser dicing stage, so the project used downstream visual inspection and final test yields to study which earlier process signals were associated with poor outcomes. It compared tree-based models with an attention-based LSTM that kept process stages in order. XGBoost achieved the highest AUC for both yield targets in the reported comparison. The sequence model highlighted stages and signals for follow-up.",
+        "I helped design the comparison between tabular inputs and inputs arranged in process order. I reviewed how the model handled stages with different numbers of measurements and how rare failures affected evaluation, then helped interpret which variables warranted a closer look."
+      ]
     ],
     "sk-hynix-dss-6th-cohort": [
-      ["Wafer analysis", "One project examined how to correct wafer overlay errors. Another used wafer test data to look for unusual results."],
-      ["Automation scheduling", "A third project studied how to schedule tasks in a robotic process automation workflow."]
+      [
+        "Wafer overlay correction in photolithography",
+        "Even small shifts between patterned layers can affect wafer quality. The project used a convolutional neural network to estimate these shifts from scanner measurements, including wafer height maps. Ridge regression converted the predictions into correction coefficients. Combining them with coefficients from the existing least-squares method reduced the remaining alignment error in the study.",
+        "I advised on the model and ensemble design, helped debug the data preparation and training code, and helped plan baseline comparisons and validation on separate wafers."
+      ],
+      [
+        "Anomaly detection in wafer test maps",
+        "A wafer can pass a whole-wafer rule even when failures are concentrated in one region. The project compared two ways to find those regions. One used K-means to group die locations. The other clustered features from a convolutional autoencoder to group similar defect maps and build masks. Recalculating failure rates within these masks flagged examples the rule had missed.",
+        "I helped prepare the wafer maps, debug the clustering and autoencoder code, and define an F1-based evaluation for the imbalanced data. F1 measures how well the detector balances missed defects and false alarms."
+      ],
+      [
+        "Scheduling RPA bots with reinforcement learning",
+        "When many automated jobs compete for a limited pool of robotic process automation (RPA) bots, job priorities and uncertain runtimes can complicate scheduling. The project tested dispatching rules alongside Deep Q-Network and Soft Actor-Critic policies. In simulation, several schedulers that combined rules with reinforcement learning reduced average job delay compared with fixed rules.",
+        "I helped define what the scheduler observes, which decisions it can make, and how its reward scores delays. I also reviewed the Python simulation and helped design comparisons across different job priorities and runtime variability."
+      ]
     ],
     "education": [
       ["At Yonsei", "I joined the System Intelligence Lab in 2024. My first-author paper in IEEE Access looks at training a surface defect detector on data that already contains defects. At INFORMS I presented a method for choosing a classifier for each time series."],

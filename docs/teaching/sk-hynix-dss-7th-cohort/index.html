@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Mentored projects on detecting anomalies in bonding process signals and forecasting NAND memory prices.">
+  <meta name="description" content="Mentored projects on stack bonding anomaly detection, NAND flash price forecasting, and wafer laser dicing yield.">
   <title>DSS 7th Cohort mentoring | Seungyeol Ryu</title>
   <link rel="icon" href="/favicon.svg?v=owl-face" type="image/svg+xml">
   <link rel="canonical" href="https://wintenboy.com/teaching/sk-hynix-dss-7th-cohort/">
@@ -26,10 +26,11 @@
             <p class="publication-kind"><img class="academic-record__mark" src="/assets/canvas-logos/sk-hynix.jpg" alt="SK hynix" decoding="async"><span>Research mentor</span><span>Sep 2024–Aug 2026</span></p>
             <h1>DSS 7th Cohort mentoring</h1>
             <p class="publication-citation">SK hynix · Yonsei University</p>
-            <p class="publication-summary">Mentored projects on detecting anomalies in bonding process signals and forecasting NAND memory prices.</p>
+            <p class="publication-summary">Mentored projects on stack bonding anomaly detection, NAND flash price forecasting, and wafer laser dicing yield.</p>
           </header>
-          <div class="research-article-body"><section><h2>Bonding process monitoring</h2><p>One project looked for unusual patterns in signals from the bonding process. I reviewed the experimental setup and discussed how to interpret the anomaly detection results.</p></section>
-<section><h2>NAND price forecasting</h2><p>Another project examined how to predict the direction of NAND price changes. I reviewed how the data were prepared and how the forecasting experiments were designed.</p></section></div>
+          <div class="research-article-body"><section><h2>Anomaly detection in stack bonding</h2><p>Sensor traces from a normal bonding cycle can vary with the recipe and the equipment head. The project trained a masked autoencoder on normal runs to estimate what the sensor traces should look like for a given recipe. Differences between the predicted and measured traces provided a signal for detecting anomalies.</p><p>Standardizing those differences by sensor channel and focusing on the largest deviations made local anomalies easier to detect in the study. I checked that anomalous samples stayed out of training, helped plan comparisons across autoencoder variants and bonding heads, and reviewed how to turn the deviations into anomaly scores.</p></section>
+<section><h2>Forecasting the direction of NAND flash prices</h2><p>The project estimated the probability that monthly NAND flash contract prices would rise, using supply and demand indicators alongside macroeconomic data. Bayesian logistic regression had the highest average balanced accuracy across the forecast horizons evaluated. Balanced accuracy gives equal weight to correctly predicting rises and falls.</p><p>I helped define the prediction target, align the indicators with the dates they would have been available, and set up evaluation in chronological order. I also reviewed how an uneven mix of price increases and decreases affected the interpretation of accuracy and F1.</p></section>
+<section><h2>Yield analysis for wafer laser dicing</h2><p>Direct quality measurements were limited at the laser dicing stage, so the project used downstream visual inspection and final test yields to study which earlier process signals were associated with poor outcomes. It compared tree-based models with an attention-based LSTM that kept process stages in order. XGBoost achieved the highest AUC for both yield targets in the reported comparison. The sequence model highlighted stages and signals for follow-up.</p><p>I helped design the comparison between tabular inputs and inputs arranged in process order. I reviewed how the model handled stages with different numbers of measurements and how rare failures affected evaluation, then helped interpret which variables warranted a closer look.</p></section></div>
         </article>
   </main>
   <footer class="research-footer">

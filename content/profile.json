@@ -297,7 +297,7 @@
       "period": "Sep 2024–Aug 2026",
       "role": "Research mentor",
       "host": "Yonsei University",
-      "summary": "Mentored projects on detecting anomalies in bonding process signals and forecasting NAND memory prices.",
+      "summary": "Mentored projects on stack bonding anomaly detection, NAND flash price forecasting, and wafer laser dicing yield.",
       "logo": "sk-hynix.jpg"
     },
     {
@@ -308,7 +308,7 @@
       "period": "Dec 2024–Aug 2025",
       "role": "Research mentor",
       "host": "Yonsei University",
-      "summary": "Mentored projects on wafer overlay correction, anomaly detection in wafer test data, and automation scheduling.",
+      "summary": "Mentored projects on wafer overlay correction, anomaly detection in wafer test maps, and robotic process automation scheduling.",
       "logo": "sk-hynix.jpg"
     }
   ],

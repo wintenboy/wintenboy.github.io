@@ -10,7 +10,7 @@ from string import Template
 import subprocess
 from tempfile import TemporaryDirectory
 
-from reference_site import PORTFOLIO_THEME
+from reference_site import PORTFOLIO_THEME, TAB_WIDGET_STYLE, WIDGET_EDITOR_ASSETS
 from reference_site import render_portfolio_header, render_reference_site, scholar_url
 from seo import SITE_URL as PORTFOLIO_URL
 from seo import page_head, sitemap
@@ -346,7 +346,7 @@ def render_education(profile, labels, details):
         mark = logos.get(entry["name"])
         logo = f'<img class="academic-mark" src="/assets/canvas-logos/{mark}" alt="">' if mark else ""
         degrees.append(
-            f'<li class="academic-degree"><p class="academic-period">{escape(entry["period"])}</p>'
+            f'<li class="academic-degree bento-card" data-widget="{escape(entry["name"])}"><p class="academic-period">{escape(entry["period"])}</p>'
             f'{logo}<h2>{escape(entry["name"])}</h2>'
             f'<p class="academic-program">{escape(entry["detail"])}</p></li>'
         )
@@ -356,7 +356,7 @@ def render_education(profile, labels, details):
             f'{profile["name"]}’s education at Yonsei University and The Catholic University of Korea, and graduate research experience.',
         ),
         portfolio_header=render_portfolio_header("education"),
-        portfolio_theme=PORTFOLIO_THEME,
+        portfolio_theme=f"{PORTFOLIO_THEME}\n  {TAB_WIDGET_STYLE}\n  {WIDGET_EDITOR_ASSETS}",
         degrees="\n".join(degrees),
         experience_title=escape(labels["experience_label"]),
         experience=timeline(profile["experience"]),
@@ -374,10 +374,14 @@ def render_academic_document(template, name, route, title, description, body):
         ("teaching", "Teaching", "/teaching/"),
     )
     links = "\n      ".join(anchor(label, href) for key, label, href in related if key != section)
+    tab = route == section
+    styles = f"{PORTFOLIO_THEME}\n  {TAB_WIDGET_STYLE}\n  {WIDGET_EDITOR_ASSETS}" if tab else PORTFOLIO_THEME
     return template.substitute(
         seo=page_head(name, route, f"{title} | {name}", description),
         portfolio_header=render_portfolio_header(route),
-        portfolio_theme=PORTFOLIO_THEME,
+        portfolio_theme=styles,
+        tab_class=" tab-widgets" if tab else "",
+        widget_editor=" data-widget-editor" if tab else "",
         body=body,
         related_links=links,
     )
@@ -417,7 +421,7 @@ def render_mentoring(template, profile, details):
             f'\n            <p class="mentoring-outcome">{escape(outcome)}</p>' if outcome else ""
         )
         mark = academic_record_mark(item["logo"], item["detail"])
-        records.append(f'''<li><article class="academic-record mentoring-record">
+        records.append(f'''<li data-widget="{escape(slug)}" data-widget-name="{escape(heading)}"><article class="academic-record mentoring-record bento-card">
           <div class="academic-record__meta">{mark}<p class="academic-record__period">{period}</p></div>
           <div class="academic-record__body">
             <p class="academic-record__code">{role} · {context}</p>
@@ -447,7 +451,7 @@ def render_mentoring(template, profile, details):
         return "", pages
     return f'''<section class="teaching-section" id="mentoring" aria-labelledby="mentoring-title">
       <h2 id="mentoring-title">Industry mentoring</h2>
-      <ul class="academic-record-list" role="list">{"".join(records)}</ul>
+      <ul class="academic-record-list" role="list" data-widget-grid="mentoring">{"".join(records)}</ul>
     </section>''', pages
 
 
@@ -489,7 +493,7 @@ def render_academic_records(template, profile, labels, details, section):
         category_label = f'<p>{category}</p>'
         if mark:
             category_label = f'<div class="academic-record__institution">{mark}{category_label}</div>'
-        records.append(f'''<li><article class="academic-record">
+        records.append(f'''<li data-widget="{escape(slug)}" data-widget-name="{heading}"><article class="academic-record bento-card">
           <div class="academic-record__meta">
             {category_label}
             <p class="academic-record__period">{period}</p>
@@ -519,7 +523,7 @@ def render_academic_records(template, profile, labels, details, section):
         )
         pages[route] = render_academic_document(template, name, route, item["name"], search_description, body)
 
-    records_html = f'<ul class="academic-record-list" role="list">{"".join(records)}</ul>'
+    records_html = f'<ul class="academic-record-list" role="list" data-widget-grid="{escape(section)}">{"".join(records)}</ul>'
     if not patents:
         mentoring, mentoring_pages = render_mentoring(template, profile, details)
         pages.update(mentoring_pages)
@@ -574,7 +578,7 @@ def render_research(template, profile, details):
         abstract = item.get("abstract")
         overview_href = f"/{route}/#abstract" if abstract else f"/{route}/"
         card_links = anchor("Read overview", overview_href) + source
-        cards.append(f'''<li><article class="publication-card{" has-cover" if cover else ""}">{cover}
+        cards.append(f'''<li data-widget="{escape(slug)}" data-widget-name="{escape(title)}"><article class="publication-card bento-card{" has-cover" if cover else ""}">{cover}
           <div class="publication-card__text">
             {kind}
             <h2>{escape(title)}</h2>
@@ -620,7 +624,7 @@ def render_research(template, profile, details):
       </div>
       <p class="research-deck">{escape(introduction)}</p>
     </header>
-    <ul class="publication-list" role="list" aria-label="Publications and talks">{"".join(cards)}</ul>'''
+    <ul class="publication-list" role="list" aria-label="Publications and talks" data-widget-grid="publications">{"".join(cards)}</ul>'''
     pages["research"] = render_academic_document(template, name, "research", "Research", introduction, index_body)
     return pages
 

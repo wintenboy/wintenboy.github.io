@@ -29,18 +29,21 @@
   <link rel="stylesheet" href="/assets/portfolio-nav.css?v=portfolio-polish">
   <meta name="theme-color" content="#f8f8f4">
   <link rel="stylesheet" href="/assets/portfolio-theme.css?v=portfolio-polish">
+  <link rel="stylesheet" href="/assets/portfolio-widgets.css">
+  <link rel="stylesheet" href="/assets/widget-layout.css">
+  <script type="module" src="/assets/widget-layout.js"></script>
 </head>
 <body class="research-page" id="top">
   <a class="research-skip" href="#main">Skip to content</a>
   <header class="site-header portfolio-header" aria-label="Primary navigation"><div class="site-header__inner"><nav class="nav-pill portfolio-nav" aria-label="Portfolio pages"><a class="nav-link" href="/">Home</a><a class="nav-link" href="/canvas/">Canvas</a><a class="nav-link" href="/work/">Work</a><a class="nav-link" href="/education/">Education</a><a class="nav-link" href="/research/">Research</a><a class="nav-link" href="/patents/">Patents</a><a class="nav-link" href="/teaching/" aria-current="page">Teaching</a></nav><a class="download-cv portfolio-cv" href="/cv/seungyeol-ryu-cv.pdf" download="Seungyeol-Ryu-CV.pdf" aria-label="Download CV as PDF"><span class="portfolio-cv__verb">Download&nbsp;</span>CV</a></div></header>
-  <main class="research-shell" id="main">
+  <main class="research-shell tab-widgets" id="main" data-widget-editor>
     <header class="research-mast">
       <div class="research-mast__row"><h1>Teaching</h1></div>
       <p class="research-deck">Teaching assistantships at Yonsei University and industry mentoring in applied data science.</p>
     </header>
     <section class="teaching-section" id="mentoring" aria-labelledby="mentoring-title">
       <h2 id="mentoring-title">Industry mentoring</h2>
-      <ul class="academic-record-list" role="list"><li><article class="academic-record mentoring-record">
+      <ul class="academic-record-list" role="list" data-widget-grid="mentoring"><li data-widget="hyundai-green-food-cds" data-widget-name="Hyundai Green Food"><article class="academic-record mentoring-record bento-card">
           <div class="academic-record__meta"><img class="academic-record__mark" src="/assets/canvas-logos/hyundai-green-food.png" alt="Hyundai Green Food" decoding="async"><p class="academic-record__period">Feb–Mar 2026</p></div>
           <div class="academic-record__body">
             <p class="academic-record__code">Project mentor · Citizen Data Scientist (CDS) program</p>
@@ -49,7 +52,7 @@
             <p class="mentoring-outcome">Both mentees received Excellence Awards.</p>
             <div class="publication-links"><a href="/teaching/hyundai-green-food-cds/">Mentoring details</a></div>
           </div>
-        </article></li><li><article class="academic-record mentoring-record">
+        </article></li><li data-widget="sk-hynix-dss-7th-cohort" data-widget-name="DSS 7th Cohort"><article class="academic-record mentoring-record bento-card">
           <div class="academic-record__meta"><img class="academic-record__mark" src="/assets/canvas-logos/sk-hynix.jpg" alt="SK hynix" decoding="async"><p class="academic-record__period">Sep 2024–Aug 2026</p></div>
           <div class="academic-record__body">
             <p class="academic-record__code">Research mentor · SK hynix</p>
@@ -57,7 +60,7 @@
             <p class="academic-record__caption">Mentored projects on stack bonding anomaly detection, NAND flash price forecasting, and wafer laser dicing yield.</p>
             <div class="publication-links"><a href="/teaching/sk-hynix-dss-7th-cohort/">Mentoring details</a></div>
           </div>
-        </article></li><li><article class="academic-record mentoring-record">
+        </article></li><li data-widget="sk-hynix-dss-6th-cohort" data-widget-name="DSS 6th Cohort"><article class="academic-record mentoring-record bento-card">
           <div class="academic-record__meta"><img class="academic-record__mark" src="/assets/canvas-logos/sk-hynix.jpg" alt="SK hynix" decoding="async"><p class="academic-record__period">Dec 2024–Aug 2025</p></div>
           <div class="academic-record__body">
             <p class="academic-record__code">Research mentor · SK hynix</p>
@@ -69,7 +72,7 @@
     </section>
     <section class="teaching-section" aria-labelledby="courses-title">
       <h2 id="courses-title">Courses</h2>
-      <ul class="academic-record-list" role="list"><li><article class="academic-record">
+      <ul class="academic-record-list" role="list" data-widget-grid="teaching"><li data-widget="machine-learning-1" data-widget-name="Machine Learning 1"><article class="academic-record bento-card">
           <div class="academic-record__meta">
             <div class="academic-record__institution"><img class="academic-record__mark" src="/assets/canvas-logos/sk-hynix.jpg" alt="SK hynix" decoding="async"><p>Yonsei University</p></div>
             <p class="academic-record__period">Fall 2025</p>
@@ -80,7 +83,7 @@
             <p class="academic-record__caption">Teaching assistant</p>
             <div class="publication-links"><a href="/teaching/machine-learning-1/">Course details</a></div>
           </div>
-        </article></li><li><article class="academic-record">
+        </article></li><li data-widget="industrial-applications" data-widget-name="Machine Learning and Industrial Applications"><article class="academic-record bento-card">
           <div class="academic-record__meta">
             <div class="academic-record__institution"><img class="academic-record__mark" src="/assets/canvas-logos/yonsei.png" alt="Yonsei University" decoding="async"><p>Yonsei University</p></div>
             <p class="academic-record__period">Fall 2025</p>
@@ -91,7 +94,7 @@
             <p class="academic-record__caption">Teaching assistant</p>
             <div class="publication-links"><a href="/teaching/industrial-applications/">Course details</a></div>
           </div>
-        </article></li><li><article class="academic-record">
+        </article></li><li data-widget="machine-learning-2" data-widget-name="Machine Learning 2"><article class="academic-record bento-card">
           <div class="academic-record__meta">
             <div class="academic-record__institution"><img class="academic-record__mark" src="/assets/canvas-logos/sk-hynix.jpg" alt="SK hynix" decoding="async"><p>Yonsei University</p></div>
             <p class="academic-record__period">Spring 2025</p>

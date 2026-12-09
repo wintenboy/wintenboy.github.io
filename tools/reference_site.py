@@ -10,6 +10,11 @@ from seo import SITE_URL, page_head, profile_schema
 ROOT = Path(__file__).resolve().parents[1]
 FRONTEND = ROOT / "site/reference"
 ART = "/assets/portfolio-art"
+TAB_WIDGET_STYLE = '<link rel="stylesheet" href="/assets/portfolio-widgets.css">'
+WIDGET_EDITOR_ASSETS = (
+    '<link rel="stylesheet" href="/assets/widget-layout.css">\n'
+    '  <script type="module" src="/assets/widget-layout.js"></script>'
+)
 TOKEN = re.compile(r"@@WB_([A-Z_0-9]+)@@")
 PORTFOLIO_THEME = (
     '<meta name="theme-color" content="#f8f8f4">\n'
@@ -200,6 +205,8 @@ def render_reference_site(profile, details):
         )
     common = {
         "LANG": "en",
+        "TAB_WIDGET_STYLE": TAB_WIDGET_STYLE,
+        "WIDGET_EDITOR_ASSETS": WIDGET_EDITOR_ASSETS,
         "NAME": escape(name),
         "CANVAS": "/canvas/",
         "WORK": "/work/",

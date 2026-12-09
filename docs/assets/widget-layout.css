@@ -1,0 +1,253 @@
+.widget-toolbar {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  margin-block: 0 10px;
+}
+
+.home-page .about-section {
+  position: relative;
+}
+
+.home-page .widget-toolbar {
+  position: absolute;
+  z-index: 2;
+  inset-block-start: -5px;
+  inset-inline-end: 0;
+  margin: 0;
+}
+
+.home-page [data-widgets-editing] .widget-toolbar {
+  position: relative;
+  inset: auto;
+  margin-block: 0 9px;
+}
+
+.widget-toolbar button,
+.widget-controls :is(button, select) {
+  min-height: 33px;
+  border: 1px solid var(--portfolio-line);
+  border-radius: 7px;
+  background: var(--portfolio-panel);
+  color: var(--portfolio-ink);
+  font: 400 12px/1.25 var(--font-body);
+  cursor: pointer;
+}
+
+.widget-toolbar button {
+  padding: 5px 9px;
+}
+
+.widget-toolbar__toggle[aria-pressed="true"],
+.widget-controls__move:hover {
+  background: var(--portfolio-soft);
+}
+
+.widget-toolbar [hidden] {
+  display: none;
+}
+
+[data-widget-grid].widget-layout {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-rows: minmax(150px, auto);
+  gap: 10px;
+  height: auto;
+  min-height: 0;
+}
+
+.widget-layout > .widget-item {
+  position: relative;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.widget-layout > [data-widget-size="wide"],
+.widget-layout > [data-widget-size="large"] {
+  grid-column: span 2;
+}
+
+.widget-layout > [data-widget-size="large"] {
+  grid-row: span 2;
+}
+
+.bento-grid.widget-layout > .widget-item {
+  display: grid;
+  container-type: inline-size;
+}
+
+.bento-grid.widget-layout > .widget-item > .bento-card {
+  position: relative;
+  inset: auto;
+  width: auto;
+  min-width: 0;
+  height: auto;
+  min-height: 148px;
+}
+
+:where(.bento-grid.widget-layout > .widget-item > .bento-card) {
+  display: block;
+}
+
+.bento-grid.widget-layout .bento-card h3 {
+  overflow-wrap: anywhere;
+}
+
+.bento-grid.widget-layout .experience-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 31%;
+  align-items: center;
+  gap: 12px;
+}
+
+.bento-grid.widget-layout .experience-card .card-copy {
+  max-width: none;
+  padding: 0;
+}
+
+.bento-grid.widget-layout .experience-card .experience-image {
+  position: static;
+  width: min(100%, 148px);
+  transform: none;
+}
+
+.bento-grid.widget-layout .projects-card .card-copy {
+  position: relative;
+  inset: auto;
+  max-width: min(67%, 220px);
+}
+
+.bento-grid.widget-layout .projects-image {
+  inset: -25px -22px auto auto;
+  width: min(58%, 280px);
+}
+
+.bento-grid.widget-layout .industries-card {
+  --widget-inset: 24px;
+  display: flex;
+  flex-direction: column;
+  padding: var(--widget-inset) var(--widget-inset) 0;
+}
+
+.bento-grid.widget-layout .industries-card .chip-list {
+  max-width: none;
+  margin-bottom: 16px;
+}
+
+.bento-grid.widget-layout .industries-image {
+  position: static;
+  width: calc(100% + var(--widget-inset) * 2);
+  height: auto;
+  min-height: 82px;
+  max-height: 184px;
+  margin: auto calc(-1 * var(--widget-inset)) 0;
+  object-fit: cover;
+}
+
+.bento-grid.widget-layout .clients-card {
+  display: grid;
+  grid-template-rows: minmax(76px, 1fr) auto;
+}
+
+@container (max-width: 170px) {
+  .bento-grid.widget-layout .bento-card {
+    padding-inline: 14px;
+  }
+
+  .bento-grid.widget-layout .experience-card {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: center;
+  }
+
+  .bento-grid.widget-layout .experience-card .experience-image {
+    width: min(100%, 112px);
+  }
+
+  .bento-grid.widget-layout .projects-card .card-copy {
+    max-width: 100%;
+  }
+
+  .bento-grid.widget-layout .projects-image {
+    opacity: .4;
+  }
+
+  .bento-grid.widget-layout .industries-card {
+    --widget-inset: 14px;
+  }
+
+  .bento-grid.widget-layout .clients-card {
+    padding-inline: 0;
+  }
+
+  .bento-grid.widget-layout .skills-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+[data-widgets-editing] .widget-layout > .widget-item {
+  padding-bottom: 48px;
+}
+
+.widget-controls {
+  position: absolute;
+  z-index: 4;
+  inset-inline: 5px;
+  inset-block-end: 5px;
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 9px;
+  background: var(--portfolio-soft);
+}
+
+.widget-controls :is(button, select) {
+  min-width: 0;
+  max-width: 100%;
+  padding-inline: 5px;
+}
+
+.widget-controls .widget-controls__move {
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+}
+
+.widget-layout .is-widget-grabbed {
+  opacity: .62;
+}
+
+.widget-layout .is-widget-drop-target {
+  outline: 2px solid var(--portfolio-focus);
+  outline-offset: 2px;
+}
+
+.widget-layout-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.widget-toolbar :focus-visible,
+.widget-controls :focus-visible {
+  outline: 2px solid var(--portfolio-focus);
+  outline-offset: 2px;
+}
+
+@media (max-width: 680px) {
+  [data-widget-grid].widget-layout {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-widget-editor] .widget-item {
+    transition: none;
+  }
+}

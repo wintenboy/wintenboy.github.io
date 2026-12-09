@@ -16,18 +16,18 @@
 <body class="education-page" id="top">
   <a class="academic-skip" href="#main">Skip to content</a>
   $portfolio_header
-  <main class="education-shell" id="main">
+  <main class="education-shell tab-widgets" id="main" data-widget-editor>
     <h1>Education</h1>
-    <ul class="academic-degrees" role="list">
+    <ul class="academic-degrees" role="list" data-widget-grid="degrees">
       $degrees
     </ul>
     <section class="academic-experience" id="experience" aria-labelledby="academic-experience-title">
       <h2 id="academic-experience-title">$experience_title</h2>
-      <ul class="academic-labs" role="list">
+      <ul class="academic-labs" role="list" data-widget-grid="experience">
         $experience
       </ul>
     </section>
-    <div class="academic-notes">
+    <div class="academic-notes" data-widget-grid="notes">
       $notes
     </div>
   </main>

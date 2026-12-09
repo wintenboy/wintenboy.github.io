@@ -29,16 +29,19 @@
   <link rel="stylesheet" href="/assets/portfolio-nav.css?v=portfolio-polish">
   <meta name="theme-color" content="#f8f8f4">
   <link rel="stylesheet" href="/assets/portfolio-theme.css?v=portfolio-polish">
+  <link rel="stylesheet" href="/assets/portfolio-widgets.css">
+  <link rel="stylesheet" href="/assets/widget-layout.css">
+  <script type="module" src="/assets/widget-layout.js"></script>
 </head>
 <body class="research-page" id="top">
   <a class="research-skip" href="#main">Skip to content</a>
   <header class="site-header portfolio-header" aria-label="Primary navigation"><div class="site-header__inner"><nav class="nav-pill portfolio-nav" aria-label="Portfolio pages"><a class="nav-link" href="/">Home</a><a class="nav-link" href="/canvas/">Canvas</a><a class="nav-link" href="/work/">Work</a><a class="nav-link" href="/education/">Education</a><a class="nav-link" href="/research/">Research</a><a class="nav-link" href="/patents/" aria-current="page">Patents</a><a class="nav-link" href="/teaching/">Teaching</a></nav><a class="download-cv portfolio-cv" href="/cv/seungyeol-ryu-cv.pdf" download="Seungyeol-Ryu-CV.pdf" aria-label="Download CV as PDF"><span class="portfolio-cv__verb">Download&nbsp;</span>CV</a></div></header>
-  <main class="research-shell" id="main">
+  <main class="research-shell tab-widgets" id="main" data-widget-editor>
     <header class="research-mast">
       <div class="research-mast__row"><h1>Patents</h1></div>
       <p class="research-deck">Patent records for review analysis, caregiver matching, and care recommendations.</p>
     </header>
-    <ul class="academic-record-list" role="list"><li><article class="academic-record">
+    <ul class="academic-record-list" role="list" data-widget-grid="patents"><li data-widget="data-analysis-assistant" data-widget-name="Review analysis for marketers"><article class="academic-record bento-card">
           <div class="academic-record__meta">
             <p>Granted patent</p>
             <p class="academic-record__period">2026</p>
@@ -49,7 +52,7 @@
             <p class="academic-record__caption">Method for assisting marketers in data analysis and electronic device for performing the same</p>
             <div class="publication-links"><a href="/patents/data-analysis-assistant/">Read overview</a><a href="https://patents.google.com/patent/KR102972642B1/en">Patent record</a></div>
           </div>
-        </article></li><li><article class="academic-record">
+        </article></li><li data-widget="caregiver-patient-matching" data-widget-name="Caregiver–patient matching"><article class="academic-record bento-card">
           <div class="academic-record__meta">
             <p>Granted patent</p>
             <p class="academic-record__period">2024</p>
@@ -60,7 +63,7 @@
             <p class="academic-record__caption">Method for training caregiver-patient matching model that infers matching information between caregiver and patient and matching caregiver-patient using caregiver-patient matching model</p>
             <div class="publication-links"><a href="/patents/caregiver-patient-matching/">Read overview</a><a href="https://patents.google.com/patent/KR102635315B1/en">Patent record</a></div>
           </div>
-        </article></li><li><article class="academic-record">
+        </article></li><li data-widget="care-product-recommendations" data-widget-name="Care product recommendations"><article class="academic-record bento-card">
           <div class="academic-record__meta">
             <p>Published application</p>
             <p class="academic-record__period">2023</p>

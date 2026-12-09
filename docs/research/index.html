@@ -29,11 +29,14 @@
   <link rel="stylesheet" href="/assets/portfolio-nav.css?v=portfolio-polish">
   <meta name="theme-color" content="#f8f8f4">
   <link rel="stylesheet" href="/assets/portfolio-theme.css?v=portfolio-polish">
+  <link rel="stylesheet" href="/assets/portfolio-widgets.css">
+  <link rel="stylesheet" href="/assets/widget-layout.css">
+  <script type="module" src="/assets/widget-layout.js"></script>
 </head>
 <body class="research-page" id="top">
   <a class="research-skip" href="#main">Skip to content</a>
   <header class="site-header portfolio-header" aria-label="Primary navigation"><div class="site-header__inner"><nav class="nav-pill portfolio-nav" aria-label="Portfolio pages"><a class="nav-link" href="/">Home</a><a class="nav-link" href="/canvas/">Canvas</a><a class="nav-link" href="/work/">Work</a><a class="nav-link" href="/education/">Education</a><a class="nav-link" href="/research/" aria-current="page">Research</a><a class="nav-link" href="/patents/">Patents</a><a class="nav-link" href="/teaching/">Teaching</a></nav><a class="download-cv portfolio-cv" href="/cv/seungyeol-ryu-cv.pdf" download="Seungyeol-Ryu-CV.pdf" aria-label="Download CV as PDF"><span class="portfolio-cv__verb">Download&nbsp;</span>CV</a></div></header>
-  <main class="research-shell" id="main">
+  <main class="research-shell tab-widgets" id="main" data-widget-editor>
     <header class="research-mast">
       <div class="research-mast__row">
         <h1>Research</h1>
@@ -41,7 +44,7 @@
       </div>
       <p class="research-deck">I study how models learn from noisy industrial data and how to choose a classifier for each time series.</p>
     </header>
-    <ul class="publication-list" role="list" aria-label="Publications and talks"><li><article class="publication-card">
+    <ul class="publication-list" role="list" aria-label="Publications and talks" data-widget-grid="publications"><li data-widget="furnace-process-forecasting" data-widget-name="Cross-Component Representation Learning for Volatile Industrial Time Series Forecasting: Application to Furnace Process Monitoring"><article class="publication-card bento-card">
           <div class="publication-card__text">
             <p class="publication-kind"><span>Journal article</span><time datetime="2026">2026</time></p>
             <h2>Cross-Component Representation Learning for Volatile Industrial Time Series Forecasting: Application to Furnace Process Monitoring</h2>
@@ -49,7 +52,7 @@
             <p class="publication-summary">Forecasting volatile industrial time series for furnace process monitoring.</p>
             <div class="publication-links"><a href="/research/furnace-process-forecasting/#abstract">Read overview</a><a href="https://doi.org/10.1109/ACCESS.2026.3760048">Read the paper</a></div>
           </div>
-        </article></li><li><article class="publication-card has-cover">
+        </article></li><li data-widget="surface-defect-detection" data-widget-name="An Adaptive Contrastive Learning-Based Robust Surface Defect Detection Model for Noisy Datasets"><article class="publication-card bento-card has-cover">
           <div class="publication-cover publication-cover--inspection"><img alt="" decoding="async" src="/assets/portfolio-art/record.webp"></div>
           <div class="publication-card__text">
             <p class="publication-kind"><span>Journal article</span><time datetime="2026">2026</time></p>
@@ -58,7 +61,7 @@
             <p class="publication-summary">Training a surface defect detector when images labeled normal can contain defects.</p>
             <div class="publication-links"><a href="/research/surface-defect-detection/#abstract">Read overview</a><a href="https://doi.org/10.1109/ACCESS.2026.3752900">Read the paper</a></div>
           </div>
-        </article></li><li><article class="publication-card has-cover">
+        </article></li><li data-widget="informs-2026" data-widget-name="Adaptive Model Selection for Time-Series Classification with Language Model"><article class="publication-card bento-card has-cover">
           <div class="publication-cover publication-cover--timeseries"><img alt="" decoding="async" src="/assets/portfolio-art/research.webp"></div>
           <div class="publication-card__text">
             <p class="publication-kind"><span>Conference presentation</span><time datetime="2026">2026</time></p>

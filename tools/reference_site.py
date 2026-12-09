@@ -195,7 +195,7 @@ def render_reference_site(profile, details):
             caption = f'<span class="skill-chip__name">{label}</span>'
         skills.append(
             '<li class="skill-chip"><span class="skill-chip__tile">'
-            f'<img src="/assets/skills/{icon}" alt="" width="24" height="24" fetchpriority="low">'
+            f'<img src="/assets/skills/{icon}" alt="" width="24" height="24">'
             f'</span>{caption}</li>'
         )
     common = {
@@ -206,11 +206,14 @@ def render_reference_site(profile, details):
         "EDUCATION": "/education/",
         "RESEARCH": "/research/",
         "PORTRAIT": "/assets/portrait.webp",
-        "BIO": escape(profile["bio"]),
+        "CANVAS_LABEL": "Explore Canvas",
+        "INTRO": f'<span class="hero-greeting">Hello, I’m</span> <span class="hero-full-name">{escape(name)}</span>',
+        "INTRO_LINE_MARKUP": "<p>I research and build<br>industrial AI systems</p>",
+        "STATUS": "Research &amp; projects",
+        "KNIGHTS_COPY": "Take a look around the portfolio.",
         "OWL": templates["owl"],
         "CONTACT": escape(contact),
         "CONTACT_LABEL": "Visit the UNNEST website",
-        "CONTACT_ROLE": escape(current.get("detail", "")),
         "EXPERIENCE": escape(profile["university"]),
         "EXPERIENCE_NOTE": escape(profile["role"]),
         "EXPERIENCE_IMG": "/assets/canvas-logos/yonsei.png",
@@ -218,14 +221,17 @@ def render_reference_site(profile, details):
         "PROJECT_IMG": artwork("projects"),
         "TOPICS_TITLE": "Research areas",
         "TOPICS_IMG": artwork("topics"),
-        "TOPIC_CHIPS": "".join(f'<li>{escape(topic)}</li>' for topic in profile.get("topics", [])),
+        "TOPIC_CHIPS": "".join(f'<span class="industry-chip">{escape(topic)}</span>' for topic in profile.get("topics", [])),
         "SKILL_ITEMS": "".join(skills),
         "PARK_IMAGE": escape(park["image"]),
         "PARK_WIDTH": park["width"],
         "PARK_HEIGHT": park["height"],
         "PARK_DATA": park_data,
         "GOOGLE_SCHOLAR": escape(scholar_url(profile)),
+        "RESEARCH_NOTE": "Publications and conference presentations.",
         "RESEARCH_IMG": artwork("research"),
+        "RESEARCH_TITLE": "Research record",
+        "PLAYLIST_IMG": artwork("record"),
         "WORK_TITLE": "Selected work",
         "WORK_INTRO": "Industrial projects in process modeling, computer vision, and applied AI.",
     }

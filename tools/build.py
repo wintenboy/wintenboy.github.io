@@ -574,19 +574,19 @@ def render_research(template, profile, details):
         if slug in covers:
             filename, subject = covers[slug]
             cover = (
-                f'\n          <div class="publication-cover publication-cover--{subject}">'
-                f'<img alt="" decoding="async" src="/assets/portfolio-art/{filename}"></div>'
+                f'<img class="research-detail__art research-detail__art--{subject}"'
+                f' alt="" decoding="async" src="/assets/portfolio-art/{filename}">'
             )
         abstract = item.get("abstract")
         overview_href = f"/{route}/#abstract" if abstract else f"/{route}/"
-        card_links = anchor("Read overview", overview_href) + source
-        cards.append(f'''<li data-widget="{escape(slug)}" data-widget-name="{escape(title)}"><article class="publication-card bento-card{" has-cover" if cover else ""}">{cover}
+        overview = f'<a class="publication-overview" href="{escape(overview_href)}">Read overview</a>'
+        cards.append(f'''<li data-widget="{escape(slug)}" data-widget-name="{escape(title)}"><article class="publication-card bento-card">
           <div class="publication-card__text">
             {kind}
             <h2>{escape(title)}</h2>
             {citation}
             {summary}
-            <div class="publication-links">{card_links}</div>
+            <div class="publication-links">{overview}{source}</div>
           </div>
         </article></li>''')
 
@@ -614,7 +614,7 @@ def render_research(template, profile, details):
             {summary}
             {detail_links}
           </header>
-          <div class="research-article-body">{abstract_section}{article_sections(details[slug])}</div>
+          <div class="research-article-body">{abstract_section}{cover}{article_sections(details[slug])}</div>
         </article>'''
         description = item["summary"] or f'{item["type"]} at {item["venue"]} ({item["year"]}). Authorship, overview, and source.'
         pages[route] = render_academic_document(template, name, route, title, description, detail_body)

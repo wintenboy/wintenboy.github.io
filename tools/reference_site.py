@@ -10,7 +10,7 @@ from seo import SITE_URL, page_head, profile_schema
 ROOT = Path(__file__).resolve().parents[1]
 FRONTEND = ROOT / "site/reference"
 ART = "/assets/portfolio-art"
-TAB_WIDGET_STYLE = '<link rel="stylesheet" href="/assets/portfolio-widgets.css">'
+TAB_WIDGET_STYLE = '<link rel="stylesheet" href="/assets/portfolio-widgets.css?v=2">'
 WIDGET_EDITOR_ASSETS = (
     '<link rel="stylesheet" href="/assets/widget-layout.css">\n'
     '  <script type="module" src="/assets/widget-layout.js"></script>'
@@ -24,7 +24,7 @@ PORTFOLIO_THEME = (
 LIQUID_PORTFOLIO_THEME = (
     '<meta name="theme-color" content="#e5efdf">\n'
     f'  {THEME_STYLESHEET}\n'
-    '  <link rel="stylesheet" href="/assets/portfolio-liquid-glass.css">\n'
+    '  <link rel="stylesheet" href="/assets/portfolio-liquid-glass.css?v=2">\n'
     '  <script type="module" src="/assets/portfolio-liquid-glass.js"></script>'
 )
 

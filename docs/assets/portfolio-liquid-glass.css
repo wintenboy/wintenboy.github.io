@@ -44,11 +44,23 @@ body[data-liquid-portfolio] .tab-widgets .academic-record__meta {
   background: rgb(220 235 224 / 57%);
 }
 
-body[data-liquid-portfolio] .tab-widgets .case-media,
-body[data-liquid-portfolio] .tab-widgets .publication-cover {
-  border-radius: inherit;
-  border-end-start-radius: 0;
-  border-end-end-radius: 0;
+body[data-liquid-portfolio] .case-card__open > span {
+  position: absolute;
+  inset-block-start: 15px;
+  inset-inline-end: 16px;
+  display: grid;
+  width: 29px;
+  height: 29px;
+  place-items: center;
+  border: 1px solid var(--glass-stroke);
+  border-radius: 50%;
+  background: rgb(251 255 252 / 45%);
+  color: var(--portfolio-link);
+  font: 400 16px/1 var(--font-body);
+}
+
+body[data-liquid-portfolio] .case-card__open:is(:hover, :focus-visible) > span {
+  background: #f8fcf8;
 }
 
 body[data-liquid-portfolio] .nav-pill.portfolio-nav {
@@ -100,7 +112,7 @@ body[data-liquid-portfolio] .portfolio-glass-surface {
   pointer-events: none;
 }
 
-body[data-liquid-portfolio] .portfolio-cv > .portfolio-glass-surface {
+body[data-liquid-portfolio] .portfolio-cv > .portfolio-glass-surface:not([data-glass-ready]) {
   background-color: var(--glass-fill);
 }
 

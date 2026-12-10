@@ -102,35 +102,9 @@
 }
 
 .publication-card {
-  display: grid;
-  grid-template-columns: minmax(135px, 0.38fr) minmax(0, 1fr);
   border: 1px solid var(--portfolio-line);
   border-radius: 17px;
   background: var(--portfolio-panel);
-}
-
-.publication-card:not(.has-cover) {
-  grid-template-columns: 1fr;
-}
-
-.publication-cover {
-  position: relative;
-  overflow: hidden;
-  border-radius: 16px 0 0 16px;
-  background: #c4cfca;
-}
-
-.publication-cover img {
-  position: absolute;
-  inset: 0;
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.publication-cover--timeseries img {
-  object-position: 66% center;
 }
 
 .publication-card__text {
@@ -201,6 +175,18 @@
 .research-detail {
   max-width: 715px;
   margin-inline: auto;
+}
+
+.research-detail__art {
+  display: block;
+  width: 100%;
+  aspect-ratio: 2.15;
+  border-radius: 20px;
+  object-fit: cover;
+}
+
+.research-detail__art--timeseries {
+  object-position: 66% center;
 }
 
 .research-return {
@@ -318,15 +304,6 @@
 @media (max-width: 560px) {
   .research-page {
     --research-content-width: calc(100% - 34px);
-  }
-
-  .publication-card {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .publication-cover {
-    aspect-ratio: 2.35;
-    border-radius: 16px 16px 0 0;
   }
 }
 .academic-record-list {

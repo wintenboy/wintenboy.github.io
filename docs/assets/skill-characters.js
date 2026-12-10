@@ -1,7 +1,18 @@
 import {installAttractions, rideSeat} from "./park-attractions.js";
 
-const dataElement = document.getElementById("park-data");
-if (dataElement) mountPark(JSON.parse(dataElement.textContent));
+let unmountPark;
+
+function startPark() {
+  const dataElement = document.getElementById("park-data");
+  if (dataElement && !unmountPark) unmountPark = mountPark(JSON.parse(dataElement.textContent));
+}
+
+document.addEventListener("astro:page-load", startPark);
+document.addEventListener("astro:before-swap", () => {
+  unmountPark?.();
+  unmountPark = undefined;
+});
+startPark();
 
 function parkGraph(trails) {
   const nodes = new Map();
@@ -88,6 +99,7 @@ function mountPark({catalog, map}) {
   const roster = document.getElementById("park-roster");
   const pauseButton = document.getElementById("park-pause");
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  const lifetime = new AbortController();
   const edges = parkGraph(map.trails);
   if (!edges.length || !catalog.skills.length) return;
   const stops = new Map(edges.flat().map(node => [node.x + "," + node.y, node]));
@@ -370,7 +382,16 @@ function mountPark({catalog, map}) {
         if (!npc.button.classList.contains("is-greeting")) pose(npc, 0);
       }
     }
-  });
+  }, {signal: lifetime.signal});
   viewport.scrollLeft = (world.clientWidth - viewport.clientWidth) / 2;
   setPaused(reduced.matches);
+
+  return () => {
+    lifetime.abort();
+    cancelAnimationFrame(frame);
+    for (const npc of characters) {
+      clearTimeout(npc.greeting);
+      npc.animation?.cancel();
+    }
+  };
 }

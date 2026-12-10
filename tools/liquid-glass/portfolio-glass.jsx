@@ -1,9 +1,9 @@
 import { createPortal } from 'react-dom';
 import { createRoot } from 'react-dom/client';
 import { GlassLayer } from './vendor/glass-layer';
+import { mountToolbar, prepareToolbar } from './portfolio-toolbar';
 
-const widgets = '.tab-widgets :is(.bento-card, .academic-labs .record, .academic-notes > section)';
-const navSelection = '.portfolio-nav .nav-link[aria-current]';
+const widgets = '.tab-widgets :is(.bento-card, .academic-labs .record, .academic-notes > section), .home-shell .bento-card:not(.contact-card)';
 const cvButton = '.portfolio-header .portfolio-cv';
 
 // The site supplies the wallpaper. The kit refracts it without sampling the
@@ -31,22 +31,6 @@ const surfaces = [
     },
   },
   {
-    selector: navSelection,
-    options: {
-      tint: 0.68,
-      blur: 4,
-      trigger: navSelection,
-      optics: {
-        bendMode: 'bezel',
-        rimShine: 0.86,
-        borderColor: '#ffffff',
-        borderAlpha: 0.64,
-        mirror: 0,
-        shadow: 0,
-      },
-    },
-  },
-  {
     selector: cvButton,
     options: {
       material: 'tinted',
@@ -59,6 +43,7 @@ const surfaces = [
 let dispose = null;
 
 function mountGlass() {
+  mountToolbar();
   const body = document.body;
   if (dispose || !body.hasAttribute('data-liquid-portfolio')) return;
   if (matchMedia('(prefers-reduced-transparency: reduce)').matches) return;
@@ -92,6 +77,7 @@ function mountGlass() {
   };
 }
 
+document.addEventListener('astro:before-preparation', (event) => prepareToolbar(event.to));
 document.addEventListener('astro:before-swap', () => {
   dispose?.();
   dispose = null;

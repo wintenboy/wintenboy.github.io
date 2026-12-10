@@ -16,9 +16,16 @@ WIDGET_EDITOR_ASSETS = (
     '  <script type="module" src="/assets/widget-layout.js"></script>'
 )
 TOKEN = re.compile(r"@@WB_([A-Z_0-9]+)@@")
+THEME_STYLESHEET = '<link rel="stylesheet" href="/assets/portfolio-theme.css?v=portfolio-polish">'
 PORTFOLIO_THEME = (
     '<meta name="theme-color" content="#f8f8f4">\n'
-    '  <link rel="stylesheet" href="/assets/portfolio-theme.css?v=portfolio-polish">'
+    f'  {THEME_STYLESHEET}'
+)
+LIQUID_PORTFOLIO_THEME = (
+    '<meta name="theme-color" content="#e5efdf">\n'
+    f'  {THEME_STYLESHEET}\n'
+    '  <link rel="stylesheet" href="/assets/portfolio-liquid-glass.css">\n'
+    '  <script type="module" src="/assets/portfolio-liquid-glass.js"></script>'
 )
 
 
@@ -255,7 +262,9 @@ def render_reference_site(profile, details):
             "SEO": page_head(name, route, title, description, image=image,
                              schema=profile_schema(profile) if not route else None),
             "PORTFOLIO_HEADER": render_portfolio_header(route),
-            "PORTFOLIO_THEME": PORTFOLIO_THEME,
+            "PORTFOLIO_THEME": (
+                LIQUID_PORTFOLIO_THEME if template in ("canvas", "work", "case-page") else PORTFOLIO_THEME
+            ),
         })
         return source.rstrip() + "\n"
 

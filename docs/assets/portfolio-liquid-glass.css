@@ -1,0 +1,136 @@
+body[data-liquid-portfolio] {
+  --portfolio-paper: #e5efdf;
+  --portfolio-panel: #f6faf6;
+  --portfolio-soft: #e1ece4;
+  --portfolio-line: #baccbf;
+  --portfolio-ink: #20362c;
+  --portfolio-copy: #354a40;
+  --portfolio-muted: #486052;
+  --portfolio-link: #315f4b;
+  --portfolio-link-hover: #163d2d;
+  --portfolio-focus: #33634e;
+  --glass-fill: rgb(251 255 252 / 55%);
+  --glass-stroke: rgb(255 255 255 / 68%);
+  --glass-shadow: 0 1px 2px rgb(36 69 54 / 9%), 0 12px 28px rgb(36 69 54 / 10%);
+  min-height: 100svh;
+  background-image:
+    radial-gradient(ellipse at 4% 112%, transparent 49%, rgb(248 254 253 / 66%) 59%, transparent 76%),
+    radial-gradient(ellipse at 13% 9%, #c4ddc8, rgb(196 221 200 / 0%) 55%),
+    radial-gradient(ellipse at 91% 13%, #f8faf0, rgb(248 250 240 / 0%) 50%),
+    radial-gradient(ellipse at 91% 87%, #b7d3e1, rgb(183 211 225 / 0%) 65%),
+    linear-gradient(146deg, #e5efdf 12%, #eef5ed 51%, #cddfe7 100%);
+  background-attachment: fixed;
+  background-repeat: no-repeat;
+}
+
+body[data-liquid-portfolio]::before {
+  opacity: 0.07;
+}
+
+body[data-liquid-portfolio] :is(
+  .tab-widgets .bento-card,
+  .tab-widgets .academic-labs .record,
+  .tab-widgets .academic-notes > section
+) {
+  position: relative;
+  isolation: isolate;
+  border-radius: clamp(20px, 3vw, 30px);
+  background: var(--glass-fill);
+  box-shadow: inset 0 0 0 1px var(--glass-stroke), var(--glass-shadow);
+  backdrop-filter: blur(13px) saturate(116%);
+}
+
+body[data-liquid-portfolio] .tab-widgets .academic-record__meta {
+  background: rgb(220 235 224 / 57%);
+}
+
+body[data-liquid-portfolio] .tab-widgets .case-media,
+body[data-liquid-portfolio] .tab-widgets .publication-cover {
+  border-radius: inherit;
+  border-end-start-radius: 0;
+  border-end-end-radius: 0;
+}
+
+body[data-liquid-portfolio] .nav-pill.portfolio-nav {
+  border: 1px solid var(--glass-stroke);
+  border-radius: 24px;
+  background: rgb(248 253 251 / 42%);
+  box-shadow: var(--glass-shadow);
+  backdrop-filter: blur(14px) saturate(120%);
+}
+
+body[data-liquid-portfolio] .portfolio-nav .nav-link {
+  border-radius: 999px;
+}
+
+body[data-liquid-portfolio] .portfolio-nav .nav-link:hover {
+  background: rgb(255 255 255 / 48%);
+}
+
+body[data-liquid-portfolio] .portfolio-nav .nav-link[aria-current] {
+  position: relative;
+  isolation: isolate;
+  background: rgb(255 255 255 / 71%);
+  box-shadow: inset 0 0 0 1px var(--glass-stroke), 0 1px 4px rgb(36 69 54 / 12%);
+  font-weight: 600;
+}
+
+body[data-liquid-portfolio] .portfolio-header .portfolio-cv {
+  --glass-fill: #2b5545;
+  position: relative;
+  isolation: isolate;
+  border: 1px solid rgb(255 255 255 / 41%);
+  border-radius: 999px;
+  background: var(--glass-fill);
+  box-shadow: 0 5px 14px rgb(34 70 54 / 19%);
+  color: #f6fbf8;
+}
+
+body[data-liquid-portfolio] .portfolio-header .portfolio-cv:hover {
+  --glass-fill: #214737;
+}
+
+body[data-liquid-portfolio] .portfolio-glass-surface {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  display: block;
+  isolation: isolate;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+body[data-liquid-portfolio] .portfolio-cv > .portfolio-glass-surface {
+  background-color: var(--glass-fill);
+}
+
+body[data-liquid-portfolio] :is(.bento-card, .record, section, .nav-link, .portfolio-cv):has(> .portfolio-glass-surface[data-glass-ready]) {
+  background-color: transparent;
+  backdrop-filter: none;
+}
+
+body[data-liquid-portfolio] .canvas-shell .canvas-intro .bento-card {
+  border-radius: 999px;
+}
+
+body[data-liquid-portfolio] :is(.widget-toolbar__toggle, .widget-toolbar__action) {
+  border-color: var(--glass-stroke);
+  border-radius: 999px;
+  background-color: rgb(248 253 251 / 71%);
+  box-shadow: 0 2px 8px rgb(36 69 54 / 10%);
+  color: var(--portfolio-ink);
+}
+
+body[data-liquid-portfolio] :is(.widget-toolbar__toggle, .widget-toolbar__action):hover {
+  background-color: #fbfffc;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  body[data-liquid-portfolio] {
+    --glass-fill: #f6faf6;
+  }
+
+  body[data-liquid-portfolio] .nav-pill.portfolio-nav {
+    background: #f6faf6;
+  }
+}

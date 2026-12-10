@@ -10,7 +10,7 @@ from string import Template
 import subprocess
 from tempfile import TemporaryDirectory
 
-from reference_site import PORTFOLIO_THEME, TAB_WIDGET_STYLE, WIDGET_EDITOR_ASSETS
+from reference_site import LIQUID_PORTFOLIO_THEME, TAB_WIDGET_STYLE, WIDGET_EDITOR_ASSETS
 from reference_site import render_portfolio_header, render_reference_site, scholar_url
 from seo import SITE_URL as PORTFOLIO_URL
 from seo import page_head, sitemap
@@ -356,7 +356,7 @@ def render_education(profile, labels, details):
             f'{profile["name"]}’s education at Yonsei University and The Catholic University of Korea, and graduate research experience.',
         ),
         portfolio_header=render_portfolio_header("education"),
-        portfolio_theme=f"{PORTFOLIO_THEME}\n  {TAB_WIDGET_STYLE}\n  {WIDGET_EDITOR_ASSETS}",
+        portfolio_theme=f"{LIQUID_PORTFOLIO_THEME}\n  {TAB_WIDGET_STYLE}\n  {WIDGET_EDITOR_ASSETS}",
         degrees="\n".join(degrees),
         experience_title=escape(labels["experience_label"]),
         experience=timeline(profile["experience"]),
@@ -375,7 +375,9 @@ def render_academic_document(template, name, route, title, description, body):
     )
     links = "\n      ".join(anchor(label, href) for key, label, href in related if key != section)
     tab = route == section
-    styles = f"{PORTFOLIO_THEME}\n  {TAB_WIDGET_STYLE}\n  {WIDGET_EDITOR_ASSETS}" if tab else PORTFOLIO_THEME
+    styles = LIQUID_PORTFOLIO_THEME
+    if tab:
+        styles = f"{styles}\n  {TAB_WIDGET_STYLE}\n  {WIDGET_EDITOR_ASSETS}"
     return template.substitute(
         seo=page_head(name, route, f"{title} | {name}", description),
         portfolio_header=render_portfolio_header(route),

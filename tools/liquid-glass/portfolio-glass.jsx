@@ -5,6 +5,30 @@ import { mountToolbar, prepareToolbar } from './portfolio-toolbar';
 
 const widgets = '.tab-widgets :is(.bento-card, .academic-labs .record, .academic-notes > section), .home-shell .bento-card:not(.contact-card)';
 const cvButton = '.portfolio-header .portfolio-cv';
+const widgetGlass = {
+  material: 'clear',
+  tint: 0.12,
+  blur: 1.25,
+  swell: false,
+  optics: {
+    bendMode: 'bezel',
+    bendDepth: 0.26,
+    refraction: 2.45,
+    dispersion: 0.4,
+    zoom: 1.025,
+    rimShine: 0.96,
+    borderColor: '#ffffff',
+    borderAlpha: 0.24,
+    tintColor: '#f0faf3',
+    saturation: 1.12,
+    frostMix: 0.35,
+    clearBlur: 0.12,
+    clearBlurEdge: 1.25,
+    inner: 0.46,
+    mirror: 0.24,
+    shadow: 0,
+  },
+};
 
 // The site supplies the wallpaper. The kit refracts it without sampling the
 // foreground text, artwork, or other glass layers.
@@ -12,22 +36,14 @@ const foreground = '.portfolio-header, main, footer, a, dialog';
 const surfaces = [
   {
     selector: widgets,
+    options: widgetGlass,
+  },
+  {
+    selector: '.home-shell .contact-card',
     options: {
-      tint: 0.54,
-      blur: 13,
-      swell: false,
-      optics: {
-        bendMode: 'bezel',
-        bendDepth: 0.22,
-        refraction: 1.4,
-        rimShine: 0.83,
-        borderColor: '#ffffff',
-        borderAlpha: 0.42,
-        tintColor: '#f8fcf8',
-        saturation: 1.16,
-        mirror: 0,
-        shadow: 0,
-      },
+      ...widgetGlass,
+      tint: 0.83,
+      optics: { ...widgetGlass.optics, tintColor: '#16392d', borderAlpha: 0.32 },
     },
   },
   {

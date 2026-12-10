@@ -10,7 +10,17 @@ function sectionPath(pathname) {
   return section && section !== 'skills' ? `/${section}/` : '/';
 }
 
+function revealLink(viewport, link) {
+  const { left } = viewport.getBoundingClientRect();
+  const start = left + viewport.clientLeft + 4;
+  const end = start + viewport.clientWidth - 8;
+  const bounds = link.getBoundingClientRect();
+  if (bounds.left < start) viewport.scrollLeft += bounds.left - start;
+  else if (bounds.right > end) viewport.scrollLeft += bounds.right - end;
+}
+
 function createToolbar(nav) {
+  const viewport = nav.parentElement;
   const root = createRoot(document.createElement('div'));
   const links = [...nav.querySelectorAll(optionSelector)];
   const highlight = nav.querySelector('[data-glass-highlight]') ?? document.createElement('span');
@@ -27,15 +37,21 @@ function createToolbar(nav) {
           if (link === next) link.setAttribute('aria-current', link.pathname === url.pathname ? 'page' : 'location');
           else link.removeAttribute('aria-current');
         }
+        if (next) revealLink(viewport, next);
       }
       if (next === selected) return;
       selected = next;
       if (next) next.prepend(highlight);
       else highlight.remove();
-      const disabled = matchMedia('(prefers-reduced-transparency: reduce)').matches ||
-        !window.IntersectionObserver || !window.ResizeObserver;
+      const disabled = !window.IntersectionObserver || !window.ResizeObserver;
       root.render(createPortal(
-        <GlassLens value={next?.pathname ?? null} orientation="horizontal" optionSelector={optionSelector} disabled={disabled} />,
+        <GlassLens
+          value={next?.pathname ?? null}
+          orientation="horizontal"
+          optionSelector={optionSelector}
+          scrollViewport={viewport}
+          disabled={disabled}
+        />,
         nav,
       ));
     },

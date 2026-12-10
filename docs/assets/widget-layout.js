@@ -41,8 +41,9 @@ function makeGroup(grid) {
     const name = card.dataset.widgetName || card.querySelector("h2, h3")?.textContent.trim() || card.dataset.widget || "Widget";
     const id = card.dataset.widget || name + "-" + index;
     const shell = wrapsCards || card.matches("a") ? document.createElement("div") : card;
+    const face = card.matches("a") ? card : card.querySelector("summary, a[href]");
     const defaultSize = sizes.has(card.dataset.widgetDefaultSize) ? card.dataset.widgetDefaultSize : "small";
-    return {id, name, card, shell, defaultSize, size: defaultSize};
+    return {id, name, card, shell, face, defaultSize, size: defaultSize};
   });
   return {key: grid.dataset.widgetGrid, original, items: [...original], grid};
 }
@@ -120,34 +121,121 @@ function mountEditor(root) {
     group.items.splice(from, 1);
     group.items.splice(to, 0, item);
     renderGroup(group);
-    item.grip.focus({preventScroll: true});
+    item.face?.focus({preventScroll: true});
     status.textContent = item.name + " moved to position " + (to + 1) + ".";
   }
 
   function clearDrag() {
     if (!drag) return;
-    drag.item.shell.classList.remove("is-widget-grabbed");
-    drag.target?.classList.remove("is-widget-drop-target");
+    const {item, group, pointer, target, frame} = drag;
     drag = null;
+    cancelAnimationFrame(frame);
+    item.shell.style.removeProperty("translate");
+    item.shell.classList.remove("is-widget-grabbed");
+    target?.shell.classList.remove("is-widget-drop-target");
+    if (group.grid.hasPointerCapture(pointer)) group.grid.releasePointerCapture(pointer);
   }
 
-  function targetAt(group, event) {
-    const target = document.elementFromPoint(event.clientX, event.clientY)?.closest(".widget-item");
-    return target?.parentElement === group.grid ? target : null;
+  function targetAt() {
+    const {group, item, x, y} = drag;
+    const hit = document.elementFromPoint(x, y);
+    if (!group.grid.contains(hit)) return null;
+    const direct = group.items.find(candidate => candidate.shell === hit.closest(".widget-item"));
+    if (direct) return direct === item ? null : direct;
+
+    // Allow drops in the gutters by snapping to the closest widget.
+    let nearest = null;
+    let distance = Infinity;
+    for (const candidate of group.items) {
+      if (candidate === item) continue;
+      const rect = candidate.shell.getBoundingClientRect();
+      const gap = Math.hypot(Math.max(rect.left - x, x - rect.right, 0), Math.max(rect.top - y, y - rect.bottom, 0));
+      if (gap < distance) {
+        nearest = candidate;
+        distance = gap;
+      }
+    }
+    return distance <= 34 ? nearest : null;
+  }
+
+  function positionDrag() {
+    const {item, scale, x, y, startX, startY, scrollX, scrollY} = drag;
+    item.shell.style.translate = `${(x - startX + window.scrollX - scrollX) / scale}px ${(y - startY + window.scrollY - scrollY) / scale}px`;
+    const target = targetAt();
+    if (target === drag.target) return;
+    drag.target?.shell.classList.remove("is-widget-drop-target");
+    drag.target = target;
+    target?.shell.classList.add("is-widget-drop-target");
+  }
+
+  function autoScrollDrag() {
+    const edge = 54;
+    const speed = drag.y < edge ? -14 : drag.y > innerHeight - edge ? 14 : 0;
+    if (speed) {
+      window.scrollBy({top: speed, behavior: "instant"});
+      positionDrag();
+    }
+    drag.frame = requestAnimationFrame(autoScrollDrag);
+  }
+
+  function addDragListeners(group) {
+    const {grid} = group;
+    grid.addEventListener("pointerdown", event => {
+      if (!editing || drag || event.button !== 0 || !event.isPrimary || event.target.closest(".widget-controls")) return;
+      const shell = event.target.closest(".widget-item");
+      const item = group.items.find(candidate => candidate.shell === shell);
+      if (!item) return;
+      const rect = shell.getBoundingClientRect();
+      drag = {
+        group, item, pointer: event.pointerId, startX: event.clientX, startY: event.clientY,
+        x: event.clientX, y: event.clientY, scrollX: window.scrollX, scrollY: window.scrollY,
+        scale: rect.width / shell.offsetWidth || 1, target: null, moving: false, frame: 0,
+      };
+      grid.setPointerCapture(event.pointerId);
+    }, bound);
+
+    grid.addEventListener("pointermove", event => {
+      if (event.pointerId !== drag?.pointer) return;
+      drag.x = event.clientX;
+      drag.y = event.clientY;
+      if (!drag.moving) {
+        if (Math.hypot(drag.x - drag.startX, drag.y - drag.startY) < 5) return;
+        drag.moving = true;
+        drag.item.shell.classList.add("is-widget-grabbed");
+        drag.frame = requestAnimationFrame(autoScrollDrag);
+      }
+      positionDrag();
+    }, bound);
+
+    grid.addEventListener("pointerup", event => {
+      if (event.pointerId !== drag?.pointer) return;
+      drag.x = event.clientX;
+      drag.y = event.clientY;
+      const {item, moving} = drag;
+      const target = moving ? targetAt() : null;
+      clearDrag();
+      if (target) move(group, item, target);
+    }, bound);
+
+    for (const type of ["pointercancel", "lostpointercapture"]) {
+      grid.addEventListener(type, event => {
+        if (event.pointerId === drag?.pointer) clearDrag();
+      }, bound);
+    }
+    grid.addEventListener("dragstart", event => {
+      if (editing) event.preventDefault();
+    }, bound);
   }
 
   function addControls(group, item) {
     const {name} = item;
     const controls = document.createElement("div");
     controls.className = "widget-controls";
-    const grip = button("Move", "widget-controls__move");
-    grip.setAttribute("aria-label", "Move " + name);
-    grip.title = "Drag or use the arrow keys";
     const select = document.createElement("select");
     select.setAttribute("aria-label", "Size of " + name);
     for (const [value, label] of sizes) select.add(new Option(label, value));
-    controls.append(grip, select);
-    Object.assign(item, {controls, grip, select});
+    controls.append(select);
+    Object.assign(item, {controls, select});
 
     select.addEventListener("change", () => {
       item.size = select.value;
@@ -155,7 +243,8 @@ function mountEditor(root) {
       status.textContent = name + " is " + sizes.get(item.size).toLowerCase() + ".";
     }, bound);
 
-    grip.addEventListener("keydown", event => {
+    item.face?.addEventListener("keydown", event => {
+      if (!editing) return;
       const offsets = {ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1};
       const offset = offsets[event.key];
       if (!offset) return;
@@ -163,45 +252,13 @@ function mountEditor(root) {
       const target = group.items[group.items.indexOf(item) + offset];
       if (target) move(group, item, target);
     }, bound);
-
-    grip.addEventListener("pointerdown", event => {
-      if (event.button !== 0 || !event.isPrimary) return;
-      grip.setPointerCapture(event.pointerId);
-      drag = {item, pointer: event.pointerId, x: event.clientX, y: event.clientY, target: null};
-      item.shell.classList.add("is-widget-grabbed");
-    }, bound);
-
-    grip.addEventListener("pointermove", event => {
-      if (event.pointerId !== drag?.pointer) return;
-      const target = targetAt(group, event);
-      if (target !== drag.target) {
-        drag.target?.classList.remove("is-widget-drop-target");
-        drag.target = target === item.shell ? null : target;
-        drag.target?.classList.add("is-widget-drop-target");
-      }
-      if (event.clientY < 38) window.scrollBy(0, -12);
-      else if (event.clientY > innerHeight - 38) window.scrollBy(0, 12);
-    }, bound);
-
-    grip.addEventListener("pointerup", event => {
-      if (event.pointerId !== drag?.pointer) return;
-      const target = targetAt(group, event);
-      const distance = Math.hypot(event.clientX - drag.x, event.clientY - drag.y);
-      clearDrag();
-      if (distance < 6) return;
-      const next = group.items.find(candidate => candidate.shell === target);
-      if (next) move(group, item, next);
-    }, bound);
-
-    for (const type of ["pointercancel", "lostpointercapture"]) {
-      grip.addEventListener(type, clearDrag, bound);
-    }
   }
 
   const stored = readLayout(key);
   for (const group of groups) {
     applySaved(group, stored[group.key]);
     for (const item of group.original) addControls(group, item);
+    addDragListeners(group);
   }
 
   function finish(keep) {
@@ -231,8 +288,9 @@ function mountEditor(root) {
     }
     previous = readCurrent();
     editing = true;
+    root.querySelectorAll(".widget-disclosure[open]").forEach(details => { details.open = false; });
     render();
-    status.textContent = "Drag the Move buttons or use the arrow keys. Choose sizes in the menus.";
+    status.textContent = "Drag a widget or focus it and use the arrow keys. Choose sizes in the menus.";
   }, bound);
 
   reset.addEventListener("click", () => {
@@ -248,7 +306,7 @@ function mountEditor(root) {
     }
   }, bound);
   root.addEventListener("click", event => {
-    if (editing && event.target.closest("a")?.closest("[data-widget-grid]")) {
+    if (editing && event.target.closest("a, summary")?.closest("[data-widget-grid]")) {
       event.preventDefault();
       event.stopImmediatePropagation();
     }

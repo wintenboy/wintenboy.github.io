@@ -27,7 +27,7 @@
 }
 
 .widget-toolbar button,
-.widget-controls :is(button, select) {
+.widget-controls select {
   min-height: 33px;
   border: 1px solid var(--portfolio-line);
   border-radius: 7px;
@@ -41,13 +41,66 @@
   padding: 5px 9px;
 }
 
-.widget-toolbar__toggle[aria-pressed="true"],
-.widget-controls__move:hover {
+.widget-toolbar__toggle[aria-pressed="true"] {
   background: var(--portfolio-soft);
 }
 
 .widget-toolbar [hidden] {
   display: none;
+}
+
+.widget-disclosure {
+  width: 100%;
+  height: 100%;
+}
+
+.widget-face {
+  position: relative;
+  display: grid;
+  width: 100%;
+  height: 100%;
+  min-height: 120px;
+  padding: 0;
+  aspect-ratio: 1.64;
+  overflow: hidden;
+  list-style: none;
+  cursor: pointer;
+}
+
+.widget-face::-webkit-details-marker {
+  display: none;
+}
+
+.widget-face > img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.widget-face--logo > img {
+  inset: 50% auto auto 50%;
+  width: min(68%, 216px);
+  height: 54%;
+  transform: translate(-50%, -50%);
+  object-fit: contain;
+  mix-blend-mode: multiply;
+}
+
+.widget-face:focus-visible {
+  outline: 3px solid var(--portfolio-focus);
+  outline-offset: -4px;
+}
+
+.widget-disclosure[open] > .widget-face {
+  height: auto;
+  aspect-ratio: 2.7;
+}
+
+.widget-detail {
+  padding: clamp(15px, 3vw, 23px);
 }
 
 [data-widget-grid].widget-layout {
@@ -76,7 +129,6 @@
 
 .bento-grid.widget-layout > .widget-item {
   display: grid;
-  container-type: inline-size;
 }
 
 .bento-grid.widget-layout > .widget-item > .bento-card {
@@ -88,136 +140,132 @@
   min-height: 148px;
 }
 
-:where(.bento-grid.widget-layout > .widget-item > .bento-card) {
-  display: block;
+.home-page .bento-grid :is(.card-copy, .spotify-meta) {
+  display: none;
 }
 
-.bento-grid.widget-layout .bento-card h3 {
-  overflow-wrap: anywhere;
-}
-
-.bento-grid.widget-layout .experience-card {
+.home-page .bento-grid :is(.experience-card, .skills-card) {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 31%;
-  align-items: center;
-  gap: 12px;
+  place-items: center;
 }
 
-.bento-grid.widget-layout .experience-card .card-copy {
-  max-width: none;
+.home-page .bento-grid .experience-card .experience-image {
+  position: static;
+  width: min(76%, 235px);
+  height: auto;
+  transform: none;
+  mix-blend-mode: multiply;
+}
+
+.home-page .bento-grid .experience-card:hover .experience-image {
+  transform: scale(1.025);
+}
+
+.home-page .bento-grid :is(.projects-card, .industries-card, .clients-card, .spotify-card) {
+  display: block;
   padding: 0;
 }
 
-.bento-grid.widget-layout .experience-card .experience-image {
-  position: static;
-  width: min(100%, 148px);
+.home-page .bento-grid :is(.projects-image, .clients-image, .spotify-art) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  margin: 0;
+  border-radius: inherit;
+  object-fit: cover;
   transform: none;
 }
 
-.bento-grid.widget-layout .projects-card .card-copy {
-  position: relative;
-  inset: auto;
-  max-width: min(67%, 220px);
+.home-page .bento-grid .projects-image {
+  object-position: 62% 54%;
 }
 
-.bento-grid.widget-layout .projects-image {
-  inset: -25px -22px auto auto;
-  width: min(58%, 280px);
+.home-page .bento-grid .projects-card:hover .projects-image,
+.home-page .bento-grid .clients-card:hover .clients-image {
+  transform: scale(1.025);
 }
 
-.bento-grid.widget-layout .industries-card {
-  --widget-inset: 24px;
-  display: flex;
-  flex-direction: column;
-  padding: var(--widget-inset) var(--widget-inset) 0;
-}
-
-.bento-grid.widget-layout .industries-card .chip-list {
-  max-width: none;
-  margin-bottom: 16px;
-}
-
-.bento-grid.widget-layout .industries-image {
-  position: static;
-  width: calc(100% + var(--widget-inset) * 2);
-  height: auto;
-  min-height: 82px;
-  max-height: 184px;
-  margin: auto calc(-1 * var(--widget-inset)) 0;
-  object-fit: cover;
-}
-
-.bento-grid.widget-layout .clients-card {
-  display: grid;
-  grid-template-rows: minmax(76px, 1fr) auto;
-}
-
-@container (max-width: 170px) {
-  .bento-grid.widget-layout .bento-card {
-    padding-inline: 14px;
-  }
-
-  .bento-grid.widget-layout .experience-card {
-    grid-template-columns: minmax(0, 1fr);
-    align-content: center;
-  }
-
-  .bento-grid.widget-layout .experience-card .experience-image {
-    width: min(100%, 112px);
-  }
-
-  .bento-grid.widget-layout .projects-card .card-copy {
-    max-width: 100%;
-  }
-
-  .bento-grid.widget-layout .projects-image {
-    opacity: .4;
-  }
-
-  .bento-grid.widget-layout .industries-card {
-    --widget-inset: 14px;
-  }
-
-  .bento-grid.widget-layout .clients-card {
-    padding-inline: 0;
-  }
-
-  .bento-grid.widget-layout .skills-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-[data-widgets-editing] .widget-layout > .widget-item {
-  padding-bottom: 48px;
-}
-
-.widget-controls {
+.home-page .bento-grid .industries-card .widget-disclosure {
   position: absolute;
-  z-index: 4;
-  inset-inline: 5px;
-  inset-block-end: 5px;
-  display: flex;
-  justify-content: center;
-  gap: 4px;
-  padding: 4px;
-  border-radius: 9px;
-  background: var(--portfolio-soft);
+  inset: 0;
 }
 
-.widget-controls :is(button, select) {
-  min-width: 0;
-  max-width: 100%;
-  padding-inline: 5px;
+.home-page .bento-grid .industries-card .widget-face {
+  min-height: 0;
+  aspect-ratio: auto;
 }
 
-.widget-controls .widget-controls__move {
+.home-page .bento-grid .industries-card .widget-disclosure[open] .widget-face {
+  height: 32%;
+}
+
+.home-widget-detail {
+  max-height: 68%;
+  overflow: auto;
+  padding: 15px;
+}
+
+.home-widget-detail h3 {
+  margin-bottom: 10px;
+}
+
+.home-page .bento-grid .skills-grid {
+  width: min(100%, 185px);
+  margin: 0;
+  gap: 10px 5px;
+}
+
+.home-page .bento-grid .skills-park-link {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+.home-page .bento-grid .skills-grid a.skill-chip__tile {
+  position: relative;
+  z-index: 2;
+}
+
+[data-widgets-editing] .widget-layout .widget-item {
   touch-action: none;
   user-select: none;
   cursor: grab;
 }
 
-.widget-layout .is-widget-grabbed {
-  opacity: .62;
+[data-widgets-editing] .widget-layout :is(a, summary) {
+  cursor: inherit;
+}
+
+[data-widgets-editing] .widget-layout .bento-card {
+  transform: none;
+  transition: none;
+}
+
+.widget-controls {
+  position: absolute;
+  z-index: 4;
+  inset-inline-end: 8px;
+  inset-block-start: 8px;
+}
+
+.widget-controls select {
+  max-width: 100%;
+  padding-inline: 6px;
+  box-shadow: 0 2px 12px #20382c1c;
+}
+
+.widget-layout > .is-widget-grabbed {
+  z-index: 10;
+  opacity: .94;
+  scale: 1.035;
+  filter: drop-shadow(0 14px 22px #2432274d);
+}
+
+.widget-layout > .is-widget-grabbed,
+.widget-layout > .is-widget-grabbed * {
+  pointer-events: none;
 }
 
 .widget-layout .is-widget-drop-target {
@@ -243,11 +291,16 @@
 @media (max-width: 680px) {
   [data-widget-grid].widget-layout {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: minmax(128px, auto);
+  }
+
+  .bento-grid.widget-layout > .widget-item > .bento-card {
+    min-height: 128px;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  [data-widget-editor] .widget-item {
-    transition: none;
+  .widget-layout > .is-widget-grabbed {
+    scale: 1;
   }
 }

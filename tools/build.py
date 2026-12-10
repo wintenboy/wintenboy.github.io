@@ -169,10 +169,6 @@ def entry_info(section, item, labels):
     return item["name"], item["period"], f'{item["role"]}, {item["organization"]}', item["case_study"], link
 
 
-def timeline(items):
-    return "\n".join(record(item["name"], item["period"], item["detail"]) for item in items)
-
-
 def current_role(item, korean):
     name = anchor(item["name"], item["href"]) if item.get("href") else escape(item["name"])
     detail = escape(item["detail"])
@@ -335,6 +331,17 @@ def route_heading(title, meta="", reference="", back=""):
     return f'<header class="route-heading">{back}<h1>{escape(title)}</h1>{meta_html}{ref_html}</header>'
 
 
+def widget_disclosure(title, image, content, *, logo=False):
+    label = escape(title)
+    face_class = "widget-face widget-face--logo" if logo else "widget-face"
+    return f'''<details class="widget-disclosure">
+          <summary class="{face_class}" aria-label="{label}" title="{label}">
+            <img src="{escape(image)}" alt="" loading="lazy" decoding="async">
+          </summary>
+          {content.lstrip()}
+        </details>'''
+
+
 def render_education(profile, labels, details):
     template = Template((ROOT / "site/education.template.html").read_text(encoding="utf-8"))
     logos = {
@@ -343,13 +350,33 @@ def render_education(profile, labels, details):
     }
     degrees = []
     for entry in profile["education"]:
-        mark = logos.get(entry["name"])
-        logo = f'<img class="academic-mark" src="/assets/canvas-logos/{mark}" alt="">' if mark else ""
-        degrees.append(
-            f'<li class="academic-degree bento-card" data-widget="{escape(entry["name"])}"><p class="academic-period">{escape(entry["period"])}</p>'
-            f'{logo}<h2>{escape(entry["name"])}</h2>'
-            f'<p class="academic-program">{escape(entry["detail"])}</p></li>'
+        name = entry["name"]
+        mark = logos.get(name)
+        image = f"/assets/canvas-logos/{mark}" if mark else "/assets/portfolio-art/experience.webp"
+        content = (
+            f'<div class="widget-detail"><p class="academic-period">{escape(entry["period"])}</p>'
+            f'<h2>{escape(name)}</h2><p class="academic-program">{escape(entry["detail"])}</p></div>'
         )
+        widget = widget_disclosure(name, image, content, logo=bool(mark))
+        degrees.append(f'<li class="academic-degree bento-card" data-widget="{escape(name)}">{widget}</li>')
+
+    labs = []
+    for entry in profile["experience"]:
+        name = entry["name"]
+        image = "experience.webp" if "Yonsei" in name else "care-matching.webp"
+        content = (
+            f'<div class="widget-detail"><p class="record-date">{escape(entry["period"])}</p>'
+            f'<h3>{escape(name)}</h3><div class="record-details"><p>{escape(entry["detail"])}</p></div></div>'
+        )
+        widget = widget_disclosure(name, f"/assets/portfolio-art/{image}", content)
+        labs.append(f'<li class="record bento-card">{widget}</li>')
+
+    notes = []
+    for heading, *paragraphs in details["education"]:
+        image = "record.webp" if "Yonsei" in heading else "care-products.webp"
+        content = f'<div class="widget-detail">{article_sections([(heading, *paragraphs)])}</div>'
+        widget = widget_disclosure(heading, f"/assets/portfolio-art/{image}", content)
+        notes.append(f'<article class="bento-card">{widget}</article>')
     return template.substitute(
         seo=page_head(
             profile["name"], "education", f'Education | {profile["name"]}',
@@ -359,8 +386,8 @@ def render_education(profile, labels, details):
         portfolio_theme=f"{PORTFOLIO_THEME}\n  {TAB_WIDGET_STYLE}\n  {WIDGET_EDITOR_ASSETS}",
         degrees="\n".join(degrees),
         experience_title=escape(labels["experience_label"]),
-        experience=timeline(profile["experience"]),
-        notes=article_sections(details["education"]),
+        experience="\n".join(labs),
+        notes="\n".join(notes),
     )
 
 
@@ -394,13 +421,12 @@ def academic_record_mark(filename, label):
     )
 
 
-def teaching_mark(course_code):
+def teaching_logo(course_code):
     marks = {
         "DSS": ("sk-hynix.jpg", "SK hynix"),
         "IIE": ("yonsei.png", "Yonsei University"),
     }
-    mark = marks.get(course_code.strip().upper()[:3])
-    return academic_record_mark(*mark) if mark else ""
+    return marks.get(course_code.strip().upper()[:3])
 
 
 def render_mentoring(template, profile, details):
@@ -421,15 +447,17 @@ def render_mentoring(template, profile, details):
             f'\n            <p class="mentoring-outcome">{escape(outcome)}</p>' if outcome else ""
         )
         mark = academic_record_mark(item["logo"], item["detail"])
-        records.append(f'''<li data-widget="{escape(slug)}" data-widget-name="{escape(heading)}"><article class="academic-record mentoring-record bento-card">
+        content = f'''
           <div class="academic-record__meta">{mark}<p class="academic-record__period">{period}</p></div>
           <div class="academic-record__body">
             <p class="academic-record__code">{role} · {context}</p>
             <h3>{escape(heading)}</h3>
             <p class="academic-record__caption">{summary}</p>{outcome_html}
             <div class="publication-links">{anchor("Mentoring details", f"/{route}/")}</div>
-          </div>
-        </article></li>''')
+          </div>'''
+        widget = widget_disclosure(heading, "/assets/canvas-logos/" + item["logo"], content, logo=True)
+        records.append(f'''<li data-widget="{escape(slug)}" data-widget-name="{escape(heading)}">
+          <article class="academic-record mentoring-record bento-card">{widget}</article></li>''')
 
         title = f"{heading} mentoring"
         sections = list(details[slug])
@@ -469,6 +497,11 @@ def render_academic_records(template, profile, labels, details, section):
     record_heading = "h2" if patents else "h3"
     pages = {}
     records = []
+    patent_covers = {
+        "data-analysis-assistant": "solideo.webp",
+        "caregiver-patient-matching": "care-matching.webp",
+        "care-product-recommendations": "care-products.webp",
+    }
 
     for item in section_items(profile, section):
         slug = item["id"]
@@ -476,24 +509,28 @@ def render_academic_records(template, profile, labels, details, section):
         heading = escape(item["name"])
         period = escape(item["period"])
         mark = ""
+        logo = None
         if patents:
             category = escape(item["status"])
             code = escape(item["number"])
             description = item["title"]
             source = anchor(item.get("link_label", labels["patent_record_label"]), item["href"])
+            image = "/assets/portfolio-art/" + patent_covers.get(slug, "research.webp")
         else:
             category = escape(item["institution"])
             code = escape(item["code"])
             description = item["role"]
             source = ""
-            mark = teaching_mark(item["code"])
+            logo = teaching_logo(item["code"])
+            mark = academic_record_mark(*logo) if logo else ""
+            image = f"/assets/canvas-logos/{logo[0]}" if logo else "/assets/portfolio-art/experience.webp"
 
         caption = escape(description)
         overview = anchor(more_label, f"/{route}/")
         category_label = f'<p>{category}</p>'
         if mark:
             category_label = f'<div class="academic-record__institution">{mark}{category_label}</div>'
-        records.append(f'''<li data-widget="{escape(slug)}" data-widget-name="{heading}"><article class="academic-record bento-card">
+        content = f'''
           <div class="academic-record__meta">
             {category_label}
             <p class="academic-record__period">{period}</p>
@@ -503,8 +540,10 @@ def render_academic_records(template, profile, labels, details, section):
             <{record_heading}>{heading}</{record_heading}>
             <p class="academic-record__caption">{caption}</p>
             <div class="publication-links">{overview}{source}</div>
-          </div>
-        </article></li>''')
+          </div>'''
+        widget = widget_disclosure(item["name"], image, content, logo=bool(logo))
+        records.append(f'''<li data-widget="{escape(slug)}" data-widget-name="{heading}">
+          <article class="academic-record bento-card">{widget}</article></li>''')
 
         source_link = f'\n            <div class="publication-links">{source}</div>' if source else ""
         body = f'''<article class="research-detail">
@@ -545,8 +584,9 @@ def render_academic_records(template, profile, labels, details, section):
 
 def render_research(template, profile, details):
     covers = {
-        "surface-defect-detection": ("record.webp", "inspection"),
-        "informs-2026": ("research.webp", "timeseries"),
+        "furnace-process-forecasting": "posco.webp",
+        "surface-defect-detection": "record.webp",
+        "informs-2026": "research.webp",
     }
     name = profile["name"]
     introduction = "I study how models learn from noisy industrial data and how to choose a classifier for each time series."
@@ -568,25 +608,21 @@ def render_research(template, profile, details):
         )
         summary = f'<p class="publication-summary">{escape(item["summary"])}</p>' if item["summary"] else ""
         source = anchor(item["link_label"], item["href"]) if item["href"] else ""
-        cover = ""
-        if slug in covers:
-            filename, subject = covers[slug]
-            cover = (
-                f'\n          <div class="publication-cover publication-cover--{subject}">'
-                f'<img alt="" decoding="async" src="/assets/portfolio-art/{filename}"></div>'
-            )
         abstract = item.get("abstract")
         overview_href = f"/{route}/#abstract" if abstract else f"/{route}/"
         card_links = anchor("Read overview", overview_href) + source
-        cards.append(f'''<li data-widget="{escape(slug)}" data-widget-name="{escape(title)}"><article class="publication-card bento-card{" has-cover" if cover else ""}">{cover}
+        content = f'''
           <div class="publication-card__text">
             {kind}
             <h2>{escape(title)}</h2>
             {citation}
             {summary}
             <div class="publication-links">{card_links}</div>
-          </div>
-        </article></li>''')
+          </div>'''
+        image = "/assets/portfolio-art/" + covers.get(slug, "research.webp")
+        widget = widget_disclosure(title, image, content)
+        cards.append(f'''<li data-widget="{escape(slug)}" data-widget-name="{escape(title)}">
+          <article class="publication-card bento-card">{widget}</article></li>''')
 
         credit = f'{item["credit"]} · {item["role"]}'
         detail_links = f'<div class="publication-links">{source}</div>' if source else ""

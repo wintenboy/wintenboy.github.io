@@ -10,10 +10,10 @@ from seo import SITE_URL, page_head, profile_schema
 ROOT = Path(__file__).resolve().parents[1]
 FRONTEND = ROOT / "site/reference"
 ART = "/assets/portfolio-art"
-TAB_WIDGET_STYLE = '<link rel="stylesheet" href="/assets/portfolio-widgets.css">'
+TAB_WIDGET_STYLE = '<link rel="stylesheet" href="/assets/portfolio-widgets.css?v=picture-widgets">'
 WIDGET_EDITOR_ASSETS = (
-    '<link rel="stylesheet" href="/assets/widget-layout.css">\n'
-    '  <script type="module" src="/assets/widget-layout.js"></script>'
+    '<link rel="stylesheet" href="/assets/widget-layout.css?v=direct-drag">\n'
+    '  <script type="module" src="/assets/widget-layout.js?v=direct-drag"></script>'
 )
 TOKEN = re.compile(r"@@WB_([A-Z_0-9]+)@@")
 PORTFOLIO_THEME = (
@@ -194,15 +194,12 @@ def render_reference_site(profile, details):
     for skill in catalog["skills"][:8]:
         label = escape(skill["name"])
         icon = escape(skill["icon"])
-        if "href" in skill:
-            caption = f'<a class="skill-chip__name" href="{escape(skill["href"])}">{label}</a>'
+        image = f'<img src="/assets/skills/{icon}" alt="{label}" width="24" height="24">'
+        if href := skill.get("href"):
+            tile = f'<a class="skill-chip__tile" href="{escape(href)}" title="{label}">{image}</a>'
         else:
-            caption = f'<span class="skill-chip__name">{label}</span>'
-        skills.append(
-            '<li class="skill-chip"><span class="skill-chip__tile">'
-            f'<img src="/assets/skills/{icon}" alt="" width="24" height="24">'
-            f'</span>{caption}</li>'
-        )
+            tile = f'<span class="skill-chip__tile">{image}</span>'
+        skills.append(f'<li class="skill-chip">{tile}</li>')
     common = {
         "LANG": "en",
         "TAB_WIDGET_STYLE": TAB_WIDGET_STYLE,

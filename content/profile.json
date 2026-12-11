@@ -31,24 +31,6 @@
   ],
   "research": [
     {
-      "id": "furnace-process-forecasting",
-      "type": "Journal article",
-      "year": "2026",
-      "title": "Cross-Component Representation Learning for Volatile Industrial Time Series Forecasting: Application to Furnace Process Monitoring",
-      "venue": "IEEE Access",
-      "details": "Published online · DOI 10.1109/ACCESS.2026.3760048",
-      "credit": "Seoung Hyung Nam, Youn Jae Choi, Seung Yeol Ryu, Gyeong Taek Lee, and Chang Ouk Kim",
-      "role": "Co-author",
-      "summary": "Forecasting induction-furnace temperatures by learning how slow trends and rapid fluctuations interact.",
-      "abstract": {
-        "text": "Industrial processes that operate under extreme conditions generate multivariate time series with pronounced volatility and nonstationarity, thus posing challenges for accurate forecasting. While deep learning models have shown promise in time series prediction, they struggle with high-volatility industrial data and either oversmooth critical events or overfit to transient fluctuations. Recent contrastive learning approaches fail to capture interdependencies between temporal scales and treat components independently or assume unsuitable periodic patterns for irregular industrial processes. Therefore, we propose a framework that treats rapid fluctuations as meaningful operational signals rather than noise. Multivariate time series are decomposed into trend and remainder components, with separate encoders trained through a mutual predictive mechanism where both components jointly predict combined future dynamics. This cross-component learning captures the inherent coupling between physical processes and control actions in industrial systems. Validation on real-world induction furnace data demonstrates mean absolute error reductions of 11.9% and 4.0% for two critical cooling water channels compared with the results of state-of-the-art methods, with robust performance maintained despite 14-fold increases in temperature variance during active melting operations. The framework enables reliable melting endpoint detection through temperature trajectory convergence, thus providing a solution for optimizing energy consumption and ensuring safety in extreme industrial environments.",
-        "credit": "Author manuscript"
-      },
-      "href": "https://doi.org/10.1109/ACCESS.2026.3760048",
-      "link_label": "Read the paper",
-      "featured": true
-    },
-    {
       "id": "surface-defect-detection",
       "type": "Journal article",
       "year": "2026",
@@ -66,6 +48,24 @@
         ]
       },
       "href": "https://doi.org/10.1109/ACCESS.2026.3752900",
+      "link_label": "Read the paper",
+      "featured": true
+    },
+    {
+      "id": "furnace-process-forecasting",
+      "type": "Journal article",
+      "year": "2026",
+      "title": "Cross-Component Representation Learning for Volatile Industrial Time Series Forecasting: Application to Furnace Process Monitoring",
+      "venue": "IEEE Access",
+      "details": "Published online · DOI 10.1109/ACCESS.2026.3760048",
+      "credit": "Seoung Hyung Nam, Youn Jae Choi, Seung Yeol Ryu, Gyeong Taek Lee, and Chang Ouk Kim",
+      "role": "Co-author",
+      "summary": "Forecasting induction-furnace temperatures by learning how slow trends and rapid fluctuations interact.",
+      "abstract": {
+        "text": "Industrial processes that operate under extreme conditions generate multivariate time series with pronounced volatility and nonstationarity, thus posing challenges for accurate forecasting. While deep learning models have shown promise in time series prediction, they struggle with high-volatility industrial data and either oversmooth critical events or overfit to transient fluctuations. Recent contrastive learning approaches fail to capture interdependencies between temporal scales and treat components independently or assume unsuitable periodic patterns for irregular industrial processes. Therefore, we propose a framework that treats rapid fluctuations as meaningful operational signals rather than noise. Multivariate time series are decomposed into trend and remainder components, with separate encoders trained through a mutual predictive mechanism where both components jointly predict combined future dynamics. This cross-component learning captures the inherent coupling between physical processes and control actions in industrial systems. Validation on real-world induction furnace data demonstrates mean absolute error reductions of 11.9% and 4.0% for two critical cooling water channels compared with the results of state-of-the-art methods, with robust performance maintained despite 14-fold increases in temperature variance during active melting operations. The framework enables reliable melting endpoint detection through temperature trajectory convergence, thus providing a solution for optimizing energy consumption and ensuring safety in extreme industrial environments.",
+        "credit": "Author manuscript"
+      },
+      "href": "https://doi.org/10.1109/ACCESS.2026.3760048",
       "link_label": "Read the paper",
       "featured": true
     },

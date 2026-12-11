@@ -137,7 +137,10 @@ def canvas_art():
     height = max(1280, max(tile["initialY"] + tile["height"] for tile in tiles) + 90)
     tablet_height = max(1120, int(height * .78 + .5))
     mobile_height = max(1180, int(height * .56 + .5))
+    # Ship the layout with the HTML so Astro can paint it during the route swap.
+    board_style = (ROOT / "docs/assets/canvas-board.css").read_text(encoding="utf-8")
     return {
+        "CANVAS_BOARD_STYLE": f"<style>\n{board_style.rstrip()}\n</style>",
         "CANVAS_TILES": "".join(canvas_tile_markup(tile) for tile in tiles),
         "CANVAS_STAGE_STYLE": (
             "--canvas-desktop-scale:1;"

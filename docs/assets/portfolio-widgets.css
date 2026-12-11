@@ -196,18 +196,6 @@
   font-size: clamp(46px, 8vw, 70px);
 }
 
-.canvas-shell.tab-widgets .canvas-intro {
-  align-items: center;
-}
-
-.canvas-shell.tab-widgets .canvas-intro .bento-card {
-  padding: 7px 13px;
-}
-
-.canvas-shell.tab-widgets .canvas-intro p {
-  max-width: 60%;
-}
-
 @media (max-width: 760px) {
   .tab-widgets .academic-record-list {
     grid-template-columns: repeat(2, minmax(0, 1fr));

@@ -23,10 +23,15 @@
   inset-inline: 0;
   width: var(--portfolio-rail);
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: 16px;
   margin: 0 auto;
+}
+
+.canvas-intro > .bento-card {
+  padding: 7px 13px;
+  border: 0;
 }
 
 .canvas-intro h1 {
@@ -38,6 +43,7 @@
 }
 
 .canvas-intro p {
+  max-width: 60%;
   margin: 0;
   color: var(--portfolio-muted);
   font-size: 12px;
@@ -106,6 +112,13 @@
 @media (min-width: 1100px) {
   .canvas-shell .canvas-stage {
     --canvas-layout-scale: var(--canvas-desktop-scale, 1);
+  }
+
+  @supports (transform: scale(calc(100vw / 1100px))) {
+    .canvas-shell .canvas-stage {
+      /* Match the interactive board's scale before it mounts. */
+      --canvas-layout-scale: clamp(1, calc(100vw / 1100px), 1.55);
+    }
   }
 }
 

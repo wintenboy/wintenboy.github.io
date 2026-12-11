@@ -10,7 +10,7 @@ from string import Template
 import subprocess
 from tempfile import TemporaryDirectory
 
-from reference_site import LIQUID_PORTFOLIO_THEME, TAB_WIDGET_STYLE, WIDGET_EDITOR_ASSETS
+from reference_site import PORTFOLIO_THEME, TAB_WIDGET_STYLE, WIDGET_EDITOR_ASSETS
 from reference_site import render_portfolio_header, render_reference_site, scholar_url
 from seo import SITE_URL as PORTFOLIO_URL
 from seo import page_head, sitemap
@@ -356,7 +356,7 @@ def render_education(profile, labels, details):
             f'{profile["name"]}’s education at Yonsei University and The Catholic University of Korea, and graduate research experience.',
         ),
         portfolio_header=render_portfolio_header("education"),
-        portfolio_theme=f"{LIQUID_PORTFOLIO_THEME}\n  {TAB_WIDGET_STYLE}\n  {WIDGET_EDITOR_ASSETS}",
+        portfolio_theme=f"{PORTFOLIO_THEME}\n  {TAB_WIDGET_STYLE}\n  {WIDGET_EDITOR_ASSETS}",
         degrees="\n".join(degrees),
         experience_title=escape(labels["experience_label"]),
         experience=timeline(profile["experience"]),
@@ -375,9 +375,7 @@ def render_academic_document(template, name, route, title, description, body):
     )
     links = "\n      ".join(anchor(label, href) for key, label, href in related if key != section)
     tab = route == section
-    styles = LIQUID_PORTFOLIO_THEME
-    if tab:
-        styles = f"{styles}\n  {TAB_WIDGET_STYLE}\n  {WIDGET_EDITOR_ASSETS}"
+    styles = f"{PORTFOLIO_THEME}\n  {TAB_WIDGET_STYLE}\n  {WIDGET_EDITOR_ASSETS}" if tab else PORTFOLIO_THEME
     return template.substitute(
         seo=page_head(name, route, f"{title} | {name}", description),
         portfolio_header=render_portfolio_header(route),
@@ -574,19 +572,19 @@ def render_research(template, profile, details):
         if slug in covers:
             filename, subject = covers[slug]
             cover = (
-                f'<img class="research-detail__art research-detail__art--{subject}"'
-                f' alt="" decoding="async" src="/assets/portfolio-art/{filename}">'
+                f'\n          <div class="publication-cover publication-cover--{subject}">'
+                f'<img alt="" decoding="async" src="/assets/portfolio-art/{filename}"></div>'
             )
         abstract = item.get("abstract")
         overview_href = f"/{route}/#abstract" if abstract else f"/{route}/"
-        overview = f'<a class="publication-overview" href="{escape(overview_href)}">Read overview</a>'
-        cards.append(f'''<li data-widget="{escape(slug)}" data-widget-name="{escape(title)}"><article class="publication-card bento-card">
+        card_links = anchor("Read overview", overview_href) + source
+        cards.append(f'''<li data-widget="{escape(slug)}" data-widget-name="{escape(title)}"><article class="publication-card bento-card{" has-cover" if cover else ""}">{cover}
           <div class="publication-card__text">
             {kind}
             <h2>{escape(title)}</h2>
             {citation}
             {summary}
-            <div class="publication-links">{overview}{source}</div>
+            <div class="publication-links">{card_links}</div>
           </div>
         </article></li>''')
 
@@ -614,7 +612,7 @@ def render_research(template, profile, details):
             {summary}
             {detail_links}
           </header>
-          <div class="research-article-body">{abstract_section}{cover}{article_sections(details[slug])}</div>
+          <div class="research-article-body">{abstract_section}{article_sections(details[slug])}</div>
         </article>'''
         description = item["summary"] or f'{item["type"]} at {item["venue"]} ({item["year"]}). Authorship, overview, and source.'
         pages[route] = render_academic_document(template, name, route, title, description, detail_body)

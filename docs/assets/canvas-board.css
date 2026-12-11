@@ -13,6 +13,15 @@
   pointer-events: none;
 }
 
+.canvas-page .site-header__inner {
+  left: auto;
+  flex: none;
+  width: calc(100% - 2 * var(--canvas-gutter));
+  max-width: none;
+  margin-inline: auto;
+  transform: none;
+}
+
 .canvas-page .site-header a {
   pointer-events: auto;
 }

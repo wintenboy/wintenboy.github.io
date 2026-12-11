@@ -10,18 +10,15 @@ from seo import SITE_URL, page_head, profile_schema
 ROOT = Path(__file__).resolve().parents[1]
 FRONTEND = ROOT / "site/reference"
 ART = "/assets/portfolio-art"
-TAB_WIDGET_STYLE = '<link rel="stylesheet" href="/assets/portfolio-widgets.css?v=2">'
+TAB_WIDGET_STYLE = '<link rel="stylesheet" href="/assets/portfolio-widgets.css">'
 WIDGET_EDITOR_ASSETS = (
     '<link rel="stylesheet" href="/assets/widget-layout.css">\n'
     '  <script type="module" src="/assets/widget-layout.js"></script>'
 )
 TOKEN = re.compile(r"@@WB_([A-Z_0-9]+)@@")
-LIQUID_PORTFOLIO_THEME = (
-    '<meta name="theme-color" content="#dce9e0">\n'
-    '  <link rel="stylesheet" href="/assets/portfolio-theme.css?v=portfolio-polish">\n'
-    '  <link rel="stylesheet" href="/assets/portfolio-nav.css?v=slider">\n'
-    '  <link rel="stylesheet" href="/assets/portfolio-liquid-glass.css?v=4">\n'
-    '  <script type="module" src="/assets/portfolio-liquid-glass.js?v=4"></script>'
+PORTFOLIO_THEME = (
+    '<meta name="theme-color" content="#dcf3f0">\n'
+    '  <link rel="stylesheet" href="/assets/portfolio-theme.css?v=field-station">'
 )
 
 
@@ -161,25 +158,20 @@ def render_portfolio_header(route):
         ("teaching", "Teaching"),
     )
     section = route.split("/", 1)[0]
-    if section == "skills":
-        section = ""
     links = []
     for slug, label in destinations:
         href = f"/{slug}/" if slug else "/"
         current = ""
-        highlight = ""
         if slug == section:
             page = "page" if slug == route else "location"
             current = f' aria-current="{page}"'
-            highlight = '<span data-glass-highlight aria-hidden="true"></span>'
-        links.append(f'<a class="nav-link" href="{href}"{current}>{highlight}<span>{label}</span></a>')
+        links.append(f'<a class="nav-link" href="{href}"{current}>{label}</a>')
 
     return (
         '<header class="site-header portfolio-header" aria-label="Primary navigation">'
-        '<div class="site-header__inner"><div class="portfolio-nav-viewport" data-astro-transition-persist="portfolio-toolbar">'
-        '<nav class="nav-pill portfolio-nav" aria-label="Portfolio pages" data-glass-host>'
+        '<div class="site-header__inner"><nav class="nav-pill portfolio-nav" aria-label="Portfolio pages">'
         + "".join(links)
-        + '</nav></div><a class="download-cv portfolio-cv" href="/cv/seungyeol-ryu-cv.pdf"'
+        + '</nav><a class="download-cv portfolio-cv" href="/cv/seungyeol-ryu-cv.pdf"'
         ' download="Seungyeol-Ryu-CV.pdf" aria-label="Download CV as PDF">'
         '<span class="portfolio-cv__verb">Download&nbsp;</span>CV</a></div></header>'
     )
@@ -263,7 +255,7 @@ def render_reference_site(profile, details):
             "SEO": page_head(name, route, title, description, image=image,
                              schema=profile_schema(profile) if not route else None),
             "PORTFOLIO_HEADER": render_portfolio_header(route),
-            "PORTFOLIO_THEME": LIQUID_PORTFOLIO_THEME,
+            "PORTFOLIO_THEME": PORTFOLIO_THEME,
         })
         return source.rstrip() + "\n"
 

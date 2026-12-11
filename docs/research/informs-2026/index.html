@@ -23,19 +23,17 @@
   <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://wintenboy.com/"}, {"@type": "ListItem", "position": 2, "name": "Research", "item": "https://wintenboy.com/research/"}, {"@type": "ListItem", "position": 3, "name": "Adaptive Model Selection for Time-Series Classification with Language Model", "item": "https://wintenboy.com/research/informs-2026/"}]}]}</script>
   <link rel="icon" href="/favicon.svg?v=owl-face" type="image/svg+xml">
   <link rel="stylesheet" href="/_astro/global.BKloBOnK.css" data-astro-transition-persist="global-styles">
-  <link rel="stylesheet" href="/assets/research.css?v=2">
+  <link rel="stylesheet" href="/assets/research.css?v=industry-mentoring">
   <meta name="astro-view-transitions-enabled" content="true">
   <meta name="astro-view-transitions-fallback" content="swap">
   <script type="module" src="/_astro/ClientRouter.astro_astro_type_script_index_0_lang.CJCPA1Zx.js"></script>
-  <meta name="theme-color" content="#dce9e0">
-  <link rel="stylesheet" href="/assets/portfolio-theme.css?v=portfolio-polish">
-  <link rel="stylesheet" href="/assets/portfolio-nav.css?v=slider">
-  <link rel="stylesheet" href="/assets/portfolio-liquid-glass.css?v=4">
-  <script type="module" src="/assets/portfolio-liquid-glass.js?v=4"></script>
+  <link rel="stylesheet" href="/assets/portfolio-nav.css?v=portfolio-polish">
+  <meta name="theme-color" content="#dcf3f0">
+  <link rel="stylesheet" href="/assets/portfolio-theme.css?v=field-station">
 </head>
-<body class="research-page" id="top" data-liquid-portfolio>
+<body class="research-page" id="top">
   <a class="research-skip" href="#main">Skip to content</a>
-  <header class="site-header portfolio-header" aria-label="Primary navigation"><div class="site-header__inner"><div class="portfolio-nav-viewport" data-astro-transition-persist="portfolio-toolbar"><nav class="nav-pill portfolio-nav" aria-label="Portfolio pages" data-glass-host><a class="nav-link" href="/"><span>Home</span></a><a class="nav-link" href="/canvas/"><span>Canvas</span></a><a class="nav-link" href="/work/"><span>Work</span></a><a class="nav-link" href="/education/"><span>Education</span></a><a class="nav-link" href="/research/" aria-current="location"><span data-glass-highlight aria-hidden="true"></span><span>Research</span></a><a class="nav-link" href="/patents/"><span>Patents</span></a><a class="nav-link" href="/teaching/"><span>Teaching</span></a></nav></div><a class="download-cv portfolio-cv" href="/cv/seungyeol-ryu-cv.pdf" download="Seungyeol-Ryu-CV.pdf" aria-label="Download CV as PDF"><span class="portfolio-cv__verb">Download&nbsp;</span>CV</a></div></header>
+  <header class="site-header portfolio-header" aria-label="Primary navigation"><div class="site-header__inner"><nav class="nav-pill portfolio-nav" aria-label="Portfolio pages"><a class="nav-link" href="/">Home</a><a class="nav-link" href="/canvas/">Canvas</a><a class="nav-link" href="/work/">Work</a><a class="nav-link" href="/education/">Education</a><a class="nav-link" href="/research/" aria-current="location">Research</a><a class="nav-link" href="/patents/">Patents</a><a class="nav-link" href="/teaching/">Teaching</a></nav><a class="download-cv portfolio-cv" href="/cv/seungyeol-ryu-cv.pdf" download="Seungyeol-Ryu-CV.pdf" aria-label="Download CV as PDF"><span class="portfolio-cv__verb">Download&nbsp;</span>CV</a></div></header>
   <main class="research-shell" id="main">
     <article class="research-detail">
           <a class="research-return" href="/research/">← All research</a>
@@ -47,7 +45,7 @@
             <p class="publication-summary">Using a language model to choose a classifier for each incoming time series.</p>
             <div class="publication-links"><a href="https://www.informs.org/Meetings-Conferences/INFORMS-Conference-Calendar/2026-INFORMS-Annual-Meeting">Conference information</a></div>
           </header>
-          <div class="research-article-body"><img class="research-detail__art research-detail__art--timeseries" alt="" decoding="async" src="/assets/portfolio-art/research.webp"><section><h2>Picking a classifier for each input</h2><p>A classifier can rank first on a dataset and still miss a series that another model gets right. The router reads dataset metadata, tokens made from the series, and a text description. It picks a pre-trained classifier, which then predicts the class.</p></section>
+          <div class="research-article-body"><section><h2>Picking a classifier for each input</h2><p>A classifier can rank first on a dataset and still miss a series that another model gets right. The router reads dataset metadata, tokens made from the series, and a text description. It picks a pre-trained classifier, which then predicts the class.</p></section>
 <section><h2>Training the router</h2><p>Several classifiers can get the same example right. We used Partial Cross-Entropy and Reinforcement Learning from Calibrated Decision to train the router on those examples. At INFORMS I compared this with running one classifier per dataset across 18 UCR 2019 datasets.</p></section></div>
         </article>
   </main>

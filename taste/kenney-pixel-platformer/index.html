@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Taste · Kenney Pixel Platformer</title>
+  <style>
+    :root {
+      --taste-sky: #dff6f5;
+      --taste-distance: #c3e1e6;
+      --taste-cloud: #fdfefe;
+      --taste-leaf: #30ac81;
+      --taste-highlight: #36ce79;
+      --taste-soil: #ca825e;
+      --taste-soil-shadow: #986658;
+      --taste-outline: #516061;
+      --taste-stone: #878d94;
+      --taste-stone-light: #b8b8b5;
+      --taste-paper: #f8f8f4;
+      --taste-caption: system-ui, sans-serif;
+    }
+  </style>
+  <script src="canvas.js"></script>
+</head>
+<body>
+<!--
+TASTE · KENNEY PIXEL PLATFORMER
+Source: Kenney, Pixel Platformer, sample A (918 × 515), inspected 2026-12-11.
+Feels: A spring morning drawn in square pixels, with open sky above crisp green ledges.
+Rules:
+  - Start with the #dff6f5 sky, 29.3% of the reference, as one broad field of colour.
+  - Separate three depth planes with #dff6f5, #c3e1e6 and #30ac81.
+  - Keep 18px square tiles readable through hard stair steps and one dark outline.
+  - Use 2–3 tones per terrain material. Reserve the brightest green for the grass lip.
+  - Leave the upper 60% of the portfolio scene low contrast, with landmarks on the outer thirds.
+Swaps: The reference footer is rasterized. The portfolio uses its existing Instrument Serif and Inter.
+Avoid: Dense high-contrast terrain behind text, gradients inside pixel objects and moving wallpaper.
+source.png is the comparison reference. It is excluded from Git.
+-->
+
+<!-- Wallpaper prompt used with the built-in ImageGen tool
+Create a single original wide landscape pixel-art wallpaper for a Korean industrial AI researcher’s personal academic portfolio, approximately 3:2 landscape, full bleed. A playful but sophisticated early-1990s 16-bit platformer background, fresh cool mint and sky-blue in spring morning light. Open, pale cyan sky (#DCF4F2) with two or three bright cream stepped clouds near the left and right edges. Quiet, very light clear sky and low-contrast distant scenery through the central 54% of the width, especially the upper two thirds, because large dark text and portfolio cards will be added there by a website later. Build depth with layered soft aqua far mountain ridges, fern green stepped hills, a slender pale jade river at bottom center flowing into the distance, crisp foreground clumps framing the lower left and right only. On the far left hillside around 59% down, a charming tiny original field research station with a cream facade and breeze-blue roof, next to a small geometric radio observatory dish. On the far right, a slight stepped grassy embankment with a few pale yellow wildflowers and a simple little lookout tower, their silhouettes much lower than the sky. One tiny amber accent is enough. Leave the uppermost edge and foremost bottom edge quiet. Authentic low-resolution pixel clusters with a coherent 4–5 display-pixel grid, hard pixel stair-steps, flat palette ramps with 3–4 shades per object, very sparing texture, subtle dithering only in a couple of secondary tiles, no rounded vector shapes, no painted brushing, no antialiasing, no artificial scanlines. Airy and upbeat, clearly a retro game environment, carefully designed negative space. All artwork original. No game characters, recognizable franchise assets, text, logo, HUD, arrows, frames, border, interface or grid overlay.
+-->
+
+  <template id="source" data-name="Source · Kenney Pixel Platformer sample A" data-w="700">
+    <style>
+      :host { display: block; background: var(--taste-sky); color: var(--taste-outline); }
+      img { display: block; width: 100%; height: auto; }
+      p { margin: 0; padding: 12px 16px; font: 13px/1.4 var(--taste-caption); }
+    </style>
+    <img src="source.png" width="918" height="515" alt="Pixel Platformer asset preview by Kenney">
+    <p>Kenney · Pixel Platformer · 918 × 515 px · original preview, scaled to fit</p>
+  </template>
+
+  <template id="palette" data-name="Palette · open sky and bold terrain" data-w="640">
+    <style>
+      :host { display: block; background: var(--taste-paper); color: var(--taste-outline); font: 13px/1.4 var(--taste-caption); }
+      .strip { display: flex; height: 74px; margin: 18px; }
+      .strip span { flex: var(--share); background: var(--sample); }
+      dl { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px 14px; margin: 0; padding: 0 18px 18px; }
+      dt { font-weight: 650; }
+      dd { margin: 1px 0 0; }
+    </style>
+    <div class="strip" aria-hidden="true">
+      <span style="--share:32.1;--sample:var(--taste-soil)"></span><span style="--share:29.3;--sample:var(--taste-sky)"></span>
+      <span style="--share:9.3;--sample:var(--taste-distance)"></span><span style="--share:7;--sample:var(--taste-leaf)"></span>
+      <span style="--share:6.9;--sample:var(--taste-soil-shadow)"></span><span style="--share:4.5;--sample:var(--taste-outline)"></span>
+      <span style="--share:3.3;--sample:var(--taste-cloud)"></span><span style="--share:3.2;--sample:var(--taste-stone)"></span>
+      <span style="--share:3;--sample:var(--taste-stone-light)"></span><span style="--share:1.2;--sample:var(--taste-highlight)"></span>
+    </div>
+    <dl>
+      <div><dt>#ca825e · 32.1%</dt><dd>Rock and soil faces</dd></div>
+      <div><dt>#dff6f5 · 29.3%</dt><dd>Open sky</dd></div>
+      <div><dt>#c3e1e6 · 9.3%</dt><dd>Distant silhouettes</dd></div>
+      <div><dt>#30ac81 · 7.0%</dt><dd>Leaves and grass</dd></div>
+      <div><dt>#986658 · 6.9%</dt><dd>Earth shadows</dd></div>
+      <div><dt>#516061 · 4.5%</dt><dd>Dark silhouette edges</dd></div>
+      <div><dt>#fdfefe · 3.3%</dt><dd>Clouds and glints</dd></div>
+      <div><dt>#878d94 · 3.2%</dt><dd>Stone midtones</dd></div>
+      <div><dt>#b8b8b5 · 3.0%</dt><dd>Stone highlights</dd></div>
+      <div><dt>#36ce79 · 1.2%</dt><dd>Bright grass lip</dd></div>
+    </dl>
+  </template>
+
+  <template id="fonts" data-name="Fonts · raster lettering and portfolio faces" data-w="520">
+    <style>
+      :host { display: block; background: var(--taste-paper); color: var(--taste-outline); font: 14px/1.45 var(--taste-caption); }
+      .samples { padding: 18px 20px; }
+      .glyphs { font: 400 46px/1 Georgia, serif; color: #213629; margin: 0 0 9px; }
+      .letters { font-size: 15px; letter-spacing: .05em; }
+      p { margin: 10px 0 0; }
+    </style>
+    <div class="samples">
+      <p class="glyphs">Aa 018</p>
+      <div class="letters">ABCDEFGHIJKLMNOPQRSTUVWXYZ</div>
+      <div class="letters">abcdefghijklmnopqrstuvwxyz 0123456789</div>
+      <p>The source caption is rasterized. The site uses Instrument Serif 400 for headings and Inter 400–700 for controls and body text. This file shows local letterform substitutes.</p>
+    </div>
+  </template>
+
+  <template id="type-scale" data-name="Type scale · image caption and portfolio roles" data-w="520">
+    <style>
+      :host { display: block; background: var(--taste-paper); color: #213629; font-family: var(--taste-caption); }
+      .scale { display: grid; gap: 12px; padding: 19px 20px; }
+      .entry { display: grid; grid-template-columns: minmax(0,1fr) 144px; align-items: baseline; gap: 9px; }
+      .display { font: 400 32px/1.06 Georgia, serif; }
+      .body { font: 400 15px/21px var(--taste-caption); }
+      .caption { font: 700 11px/13px var(--taste-caption); }
+      small { color: var(--taste-outline); font: 12px/1.3 var(--taste-caption); }
+    </style>
+    <div class="scale">
+      <div class="entry"><span class="display">Ridge survey</span><small>widget title · 400 · 32/34</small></div>
+      <div class="entry"><span class="body">Lead time on a spring morning.</span><small>widget copy · 400 · 15/21</small></div>
+      <div class="entry"><span class="caption">Field sample 04</span><small>preview caption · ≈700 · ≈11/13</small></div>
+    </div>
+  </template>
+
+  <template id="signature" data-name="Signature · grassy ledges against an open sky" data-w="690">
+    <style>
+      :host { display: block; padding: 14px; background: var(--taste-sky); }
+      canvas { display: block; width: 100%; height: 228px; image-rendering: pixelated; }
+    </style>
+    <canvas role="img" aria-label="A drawn pixel landscape with soil ledges above a muted blue ridge"></canvas>
+  </template>
+
+  <template id="cloud" data-name="Shape · a stepped cloud silhouette" data-w="380">
+    <style>
+      :host { display: grid; min-height: 125px; place-items: center; background: var(--taste-sky); }
+      .cloud { width: 180px; height: 60px; background: var(--taste-cloud); box-shadow: inset 0 -9px var(--taste-distance);
+        clip-path: polygon(0 75%, 12% 75%, 12% 53%, 29% 53%, 29% 34%, 39% 34%, 39% 12%, 59% 12%, 59% 34%, 68% 34%, 68% 55%, 83% 55%, 83% 70%, 100% 70%, 100% 86%, 0 86%); }
+    </style>
+    <div class="cloud" role="img" aria-label="A cloud formed by horizontal and vertical steps"></div>
+  </template>
+
+  <template id="tiles" data-name="Material · grass lip and shaded ground" data-w="380">
+    <style>
+      :host { display: block; padding: 18px; background: var(--taste-sky); }
+      canvas { display: block; width: 100%; height: 126px; image-rendering: pixelated; }
+    </style>
+    <canvas role="img" aria-label="Offset tiled turf, with a green top edge and warm soil"></canvas>
+  </template>
+
+  <template id="application" data-name="Application · a portfolio widget over the valley" data-w="620">
+    <style>
+      :host { display: grid; min-height: 235px; place-items: center; position: relative; overflow: hidden; background: var(--taste-sky); color: #213629; }
+      canvas { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
+      article { position: relative; width: 286px; box-sizing: border-box; padding: 17px 20px; border: 1px solid #d6ded3; border-radius: 20px; background: #fcfcf8; }
+      h2 { margin: 0; font: 400 29px/1.1 Georgia, serif; }
+      p { margin: 7px 0 0; font: 400 14px/1.4 var(--taste-caption); }
+    </style>
+    <canvas aria-hidden="true"></canvas>
+    <article>
+      <h2>Field notes</h2>
+      <p>Experiments in sensing, materials and the systems between them.</p>
+    </article>
+  </template>
+
+  <script>
+    function paintPiece(id, draw) {
+      taste.setup(id, (root) => {
+        const canvas = root.querySelector('canvas');
+        const styles = getComputedStyle(root.host);
+        const color = (role) => styles.getPropertyValue('--taste-' + role).trim();
+        const paint = () => {
+          canvas.width = Math.max(1, Math.round(canvas.clientWidth / 3));
+          canvas.height = Math.max(1, Math.round(canvas.clientHeight / 3));
+          const context = canvas.getContext('2d');
+          context.imageSmoothingEnabled = false;
+          draw(context, canvas.width, canvas.height, color);
+        };
+        const observer = new ResizeObserver(paint);
+        observer.observe(canvas);
+        paint();
+        return () => observer.disconnect();
+      });
+    }
+
+    function rectangle(context, color, x, y, width, height) {
+      context.fillStyle = color;
+      context.fillRect(x, y, width, height);
+    }
+
+    function ledge(context, color, x, y, width, height) {
+      rectangle(context, color('outline'), x, y, width, height);
+      rectangle(context, color('soil'), x + 1, y + 1, width - 2, height - 2);
+      rectangle(context, color('leaf'), x + 1, y + 1, width - 2, 3);
+      rectangle(context, color('highlight'), x + 1, y + 1, width - 2, 1);
+      for (let offset = 4; offset < width - 3; offset += 7) {
+        const stagger = 3 + (offset % 11);
+        rectangle(context, color('soil-shadow'), x + offset, y + stagger, 2, 1);
+        rectangle(context, color('stone-light'), x + offset - 1, y + height - 4, 1, 1);
+      }
+    }
+
+    function ridge(context, fill, width, height, baseline, phase) {
+      const step = 6;
+      for (let x = 0; x < width; x += step) {
+        const offset = Math.round(Math.sin(x / width * Math.PI * 4 + phase) * 6);
+        const top = Math.round(height * baseline) + offset;
+        rectangle(context, fill, x, top, step, height - top);
+      }
+    }
+
+    paintPiece('signature', (ctx, width, height, color) => {
+      rectangle(ctx, color('sky'), 0, 0, width, height);
+      ridge(ctx, color('cloud'), width, height, .48, .7);
+      ridge(ctx, color('distance'), width, height, .58, 2);
+      ledge(ctx, color, 0, 40, Math.floor(width * .27), 36);
+      ledge(ctx, color, 0, 52, Math.floor(width * .42), 24);
+      ledge(ctx, color, Math.floor(width * .72), 51, Math.ceil(width * .28), 26);
+      ledge(ctx, color, Math.floor(width * .84), 39, Math.ceil(width * .16), 37);
+      rectangle(ctx, color('soil-shadow'), 51, 38, 3, 14);
+      for (const [x, y, w, h] of [[43, 23, 20, 13], [39, 30, 28, 11], [45, 20, 15, 9]]) {
+        rectangle(ctx, color('outline'), x, y, w, h);
+        rectangle(ctx, color('leaf'), x + 1, y + 1, w - 2, h - 2);
+      }
+    });
+
+    paintPiece('tiles', (ctx, width, height, color) => {
+      rectangle(ctx, color('sky'), 0, 0, width, height);
+      ledge(ctx, color, 15, 7, 42, 28);
+      ledge(ctx, color, 56, 16, 42, 19);
+      ledge(ctx, color, 33, 25, 67, 17);
+    });
+
+    paintPiece('application', (ctx, width, height, color) => {
+      rectangle(ctx, color('sky'), 0, 0, width, height);
+      ridge(ctx, color('distance'), width, height, .65, 1.2);
+      ridge(ctx, '#a9d8b5', width, height, .77, 4);
+      ridge(ctx, '#75b68b', width, height, .91, .6);
+      rectangle(ctx, color('cloud'), 17, 15, 17, 2);
+      rectangle(ctx, color('cloud'), 21, 12, 8, 3);
+      rectangle(ctx, color('cloud'), width - 43, 24, 28, 2);
+      rectangle(ctx, color('cloud'), width - 38, 21, 15, 3);
+    });
+  </script>
+</body>
+</html>

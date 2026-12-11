@@ -49,6 +49,7 @@
   position: static;
   width: auto;
   padding: 15px 16px 16px;
+  background: var(--portfolio-soft);
 }
 
 .home-page .clients-card h3 {
@@ -125,10 +126,91 @@
   }
 }
 
-/* Home typography. */
+/* Restore the original type and navigation on the home page. */
 .home-page {
   --font-display: var(--font-instrument-serif);
   --font-body: var(--font-inter);
+}
+
+.portfolio-header .site-header__inner {
+  gap: 10px;
+}
+
+.nav-pill.portfolio-nav {
+  width: auto;
+  height: auto;
+  gap: 2px;
+  background: var(--portfolio-soft);
+}
+
+.portfolio-header .portfolio-cv {
+  border-color: var(--portfolio-line);
+  background: var(--portfolio-panel);
+  color: var(--portfolio-ink);
+}
+
+.portfolio-nav::before {
+  display: none;
+}
+
+.portfolio-nav .nav-link {
+  width: auto;
+  padding-inline: 11px;
+  white-space: nowrap;
+  transition: background-color 160ms var(--ease-soft);
+}
+
+.portfolio-nav .nav-link:hover {
+  background: var(--portfolio-panel);
+  opacity: 1;
+}
+
+.portfolio-nav .nav-link[aria-current] {
+  background: var(--portfolio-panel);
+  box-shadow: 0 5px 13px -7px #00000047, inset 0 1px #ffffffeb;
+}
+
+.portfolio-nav .nav-link:focus-visible,
+.portfolio-cv:focus-visible {
+  outline: 2px solid var(--portfolio-focus);
+  outline-offset: -2px;
+}
+
+@media (max-width: 639px) {
+  .portfolio-header .site-header__inner {
+    gap: 8px;
+  }
+
+  .nav-pill.portfolio-nav {
+    flex: 1;
+    min-width: 0;
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+
+  .portfolio-nav .nav-link {
+    grid-column: span 3;
+    padding: 9px 2px;
+  }
+
+  .portfolio-nav .nav-link:nth-child(-n+3) {
+    grid-column: span 4;
+  }
+
+  .portfolio-header .portfolio-cv {
+    min-width: 40px;
+    padding-inline: 9px;
+  }
+
+  .portfolio-cv__verb {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .portfolio-nav .nav-link {
+    transition: none;
+  }
 }
 
 .hero-actions .fight-button {

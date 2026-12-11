@@ -42,6 +42,25 @@ body {
   font-family: var(--font-body);
 }
 
+body {
+  --landscape-height: clamp(35rem, max(88svh, 64vw), 76rem);
+  --landscape-fade: linear-gradient(to bottom, transparent 74%, var(--portfolio-paper) 98%);
+  background-image: var(--landscape-fade), url("/assets/portfolio-art/field-station.webp");
+  background-position: center top;
+  background-repeat: no-repeat;
+  background-size:
+    100% calc(var(--landscape-height) + 2px),
+    max(100%, calc(1.5 * var(--landscape-height))) var(--landscape-height);
+}
+
+@media (max-width: 540px) {
+  body {
+    --landscape-height: clamp(34rem, 72svh, 38rem);
+    --landscape-fade: linear-gradient(to bottom, rgb(248 248 244 / 12%), rgb(248 248 244 / 52%) 69%, var(--portfolio-paper) 98%);
+    background-position: center top, 8% top;
+  }
+}
+
 main,
 main h1 {
   color: var(--portfolio-ink);

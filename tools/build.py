@@ -10,10 +10,10 @@ from string import Template
 import subprocess
 from tempfile import TemporaryDirectory
 
-from reference_site import PORTFOLIO_THEME, TAB_WIDGET_STYLE, WIDGET_EDITOR_ASSETS
+from reference_site import PORTFOLIO_THEME, TAB_WIDGET_STYLE, WIDGET_EDITOR_ASSETS, artwork
 from reference_site import render_portfolio_header, render_reference_site, scholar_url
 from seo import SITE_URL as PORTFOLIO_URL
-from seo import page_head, sitemap
+from seo import DEFAULT_IMAGE, page_head, sitemap
 
 ROOT = Path(__file__).resolve().parents[1]
 SITE = ROOT / "docs"
@@ -364,7 +364,7 @@ def render_education(profile, labels, details):
     )
 
 
-def render_academic_document(template, name, route, title, description, body):
+def render_academic_document(template, name, route, title, description, body, *, image=DEFAULT_IMAGE):
     section = route.split("/", 1)[0]
     related = (
         ("education", "Research experience", "/education/#experience"),
@@ -377,7 +377,7 @@ def render_academic_document(template, name, route, title, description, body):
     tab = route == section
     styles = f"{PORTFOLIO_THEME}\n  {TAB_WIDGET_STYLE}\n  {WIDGET_EDITOR_ASSETS}" if tab else PORTFOLIO_THEME
     return template.substitute(
-        seo=page_head(name, route, f"{title} | {name}", description),
+        seo=page_head(name, route, f"{title} | {name}", description, image=image),
         portfolio_header=render_portfolio_header(route),
         portfolio_theme=styles,
         tab_class=" tab-widgets" if tab else "",
@@ -545,8 +545,9 @@ def render_academic_records(template, profile, labels, details, section):
 
 def render_research(template, profile, details):
     covers = {
-        "surface-defect-detection": ("record.webp", "inspection"),
-        "informs-2026": ("research.webp", "timeseries"),
+        "furnace-process-forecasting": ("furnace", "furnace"),
+        "surface-defect-detection": ("record", "inspection"),
+        "informs-2026": ("research", "timeseries"),
     }
     name = profile["name"]
     introduction = "I study how models learn from noisy industrial data and how to choose a classifier for each time series."
@@ -570,10 +571,10 @@ def render_research(template, profile, details):
         source = anchor(item["link_label"], item["href"]) if item["href"] else ""
         cover = ""
         if slug in covers:
-            filename, subject = covers[slug]
+            image, subject = covers[slug]
             cover = (
                 f'\n          <div class="publication-cover publication-cover--{subject}">'
-                f'<img alt="" decoding="async" src="/assets/portfolio-art/{filename}"></div>'
+                f'<img alt="" decoding="async" src="{artwork(image)}"></div>'
             )
         abstract = item.get("abstract")
         overview_href = f"/{route}/#abstract" if abstract else f"/{route}/"
@@ -583,6 +584,7 @@ def render_research(template, profile, details):
             {kind}
             <h2>{escape(title)}</h2>
             {citation}
+            <p class="publication-credit">{escape(item["role"])}</p>
             {summary}
             <div class="publication-links">{card_links}</div>
           </div>
@@ -590,6 +592,12 @@ def render_research(template, profile, details):
 
         credit = f'{item["credit"]} · {item["role"]}'
         detail_links = f'<div class="publication-links">{source}</div>' if source else ""
+        detail_image = DEFAULT_IMAGE
+        detail_cover = ""
+        if slug == "furnace-process-forecasting":
+            detail_image = (artwork("furnace"), "Pixel-art induction furnace and a temperature monitor")
+            src, alt = map(escape, detail_image)
+            detail_cover = f'\n          <img class="publication-detail-image" src="{src}" alt="{alt}" width="960" height="640">'
         abstract_section = ""
         if abstract:
             attribution = escape(abstract.get("credit", ""))
@@ -611,11 +619,13 @@ def render_research(template, profile, details):
             <p class="publication-credit">{escape(credit)}</p>
             {summary}
             {detail_links}
-          </header>
+          </header>{detail_cover}
           <div class="research-article-body">{abstract_section}{article_sections(details[slug])}</div>
         </article>'''
         description = item["summary"] or f'{item["type"]} at {item["venue"]} ({item["year"]}). Authorship, overview, and source.'
-        pages[route] = render_academic_document(template, name, route, title, description, detail_body)
+        pages[route] = render_academic_document(
+            template, name, route, title, description, detail_body, image=detail_image,
+        )
 
     index_body = f'''<header class="research-mast">
       <div class="research-mast__row">

@@ -1,6 +1,5 @@
 .tab-widgets .bento-card {
   border: 0;
-  border-radius: var(--radius-card);
 }
 
 .tab-widgets :is(.publication-list, .academic-record-list, .academic-degrees, .academic-labs, .academic-notes, .work-grid) {
@@ -31,6 +30,10 @@
   min-height: 134px;
   aspect-ratio: 2.4;
   border-radius: 0;
+}
+
+.tab-widgets .publication-cover--furnace {
+  max-height: 252px;
 }
 
 .tab-widgets .publication-card__text {
@@ -66,6 +69,8 @@
 .tab-widgets .academic-record__meta {
   min-height: 59px;
   padding: 11px 17px;
+  border-color: var(--widget-stroke);
+  background: var(--widget-sage);
 }
 
 .tab-widgets .academic-record__body {
@@ -102,9 +107,6 @@
   min-width: 0;
   padding: 18px 20px;
   border: 0;
-  border-radius: var(--radius-card);
-  background: var(--portfolio-panel);
-  box-shadow: inset 0 0 0 1px var(--portfolio-line);
 }
 
 .tab-widgets .academic-labs .record {
@@ -125,6 +127,10 @@
 
 .work-shell.tab-widgets .work-grid:not(.widget-layout) {
   grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+
+.tab-widgets .work-intro {
+  margin-bottom: 19px;
 }
 
 .tab-widgets .work-grid {

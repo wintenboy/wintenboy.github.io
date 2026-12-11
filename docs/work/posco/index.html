@@ -13,19 +13,20 @@
   <meta property="og:title" content="Predicting plate-tip warping during rolling | Seungyeol Ryu">
   <meta property="og:description" content="Extracted the lower edge of steel plates from rolling-line images and used it to help predict warping two passes ahead.">
   <meta property="og:url" content="https://wintenboy.com/work/posco/">
-  <meta property="og:image" content="https://wintenboy.com/assets/portfolio-art/posco.webp">
+  <meta property="og:image" content="https://wintenboy.com/assets/portfolio-art/retro/posco.webp">
   <meta property="og:image:alt" content="Illustration for Predicting plate-tip warping during rolling">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Predicting plate-tip warping during rolling | Seungyeol Ryu">
   <meta name="twitter:description" content="Extracted the lower edge of steel plates from rolling-line images and used it to help predict warping two passes ahead.">
-  <meta name="twitter:image" content="https://wintenboy.com/assets/portfolio-art/posco.webp">
+  <meta name="twitter:image" content="https://wintenboy.com/assets/portfolio-art/retro/posco.webp">
   <meta name="twitter:image:alt" content="Illustration for Predicting plate-tip warping during rolling">
   <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://wintenboy.com/"}, {"@type": "ListItem", "position": 2, "name": "Work", "item": "https://wintenboy.com/work/"}, {"@type": "ListItem", "position": 3, "name": "Predicting plate-tip warping during rolling", "item": "https://wintenboy.com/work/posco/"}]}]}</script>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/_astro/global.BKloBOnK.css" data-astro-transition-persist="global-styles">
   <link rel="stylesheet" href="/assets/portfolio-nav.css?v=portfolio-polish">
   <meta name="theme-color" content="#dcf3f0">
-  <link rel="stylesheet" href="/assets/portfolio-theme.css?v=field-station">
+  <link rel="preload" href="/assets/fonts/nunito-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/assets/portfolio-theme.css?v=spring-widgets">
   <link rel="stylesheet" href="/assets/work-detail.css">
   <meta name="astro-view-transitions-enabled" content="true">
   <meta name="astro-view-transitions-fallback" content="swap">
@@ -38,7 +39,7 @@
     <a class="work-detail__back" href="/work/">← All work</a>
     <h1>Predicting plate-tip warping during rolling</h1>
     <p class="work-detail__summary">Extracted the lower edge of steel plates from rolling-line images and used it to help predict warping two passes ahead.</p>
-    <img class="work-detail__image" src="/assets/portfolio-art/posco.webp" alt="Illustration for Predicting plate-tip warping during rolling" decoding="async" fetchpriority="high">
+    <img class="work-detail__image" src="/assets/portfolio-art/retro/posco.webp" alt="Illustration for Predicting plate-tip warping during rolling" decoding="async" fetchpriority="high">
     <section class="work-detail__intro" aria-label="Project overview"><div class="case-modal__intro-column"><div class="case-modal__intro-block"><h2>My role</h2><p>Researcher</p><p>POSCO</p></div><div class="case-modal__intro-block"><h2>Timeline</h2><p>Dec 2024–Nov 2025</p></div></div><div class="case-modal__intro-column"><div class="case-modal__intro-block"><h2>Overview</h2><p>POSCO plate-warping project. Measuring the lower contour and forecasting warping two rolling passes ahead.</p></div></div></section>
     <div class="work-detail__body"><section class="case-study-section"><h2>Measuring the direction of the bend</h2><p>I helped select usable frames and extract the plate’s lower edge. In the pipeline shown here, the team labeled plates in CVAT and used YOLO11-seg for segmentation. The entry and exit cameras face different directions, so we flipped the entry images. We kept the sign of the curvature to distinguish an upward bend from a downward one.</p></section>
 <section class="case-study-section"><h2>Two passes ahead</h2><p>Entry and exit images came from different collection dates, so consecutive passes of the same plate were hard to pair. We matched frames from the same side of the line, two passes apart. I helped build the support vector regression model using the image-derived warping index and process measurements such as rolling speed and plate thickness.</p></section></div>

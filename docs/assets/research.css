@@ -1,22 +1,6 @@
-@font-face {
-  font-family: "Instrument Serif";
-  src: url("/_astro/fonts/0758a5bd40b322c1.woff2") format("woff2");
-  font-weight: 400;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: Inter;
-  src: url("/_astro/fonts/e868cdf4720e9ea5.woff2") format("woff2");
-  font-weight: 400;
-  font-display: swap;
-}
-
 .research-page {
-  --font-display: "Instrument Serif", Georgia, serif;
   --research-content-width: min(894px, calc(100% - 56px));
   padding-bottom: 23px;
-  font-family: Inter, system-ui, sans-serif;
 }
 
 .research-page .site-header {
@@ -211,8 +195,9 @@
 
 .research-detail h1 {
   margin-block: 9px 16px;
-  font-size: clamp(38px, 6.6vw, 62px);
-  line-height: 0.99;
+  font-size: clamp(30px, 4vw, 45px);
+  line-height: 1.12;
+  text-wrap: balance;
 }
 
 .research-detail .publication-kind {
@@ -229,6 +214,17 @@
   margin-top: 20px;
   color: var(--portfolio-ink);
   font-size: 17px;
+}
+
+.publication-detail-image {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 285px;
+  margin-top: 22px;
+  border: 1px solid var(--widget-stroke);
+  border-radius: var(--widget-radius);
+  object-fit: cover;
 }
 
 .research-article-body {

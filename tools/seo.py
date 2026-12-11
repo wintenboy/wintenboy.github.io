@@ -5,7 +5,10 @@ import json
 
 
 SITE_URL = "https://wintenboy.com"
-DEFAULT_IMAGE = ("/assets/portfolio-art/research.webp", "Steel surface images and time-series plots")
+DEFAULT_IMAGE = (
+    "/assets/portfolio-art/retro/research.webp",
+    "Pixel-art time-series monitor and steel sample on a lab bench",
+)
 SECTION_NAMES = {"work": "Work", "research": "Research", "patents": "Patents", "teaching": "Teaching"}
 
 

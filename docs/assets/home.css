@@ -2,8 +2,30 @@
   color: var(--portfolio-ink);
 }
 
+.home-page .hero-copy {
+  max-width: min(100%, 520px);
+}
+
+.home-page .hero-copy p {
+  font-size: 34px;
+  line-height: 1.12;
+}
+
+.home-page .bento-card h3 {
+  font-size: 26px;
+  line-height: 1.06;
+}
+
 .home-page .industry-chip {
-  background: var(--portfolio-soft);
+  background: var(--widget-face);
+  box-shadow: inset 0 0 0 1px #cadbcc;
+}
+
+.home-page .skill-chip__tile {
+  border: 1px solid var(--widget-stroke);
+  border-radius: 8px;
+  background: var(--widget-face);
+  box-shadow: 0 2px 0 var(--widget-base);
 }
 
 .home-page .experience-card .experience-image {
@@ -15,6 +37,41 @@
 
 .home-page .experience-card:hover .experience-image {
   transform: translateY(-50%) scale(1.02);
+}
+
+.home-page .projects-card .card-copy {
+  max-width: min(55%, 168px);
+}
+
+.home-page .projects-image {
+  inset: 0 0 0 auto;
+  width: 53%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 63% center;
+  mask-image: linear-gradient(to right, transparent 9%, #000 61%);
+  transform: none;
+}
+
+.home-page .projects-card:hover .projects-image {
+  transform: scale(1.03);
+}
+
+.home-page .industries-image {
+  inset: auto 0 0;
+  width: 100%;
+  height: 26%;
+  border-top: 1px solid var(--widget-stroke);
+  object-fit: cover;
+}
+
+.home-page .spotify-art {
+  border-radius: calc(var(--widget-radius) - 6px);
+  box-shadow: none;
+}
+
+.home-page .spotify-card .spotify-art img {
+  filter: none;
 }
 
 .home-page .contact-card {
@@ -49,12 +106,11 @@
   position: static;
   width: auto;
   padding: 15px 16px 16px;
-  background: var(--portfolio-soft);
+  background: var(--widget-surface);
 }
 
 .home-page .clients-card h3 {
-  font-size: 30px;
-  line-height: 1;
+  font-size: 24px;
 }
 
 .research-card-destination {
@@ -111,6 +167,18 @@
 }
 
 @media (max-width: 639px) {
+  .home-page #hero-title {
+    font-size: 34px;
+  }
+
+  .home-page .hero-copy p {
+    font-size: 29px;
+  }
+
+  .home-page .bento-card h3 {
+    font-size: 23px;
+  }
+
   .hero .arcade-game {
     inset-block-start: 0;
     inset-inline-end: 0;
@@ -124,12 +192,6 @@
     pointer-events: auto;
     touch-action: none;
   }
-}
-
-/* Restore the original type and navigation on the home page. */
-.home-page {
-  --font-display: var(--font-instrument-serif);
-  --font-body: var(--font-inter);
 }
 
 .portfolio-header .site-header__inner {

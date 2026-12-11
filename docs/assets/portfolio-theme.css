@@ -1,22 +1,14 @@
 @font-face {
-  font-family: "Instrument Serif";
-  src: url("/_astro/fonts/0758a5bd40b322c1.woff2") format("woff2");
+  font-family: Nunito;
+  src: url("/assets/fonts/nunito-latin.woff2") format("woff2");
   font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: Inter;
-  src: url("/_astro/fonts/e868cdf4720e9ea5.woff2") format("woff2");
-  font-style: normal;
-  font-weight: 300 700;
+  font-weight: 400 800;
   font-display: swap;
 }
 
 :root {
-  --font-display: "Instrument Serif", Georgia, serif;
-  --font-body: Inter, system-ui, sans-serif;
+  --font-body: Nunito, system-ui, sans-serif;
+  --font-display: var(--font-body);
   --portfolio-paper: #f8f8f4;
   --portfolio-panel: #fcfcf8;
   --portfolio-soft: #e9eee6;
@@ -27,6 +19,12 @@
   --portfolio-link: #3d674d;
   --portfolio-link-hover: #173c2b;
   --portfolio-focus: #507459;
+  --widget-face: #fbfcf2;
+  --widget-sky: #eaf6f4;
+  --widget-sage: #e9f3e5;
+  --widget-stroke: #adc4b1;
+  --widget-base: #bdcfb9;
+  --widget-radius: 18px;
   --color-white: var(--portfolio-panel);
   --color-black: var(--portfolio-ink);
   --color-card: var(--portfolio-panel);
@@ -64,6 +62,16 @@ body {
 main,
 main h1 {
   color: var(--portfolio-ink);
+  letter-spacing: -.025em;
+}
+
+:is(main, .case-modal) :is(h1, h2, h3) {
+  font-weight: 700;
+}
+
+.portfolio-header .portfolio-nav .nav-link,
+.portfolio-header .portfolio-cv {
+  font-weight: 700;
 }
 
 body::before {
@@ -71,10 +79,30 @@ body::before {
   animation: none;
 }
 
-.bento-card:not(.contact-card),
-.case-card {
-  background-color: var(--portfolio-panel);
-  box-shadow: inset 0 0 0 1px var(--portfolio-line);
+:is(.bento-card, .case-card, .academic-labs .record, .academic-notes > section) {
+  --widget-frame: 0 3px 0 var(--widget-base), 0 6px 12px #34513c12, inset 0 0 0 1px var(--widget-stroke);
+  border-radius: var(--widget-radius);
+  background: var(--widget-surface, var(--widget-face));
+  box-shadow: var(--widget-frame);
+}
+
+:is(.bento-card, .case-card):hover {
+  box-shadow: var(--widget-frame);
+}
+
+.home-page :is(.experience-card, .skills-card),
+.tab-widgets .academic-degree {
+  --widget-surface: var(--widget-sky);
+}
+
+.home-page :is(.industries-card, .clients-card) {
+  --widget-surface: var(--widget-sage);
+}
+
+.home-page .contact-card {
+  --widget-surface: #294e40;
+  --widget-stroke: #417060;
+  --widget-base: #1e3d31;
 }
 
 .bento-card p,

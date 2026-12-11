@@ -9,16 +9,17 @@ from seo import SITE_URL, page_head, profile_schema
 
 ROOT = Path(__file__).resolve().parents[1]
 FRONTEND = ROOT / "site/reference"
-ART = "/assets/portfolio-art"
-TAB_WIDGET_STYLE = '<link rel="stylesheet" href="/assets/portfolio-widgets.css">'
+ART = "/assets/portfolio-art/retro"
+TAB_WIDGET_STYLE = '<link rel="stylesheet" href="/assets/portfolio-widgets.css?v=retro-widgets">'
 WIDGET_EDITOR_ASSETS = (
-    '<link rel="stylesheet" href="/assets/widget-layout.css">\n'
-    '  <script type="module" src="/assets/widget-layout.js"></script>'
+    '<link rel="stylesheet" href="/assets/widget-layout.css?v=retro-widgets">\n'
+    '  <script type="module" src="/assets/widget-layout.js?v=hold-to-edit"></script>'
 )
 TOKEN = re.compile(r"@@WB_([A-Z_0-9]+)@@")
 PORTFOLIO_THEME = (
     '<meta name="theme-color" content="#dcf3f0">\n'
-    '  <link rel="stylesheet" href="/assets/portfolio-theme.css?v=field-station">'
+    '  <link rel="preload" href="/assets/fonts/nunito-latin.woff2" as="font" type="font/woff2" crossorigin>\n'
+    '  <link rel="stylesheet" href="/assets/portfolio-theme.css?v=spring-widgets">'
 )
 
 
@@ -262,10 +263,10 @@ def render_reference_site(profile, details):
     pages = {
         "": page("home", "", f"{name} | Industrial AI Researcher",
                  f"{name}, graduate researcher at Yonsei University and CTO at UNNEST. Research and projects in industrial AI, surface inspection, time series, and AI agents.",
-                 (artwork("research"), "Steel surface images and time-series plots")),
+                 (artwork("research"), "Pixel-art time-series monitor and steel sample on a lab bench")),
         "canvas": page("canvas", "canvas", f"Canvas | {name}",
                        "An interactive canvas of industrial AI projects, university labs, and industry collaborations.",
-                       (artwork("canvas-wide"), "Collage of the portfolio’s industrial research and projects")),
+                       (artwork("canvas-wide"), "Pixel-art inspection camera on a steel rolling line")),
         "work": page("work", "work", work_title, common["WORK_INTRO"],
                      (artwork("posco"), "A hot steel plate on a rolling line")),
         "skills": page("skills-park", "skills", f"Skills Park | {name}",

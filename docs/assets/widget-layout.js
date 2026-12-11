@@ -1,4 +1,6 @@
 const sizes = new Map([["small", "Small"], ["wide", "Wide"], ["large", "Large"]]);
+const holdDuration = 460;
+const holdSlop = 9;
 
 function button(label, className) {
   const element = document.createElement("button");
@@ -55,21 +57,25 @@ function mountEditor(root) {
   const bound = {signal: listeners.signal};
   const toolbar = document.createElement("div");
   toolbar.className = "widget-toolbar";
-  const edit = button("Edit layout", "widget-toolbar__toggle");
-  edit.setAttribute("aria-pressed", "false");
+  const done = button("Done", "widget-toolbar__done");
   const reset = button("Reset layout", "widget-toolbar__action");
   const cancel = button("Cancel", "widget-toolbar__action");
   const status = document.createElement("span");
   status.className = "widget-layout-status";
   status.setAttribute("role", "status");
-  toolbar.append(reset, cancel, edit, status);
-  const about = root.querySelector(".about-section");
-  if (about) about.prepend(toolbar);
-  else groups[0].grid.before(toolbar);
+  const hint = document.createElement("span");
+  hint.id = "widget-layout-instructions";
+  hint.className = "widget-layout-status";
+  hint.textContent = "Hold to arrange widgets. With a widget focused, press Shift+F10 to arrange.";
+  toolbar.append(reset, cancel, done);
+  groups[0].grid.before(toolbar);
+  root.append(status, hint);
 
   let editing = false;
   let previous = {};
   let drag;
+  let press;
+  let returnFocus;
 
   function readCurrent() {
     return Object.fromEntries(groups.filter(isCustomized).map(group =>
@@ -107,9 +113,7 @@ function mountEditor(root) {
 
   function render() {
     root.toggleAttribute("data-widgets-editing", editing);
-    edit.textContent = editing ? "Done" : "Edit layout";
-    edit.setAttribute("aria-pressed", String(editing));
-    cancel.hidden = reset.hidden = !editing;
+    toolbar.hidden = !editing;
     groups.forEach(renderGroup);
   }
 
@@ -131,13 +135,40 @@ function mountEditor(root) {
     drag = null;
   }
 
+  function grab(item, pointer, x, y) {
+    item.grip.setPointerCapture(pointer);
+    drag = {item, pointer, x, y, target: null};
+    item.shell.classList.add("is-widget-grabbed");
+  }
+
+  function clearPress() {
+    if (!press) return;
+    window.clearTimeout(press.timer);
+    press = null;
+  }
+
+  function begin(item, preserveScroll) {
+    previous = readCurrent();
+    returnFocus = item.entry;
+    editing = true;
+    render();
+    item.grip.focus({preventScroll: preserveScroll});
+    status.textContent = "Drag the Move handles or use the arrow keys. Choose sizes in the menus.";
+  }
+
   function targetAt(group, event) {
     const target = document.elementFromPoint(event.clientX, event.clientY)?.closest(".widget-item");
     return target?.parentElement === group.grid ? target : null;
   }
 
   function addControls(group, item) {
-    const {name} = item;
+    const {card, name} = item;
+    const entry = card.matches("a") ? card : card.querySelector("a[href]") || card;
+    if (!entry.matches("a")) entry.tabIndex = 0;
+    entry.setAttribute("aria-keyshortcuts", "Shift+F10");
+    const description = entry.getAttribute("aria-describedby");
+    entry.setAttribute("aria-describedby", description ? description + " " + hint.id : hint.id);
+    if (!entry.title) entry.title = "Hold to arrange widgets";
     const controls = document.createElement("div");
     controls.className = "widget-controls";
     const grip = button("Move", "widget-controls__move");
@@ -147,7 +178,27 @@ function mountEditor(root) {
     select.setAttribute("aria-label", "Size of " + name);
     for (const [value, label] of sizes) select.add(new Option(label, value));
     controls.append(grip, select);
-    Object.assign(item, {controls, grip, select});
+    Object.assign(item, {controls, grip, select, entry});
+
+    card.addEventListener("pointerdown", event => {
+      if (editing || !event.isPrimary || event.button !== 0 || event.ctrlKey || event.metaKey) return;
+      if (event.target.closest("button, input, select, textarea, [contenteditable]")) return;
+      clearPress();
+      const {pointerId: pointer, pointerType, clientX: x, clientY: y} = event;
+      const timer = window.setTimeout(() => {
+        press = null;
+        begin(item, true);
+        if (pointerType === "mouse") grab(item, pointer, x, y);
+      }, holdDuration);
+      press = {pointer, x, y, timer};
+    }, bound);
+
+    card.addEventListener("keydown", event => {
+      if (editing || !event.shiftKey || event.key !== "F10") return;
+      event.preventDefault();
+      clearPress();
+      begin(item, false);
+    }, bound);
 
     select.addEventListener("change", () => {
       item.size = select.value;
@@ -166,9 +217,7 @@ function mountEditor(root) {
 
     grip.addEventListener("pointerdown", event => {
       if (event.button !== 0 || !event.isPrimary) return;
-      grip.setPointerCapture(event.pointerId);
-      drag = {item, pointer: event.pointerId, x: event.clientX, y: event.clientY, target: null};
-      item.shell.classList.add("is-widget-grabbed");
+      grab(item, event.pointerId, event.clientX, event.clientY);
     }, bound);
 
     grip.addEventListener("pointermove", event => {
@@ -205,6 +254,7 @@ function mountEditor(root) {
   }
 
   function finish(keep) {
+    clearPress();
     clearDrag();
     editing = false;
     if (keep) {
@@ -221,20 +271,35 @@ function mountEditor(root) {
       status.textContent = "Layout editing canceled.";
     }
     render();
-    edit.focus({preventScroll: true});
+    returnFocus?.focus({preventScroll: true});
   }
 
-  edit.addEventListener("click", () => {
-    if (editing) {
-      finish(true);
-      return;
-    }
-    previous = readCurrent();
-    editing = true;
-    render();
-    status.textContent = "Drag the Move buttons or use the arrow keys. Choose sizes in the menus.";
+  window.addEventListener("pointermove", event => {
+    if (event.pointerId !== press?.pointer) return;
+    if (Math.hypot(event.clientX - press.x, event.clientY - press.y) > holdSlop) clearPress();
+  }, bound);
+  for (const type of ["pointerup", "pointercancel"]) {
+    window.addEventListener(type, event => {
+      if (event.pointerId === press?.pointer) clearPress();
+    }, bound);
+  }
+  window.addEventListener("scroll", clearPress, {capture: true, ...bound});
+  window.addEventListener("blur", clearPress, bound);
+  root.addEventListener("contextmenu", event => {
+    if (event.pointerType === "touch" && event.target.closest("[data-widget-grid]")) event.preventDefault();
   }, bound);
 
+  toolbar.addEventListener("touchend", event => {
+    if (event.touches.length || event.changedTouches.length !== 1) return;
+    const action = event.target.closest("button");
+    const {clientX, clientY} = event.changedTouches[0];
+    if (!action || document.elementFromPoint(clientX, clientY) !== action) return;
+    // Mobile browsers can suppress the click immediately after a drag.
+    event.preventDefault();
+    action.click();
+  }, {passive: false, ...bound});
+
+  done.addEventListener("click", () => finish(true), bound);
   reset.addEventListener("click", () => {
     for (const group of groups) applySaved(group);
     render();
@@ -256,9 +321,12 @@ function mountEditor(root) {
   render();
 
   return () => {
+    clearPress();
     clearDrag();
     listeners.abort();
     toolbar.remove();
+    status.remove();
+    hint.remove();
   };
 }
 

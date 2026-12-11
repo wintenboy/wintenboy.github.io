@@ -21,7 +21,7 @@
   },
   {
     "id": "canvas-ecopro",
-    "src": "/assets/portfolio-art/ecopro.webp",
+    "src": "/assets/portfolio-art/retro/ecopro.webp",
     "alt": "Illustration of a cathode material sample for the EcoPro BM project",
     "initialX": 134,
     "initialY": 82,
@@ -31,7 +31,7 @@
   },
   {
     "id": "canvas-posco",
-    "src": "/assets/portfolio-art/posco.webp",
+    "src": "/assets/portfolio-art/retro/posco.webp",
     "alt": "Illustration of hot rolling for the POSCO project",
     "initialX": -117,
     "initialY": 124,
@@ -51,7 +51,7 @@
   },
   {
     "id": "canvas-solideo",
-    "src": "/assets/portfolio-art/solideo.webp",
+    "src": "/assets/portfolio-art/retro/solideo.webp",
     "alt": "Solideo municipal services concept",
     "initialX": 139,
     "initialY": 261,
@@ -71,7 +71,7 @@
   },
   {
     "id": "canvas-experience",
-    "src": "/assets/portfolio-art/experience.webp",
+    "src": "/assets/portfolio-art/retro/experience.webp",
     "alt": "Illustration of an industrial engineering research workspace",
     "initialX": -118,
     "initialY": 388,
@@ -101,8 +101,8 @@
   },
   {
     "id": "canvas-research",
-    "src": "/assets/portfolio-art/research.webp",
-    "alt": "Steel surfaces and time-series data",
+    "src": "/assets/portfolio-art/retro/research.webp",
+    "alt": "Pixel-art time-series monitor beside a steel sample",
     "initialX": 105,
     "initialY": 514,
     "width": 260,
@@ -111,8 +111,8 @@
   },
   {
     "id": "canvas-portrait",
-    "src": "/assets/portfolio-art/canvas-portrait.webp",
-    "alt": "Steel edge under blue inspection light",
+    "src": "/assets/portfolio-art/retro/canvas-portrait.webp",
+    "alt": "Pixel-art camera inspecting the edge of a steel sheet",
     "initialX": -173,
     "initialY": 648,
     "width": 140,
@@ -121,8 +121,8 @@
   },
   {
     "id": "canvas-topics",
-    "src": "/assets/portfolio-art/topics.webp",
-    "alt": "Illustrative laboratory readouts",
+    "src": "/assets/portfolio-art/retro/topics.webp",
+    "alt": "Pixel-art workbench with sensors and a vision terminal",
     "initialX": 107,
     "initialY": 753,
     "width": 228,
@@ -131,7 +131,7 @@
   },
   {
     "id": "canvas-wide",
-    "src": "/assets/portfolio-art/canvas-wide.webp",
+    "src": "/assets/portfolio-art/retro/canvas-wide.webp",
     "alt": "Machine-vision equipment on a rolling line",
     "initialX": -109,
     "initialY": 931,
@@ -141,7 +141,7 @@
   },
   {
     "id": "canvas-care-products",
-    "src": "/assets/portfolio-art/care-products.webp",
+    "src": "/assets/portfolio-art/retro/care-products.webp",
     "alt": "Care products in a home setting",
     "initialX": 150,
     "initialY": 916,
@@ -151,7 +151,7 @@
   },
   {
     "id": "canvas-care-matching",
-    "src": "/assets/portfolio-art/care-matching.webp",
+    "src": "/assets/portfolio-art/retro/care-matching.webp",
     "alt": "Caregiver and patient matching concept",
     "initialX": 122,
     "initialY": 1101,
@@ -161,7 +161,7 @@
   },
   {
     "id": "canvas-record",
-    "src": "/assets/portfolio-art/record.webp",
+    "src": "/assets/portfolio-art/retro/record.webp",
     "alt": "Optical inspection of a steel sample",
     "initialX": -147,
     "initialY": 1160,
@@ -171,8 +171,8 @@
   },
   {
     "id": "canvas-projects",
-    "src": "/assets/portfolio-art/projects.webp",
-    "alt": "Industrial materials collage",
+    "src": "/assets/portfolio-art/retro/projects.webp",
+    "alt": "Pixel-art copper, steel, and wafer samples",
     "initialX": 4,
     "initialY": 1376,
     "width": 301,

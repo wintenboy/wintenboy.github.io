@@ -1,5 +1,7 @@
 .widget-toolbar {
-  position: relative;
+  position: sticky;
+  z-index: 5;
+  inset-block-start: 8px;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -8,30 +10,12 @@
   margin-block: 0 10px;
 }
 
-.home-page .about-section {
-  position: relative;
-}
-
-.home-page .widget-toolbar {
-  position: absolute;
-  z-index: 2;
-  inset-block-start: -5px;
-  inset-inline-end: 0;
-  margin: 0;
-}
-
-.home-page [data-widgets-editing] .widget-toolbar {
-  position: relative;
-  inset: auto;
-  margin-block: 0 9px;
-}
-
 .widget-toolbar button,
 .widget-controls :is(button, select) {
   min-height: 33px;
-  border: 1px solid var(--portfolio-line);
+  border: 1px solid var(--widget-stroke);
   border-radius: 7px;
-  background: var(--portfolio-panel);
+  background: var(--widget-face);
   color: var(--portfolio-ink);
   font: 400 12px/1.25 var(--font-body);
   cursor: pointer;
@@ -39,15 +23,32 @@
 
 .widget-toolbar button {
   padding: 5px 9px;
+  touch-action: manipulation;
 }
 
-.widget-toolbar__toggle[aria-pressed="true"],
+.widget-toolbar .widget-toolbar__done {
+  border-color: var(--portfolio-link-hover);
+  background: var(--portfolio-link-hover);
+  color: var(--widget-face);
+}
+
 .widget-controls__move:hover {
-  background: var(--portfolio-soft);
+  background: var(--widget-sage);
 }
 
-.widget-toolbar [hidden] {
+.widget-toolbar[hidden] {
   display: none;
+}
+
+[data-widget-grid] > *,
+[data-widget-grid] > * :is(a, img) {
+  -webkit-touch-callout: none;
+}
+
+[data-widget-grid] > [tabindex="0"]:focus-visible,
+.widget-item > [tabindex="0"]:focus-visible {
+  outline: 2px solid var(--portfolio-focus);
+  outline-offset: 3px;
 }
 
 [data-widget-grid].widget-layout {
@@ -118,11 +119,6 @@
   position: relative;
   inset: auto;
   max-width: min(67%, 220px);
-}
-
-.bento-grid.widget-layout .projects-image {
-  inset: -25px -22px auto auto;
-  width: min(58%, 280px);
 }
 
 .bento-grid.widget-layout .industries-card {
@@ -201,7 +197,7 @@
   gap: 4px;
   padding: 4px;
   border-radius: 9px;
-  background: var(--portfolio-soft);
+  background: var(--widget-sage);
 }
 
 .widget-controls :is(button, select) {

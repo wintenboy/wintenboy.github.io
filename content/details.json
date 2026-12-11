@@ -43,7 +43,8 @@
       ["At UNNEST", "I am the CTO. We build AI agents that organizations can run on their own networks."]
     ],
     "furnace-process-forecasting": [
-      ["Cross-component representation learning", "The study presents a way to learn representations across components for forecasting industrial time series. It applies this approach to furnace process monitoring, where future values must be estimated from measurements that fluctuate over time."]
+      ["Learning from trends and fluctuations", "During active melting, an induction furnace can produce sharp swings in cooling-water temperature. The model separates each sensor series into a slow trend and a faster remainder, then trains the two representations to predict what comes next together."],
+      ["Monitoring the melting endpoint", "On two cooling-water channels, the study reports mean absolute error reductions of 11.9% and 4.0% against the comparison methods. The predicted temperature trajectories helped identify when melting was complete."]
     ],
     "surface-defect-detection": [
       ["Temperature for positive pairs", "A production image labeled normal may still contain a defect. We made two augmented views of each training image. We compared their cosine similarity with the similarities between those views and the rest of the mini-batch. The p-value from a two-sided one-sample t-test picked one of two InfoNCE temperatures. At the lower temperature, difficult negative pairs have a stronger effect on training."],

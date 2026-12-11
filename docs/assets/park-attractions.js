@@ -12,6 +12,19 @@ export function rideCue(scene) {
   return {pass, position, ready: Math.abs(position - 0.5) < (scene.assist ? 0.23 : 0.16)};
 }
 
+export function rideGuestPosition(scene, seat) {
+  const [x, y] = scene.center;
+  if (scene.id === "ferris-wheel") {
+    const angle = wheelAngle(scene) + (seat % 7 + 1) * TAU / 8;
+    return [x + 99 * Math.cos(angle), y + 99 * Math.sin(angle) + 14];
+  }
+  if (scene.id === "carousel") {
+    const angle = scene.elapsed * TAU / scene.seconds + (seat % 5 + 1) * TAU / 6;
+    return [x + 87 * Math.sin(angle), y + 58 + 30 * Math.cos(angle) + Math.sin(angle * 3) * 5];
+  }
+  return scene.stop;
+}
+
 function isGrass(red, green, blue) {
   return green > red + 16 && green > blue + 35;
 }
@@ -306,7 +319,7 @@ export function createAttractions(canvas, ground, attractions) {
     scenes,
     tick(delta, visible, ambient) {
       for (const scene of scenes) {
-        if (ambient || scene.playing) scene.elapsed += scene.assist ? delta * .82 : delta;
+        scene.elapsed += ambient ? delta : delta * .8;
         scene.hit = Math.max(0, scene.hit - delta);
         if (scene.feed) {
           scene.feed.time -= delta;

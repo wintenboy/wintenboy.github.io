@@ -24,10 +24,10 @@
     [[1440, 753], [1294, 753], [1060, 753], [984, 753]]
   ],
   "attractions": [
-    {"id": "ferris-wheel", "label": "Ferris wheel", "marker": [395, 473], "stop": [390, 528], "center": [395, 298], "seconds": 13, "challenge": "Skyline Photos", "intro": "Take a photo when a cabin crosses the top marker.", "stamp": "Skyline photographer"},
-    {"id": "carousel", "label": "Carousel", "marker": [1140, 473], "stop": [1140, 528], "center": [1140, 297], "seconds": 11, "challenge": "Carousel Rings", "intro": "Grab a ring when a horse crosses the front marker.", "stamp": "Brass rings"},
-    {"id": "popcorn", "label": "Popcorn stand", "marker": [345, 890], "stop": [345, 921], "center": [346, 653], "seconds": 8, "challenge": "Popcorn Catch", "intro": "Move your cup under the falling kernels. Catch three out of five.", "stamp": "Popcorn catcher"},
-    {"id": "pond", "label": "Pond", "marker": [1175, 888], "stop": [1294, 753], "center": [1174, 674], "seconds": 12, "challenge": "Feed the Ducks", "intro": "Read the ducks’ cues and feed the hungry one three times.", "stamp": "Duck keeper"}
+    {"id": "ferris-wheel", "label": "Ferris wheel", "marker": [395, 473], "stop": [390, 528], "center": [395, 298], "seconds": 13, "challenge": "Skyline Photos", "intro": "Cabins pose as they pass the top of the wheel.", "stamp": "Skyline photographer"},
+    {"id": "carousel", "label": "Carousel", "marker": [1140, 473], "stop": [1140, 528], "center": [1140, 297], "seconds": 11, "challenge": "Carousel Rings", "intro": "Collect a ring each time a horse comes around.", "stamp": "Brass rings"},
+    {"id": "popcorn", "label": "Popcorn stand", "marker": [345, 890], "stop": [345, 921], "center": [346, 653], "seconds": 8, "challenge": "Popcorn Catch", "intro": "The stand catches fresh popcorn as it falls.", "stamp": "Popcorn catcher"},
+    {"id": "pond", "label": "Pond", "marker": [1175, 888], "stop": [1294, 753], "center": [1174, 674], "seconds": 12, "challenge": "Feed the Ducks", "intro": "The resident ducks swim up for crumbs.", "stamp": "Duck keeper"}
   ],
   "districts": [
     {"id": "agent", "name": "Agent Lab", "col": 0, "row": 0, "image": "/assets/skills/park-agent.webp", "color": "#747eb5", "caption": "Codex · Claude", "station": "patch", "npcStarts": [[430, 528], [1100, 528]]},
@@ -47,11 +47,10 @@
       ],
       "stamp": "Verified patch",
       "intro": "A failing test came in. Use Claude to investigate, Codex to make a focused edit, and the tests to verify it.",
-      "actions": [["edit", "Make the patch"], ["verify", "Run tests"], ["inspect", "Inspect the failure"]],
       "steps": [
-        ["inspect", "The failure points to an empty-input edge case."],
-        ["edit", "Codex adds an empty-input guard and a regression test."],
-        ["verify", "The original suite and the new test both pass."]
+        "The failure points to an empty-input edge case.",
+        "Codex adds an empty-input guard and a regression test.",
+        "The original suite and the new test both pass."
       ]
     },
     {
@@ -63,11 +62,10 @@
       ],
       "stamp": "Federated round",
       "intro": "Sketch the interface in Figma, train at each garden, then use Flower to combine model updates.",
-      "actions": [["aggregate", "Aggregate updates"], ["prototype", "Build a prototype"], ["local", "Train locally"]],
       "steps": [
-        ["prototype", "The Figma prototype gives each garden the same screen."],
-        ["local", "Each garden updates the model with data held on site."],
-        ["aggregate", "Flower combines the updates into one shared model."]
+        "The Figma prototype gives each garden the same screen.",
+        "Each garden updates the model with data held on site.",
+        "Flower combines the updates into one shared model."
       ]
     },
     {
@@ -79,11 +77,10 @@
       ],
       "stamp": "Validated model",
       "intro": "Set up the Linux environment, train with PyTorch, and check the result on held-out examples.",
-      "actions": [["validate", "Check held-out data"], ["train", "Run training"], ["setup", "Set up Linux"]],
       "steps": [
-        ["setup", "The Linux training process has its dependencies and data paths."],
-        ["train", "PyTorch computes gradients and updates the model weights."],
-        ["validate", "The evaluation uses examples held out from training."]
+        "The Linux training process has its dependencies and data paths.",
+        "PyTorch computes gradients and updates the model weights.",
+        "The evaluation uses examples held out from training."
       ]
     },
     {
@@ -95,11 +92,10 @@
       ],
       "stamp": "Tested release",
       "intro": "Package the app with Docker, test the container in Jenkins, and publish the tested build.",
-      "actions": [["publish", "Publish build"], ["pack", "Build Docker image"], ["test", "Test in Jenkins"]],
       "steps": [
-        ["pack", "The image bundles the app and its runtime dependencies."],
-        ["test", "Jenkins runs the checks in a container from that image."],
-        ["publish", "The same tested image is ready for release."]
+        "The image bundles the app and its runtime dependencies.",
+        "Jenkins runs the checks in a container from that image.",
+        "The same tested image is ready for release."
       ]
     },
     {
@@ -117,11 +113,10 @@
         "delivery"
       ],
       "intro": "Bring the four district systems online and run the observatory's final check.",
-      "actions": [["checks", "Run final check"], ["connect", "Connect the systems"], ["open", "Open the dome"]],
       "steps": [
-        ["connect", "The agent, design, training, and deployment systems report in."],
-        ["checks", "The observatory confirms a complete research-to-release workflow."],
-        ["open", "The dome opens. The workshop is ready for the next project."]
+        "The agent, design, training, and deployment systems report in.",
+        "The observatory confirms a complete research-to-release workflow.",
+        "The dome opens. The workshop is ready for the next project."
       ]
     }
   ]

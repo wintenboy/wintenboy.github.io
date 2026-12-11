@@ -13,7 +13,7 @@ ART = "/assets/portfolio-art/retro"
 TAB_WIDGET_STYLE = '<link rel="stylesheet" href="/assets/portfolio-widgets.css?v=shared-rail">'
 WIDGET_EDITOR_ASSETS = (
     '<link rel="stylesheet" href="/assets/widget-layout.css?v=retro-widgets">\n'
-    '  <script type="module" src="/assets/widget-layout.js?v=inline-media"></script>'
+    '  <script type="module" src="/assets/widget-layout.js?v=hold-to-edit"></script>'
 )
 TOKEN = re.compile(r"@@WB_([A-Z_0-9]+)@@")
 PORTFOLIO_THEME = (
@@ -243,7 +243,6 @@ def render_reference_site(profile, details):
         "TOPICS_IMG": artwork("topics"),
         "TOPIC_CHIPS": "".join(f'<span class="industry-chip">{escape(topic)}</span>' for topic in profile.get("topics", [])),
         "SKILL_ITEMS": "".join(skills),
-        "PARK_IMAGE": escape(park["image"]),
         "PARK_WIDTH": park["width"],
         "PARK_HEIGHT": park["height"],
         "PARK_COLS": park_cols,
@@ -254,10 +253,8 @@ def render_reference_site(profile, details):
         "PARK_DATA": park_data,
         "GOOGLE_SCHOLAR": escape(scholar_url(profile)),
         "RESEARCH_NOTE": "Publications and conference presentations.",
-        "RESEARCH_IMG": artwork("home-research-works"),
         "RESEARCH_MOTION": artwork("home-research-works-loop"),
         "RESEARCH_TITLE": "Research record",
-        "RECORD_IMG": artwork("home-research-record"),
         "RECORD_MOTION": artwork("home-research-record-loop"),
         "WORK_TITLE": "Selected work",
         "WORK_INTRO": "Industrial projects in process modeling, computer vision, and applied AI.",
@@ -289,7 +286,7 @@ def render_reference_site(profile, details):
         "work": page("work", "work", work_title, common["WORK_INTRO"],
                      (artwork("posco"), "A hot steel plate on a rolling line")),
         "skills": page("skills-park", "skills", f"Skills Park | {name}",
-                       "Explore six pixel-art districts, play festival attractions, and meet the technology stack through hands-on missions.",
+                       "Explore six pixel-art districts, visit festival rides, and meet technology-stack characters on their rounds.",
                        (park["image"], "Pixel-art park with a Ferris wheel, carousel, popcorn stand, and pond")),
     }
     for project in projects:

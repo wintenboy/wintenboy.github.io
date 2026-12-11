@@ -182,7 +182,7 @@ function mountEditor(root) {
 
     card.addEventListener("pointerdown", event => {
       if (editing || !event.isPrimary || event.button !== 0 || event.ctrlKey || event.metaKey) return;
-      if (event.target.closest("button, input, select, textarea, video, [contenteditable]")) return;
+      if (event.target.closest("button, input, select, textarea, [contenteditable]")) return;
       clearPress();
       const {pointerId: pointer, pointerType, clientX: x, clientY: y} = event;
       const timer = window.setTimeout(() => {

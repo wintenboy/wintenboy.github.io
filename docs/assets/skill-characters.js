@@ -1,6 +1,6 @@
-import {createTerrain, distance} from "./park-world.js?v=park-world";
-import {createAttractions} from "./park-attractions.js?v=park-world";
-import {createActivities, loadProgress} from "./park-activities.js?v=park-world";
+import {createTerrain, distance} from "./park-world.js?v=autonomous-park";
+import {createAttractions, rideGuestPosition} from "./park-attractions.js?v=autonomous-park";
+import {createActivities, loadProgress} from "./park-activities.js?v=autonomous-park";
 
 const directions = {
   ArrowLeft: [-1, 0], KeyA: [-1, 0],
@@ -29,10 +29,7 @@ function mountPark({catalog, map}) {
   const target = world.querySelector(".park-target");
   const hud = document.getElementById("park-location");
   const announcement = document.getElementById("park-announcement");
-  const pauseButton = document.getElementById("park-pause");
-  const actionButton = document.getElementById("park-interact");
-  const mapDialog = document.getElementById("park-map-dialog");
-  const journal = document.getElementById("park-journal-dialog");
+  const regions = document.getElementById("park-districts");
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const terrain = createTerrain(map);
   const progress = loadProgress();
@@ -45,15 +42,14 @@ function mountPark({catalog, map}) {
   const stampList = [...map.stations, ...attractions.scenes];
   const markers = [];
   const keys = new Set();
-  let paused = false;
   let lastTime = 0;
   let scale = 1;
   let viewportWidth = 0;
   let viewportHeight = 0;
   let currentDistrict;
   let nearby;
+  let activateAt = 0;
   let pan;
-  let arrival;
   let waypoints = [];
   let boarding = false;
 
@@ -63,7 +59,7 @@ function mountPark({catalog, map}) {
     direction: 1,
   };
   const focusMap = () => viewport.focus({preventScroll: true});
-  const activities = createActivities({reduced, progress, award, stationById, focusMap});
+  const activities = createActivities({progress, award, stationById});
 
   function announce(message) {
     announcement.textContent = message;
@@ -95,7 +91,7 @@ function mountPark({catalog, map}) {
     viewportWidth = viewport.clientWidth;
     viewportHeight = viewport.clientHeight;
     place(player.el, player);
-    for (const npc of characters) place(npc.button, npc);
+    for (const npc of characters) place(npc.element, npc);
     centerOn(player);
   }
 
@@ -105,7 +101,7 @@ function mountPark({catalog, map}) {
     currentDistrict = district;
     hud.textContent = district.name;
     hud.style.setProperty("--district-color", district.color);
-    for (const tile of mapDialog.querySelectorAll("[data-region]")) {
+    for (const tile of regions.querySelectorAll("[data-region]")) {
       if (tile.dataset.region === district.id) tile.setAttribute("aria-current", "location");
       else tile.removeAttribute("aria-current");
     }
@@ -122,32 +118,32 @@ function mountPark({catalog, map}) {
     updateHud();
   }
 
-  function nearestInteraction() {
+  function checkVicinity(now) {
     let closest;
-    let best = 91;
+    let best = 78;
     for (const marker of markers) {
       const length = distance(player, marker.stop);
       if (length >= best) continue;
       best = length;
       closest = marker;
     }
-    for (const npc of characters) {
-      if (npc.drag) continue;
-      const length = distance(player, npc);
-      if (length >= best) continue;
-      best = length;
-      closest = npc.interaction;
-    }
     if (closest !== nearby) {
+      if (activities.id === nearby?.id) activities.close();
       nearby = closest;
-      if (nearby) actionButton.querySelector("span").textContent = nearby.label;
+      activateAt = closest ? now + 240 : 0;
     }
-    actionButton.hidden = !nearby || activities.visible;
+    if (nearby && activateAt && now >= activateAt) {
+      activateAt = 0;
+      nearby.open();
+    }
+    for (const npc of characters) {
+      if (npc.drag || npc.visit?.scene || progress.skills.has(npc.skill.name)) continue;
+      if (distance(player, npc) < 58) greet(npc, !nearby);
+    }
   }
 
   function cancelRoute() {
     waypoints = [];
-    arrival = undefined;
     target.hidden = true;
   }
 
@@ -157,11 +153,10 @@ function mountPark({catalog, map}) {
     return {x: actor.x + (next.x - actor.x) * stride / gap, y: actor.y + (next.y - actor.y) * stride / gap};
   }
 
-  function walkTo(point, callback) {
+  function walkTo(point) {
     const path = terrain.route(player, point);
     if (!path.length) return;
     waypoints = path.filter((step, index) => !index || distance(step, path[index - 1]) > 1);
-    arrival = callback;
     place(target, path.at(-1));
     target.hidden = false;
   }
@@ -190,58 +185,39 @@ function mountPark({catalog, map}) {
     }
     player.el.classList.toggle("is-walking", moving);
     if (moving) centerOn(player);
-    if (moving && !length && !waypoints.length) {
-      const open = arrival;
-      cancelRoute();
-      open?.();
-    }
+    if (moving && !length && !waypoints.length) target.hidden = true;
   }
 
   function travel(district) {
     activities.close();
     cancelRoute();
     keys.clear();
-    setPaused(false);
+    nearby = undefined;
+    activateAt = 0;
     setPlayer(terrain.worldPoint(district, [768, 528]));
     centerOn(player);
+    viewport.scrollIntoView({block: "nearest"});
     focusMap();
   }
 
-  function requestInteraction(marker) {
-    if (paused) setPaused(false);
-    activities.close();
-    keys.clear();
-    if (distance(player, marker.stop) <= 96) {
-      cancelRoute();
-      marker.open();
-    } else {
-      focusMap();
-      announce("Walking to " + marker.name);
-      walkTo(marker.stop, marker.open);
-    }
-  }
-
-  function addMarker({id, name, district, position, stop, open, ride}) {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = "park-marker" + (ride ? " park-attraction" : " park-station");
-    button.dataset[ride ? "attraction" : "station"] = id;
-    button.textContent = name;
-    button.title = name;
-    positionMarker(button, terrain.worldPoint(district, position));
-    markerLayer.append(button);
+  function addMarker({id, name, district, position, stop, open, scene}) {
+    const sign = document.createElement("span");
+    sign.className = "park-landmark" + (scene ? " park-landmark--ride" : " park-landmark--station");
+    sign.dataset[scene ? "attraction" : "station"] = id;
+    sign.textContent = name;
+    const anchor = terrain.worldPoint(district, position);
+    positionMarker(sign, anchor);
+    markerLayer.append(sign);
     const marker = {
-      id, name, button, label: (ride ? "Play " : "Visit ") + name,
-      stop: terrain.worldPoint(district, stop), open,
+      id, sign, district, scene, anchor, stop: terrain.worldPoint(district, stop), open,
     };
-    button.addEventListener("click", () => requestInteraction(marker));
     markers.push(marker);
   }
 
   for (const scene of attractions.scenes) {
     addMarker({
       id: scene.id, name: scene.label, district: terrain.hub,
-      position: scene.marker, stop: scene.stop, ride: true,
+      position: scene.marker, stop: scene.stop, scene,
       open: () => activities.openRide(scene),
     });
   }
@@ -256,21 +232,22 @@ function mountPark({catalog, map}) {
   }
 
   function award(activity) {
+    if (progress.stamps.has(activity.id)) return;
     progress.stamps.add(activity.id);
     progress.save();
     updateProgress();
   }
 
-  function greet(npc) {
-    cancelRoute();
-    const first = !progress.skills.has(npc.skill.name);
-    progress.skills.add(npc.skill.name);
-    progress.save();
-    updateProgress();
+  function greet(npc, show = true) {
+    if (!progress.skills.has(npc.skill.name)) {
+      progress.skills.add(npc.skill.name);
+      progress.save();
+      updateProgress();
+    }
     npc.waitUntil = performance.now() + 720;
-    npc.button.classList.remove("is-greeting");
+    npc.element.classList.remove("is-greeting");
     npc.animation?.cancel();
-    npc.button.classList.add("is-greeting");
+    npc.element.classList.add("is-greeting");
     pose(npc, npc.frames - 1);
     if (!reduced.matches) {
       npc.animation = npc.art.animate([
@@ -281,30 +258,66 @@ function mountPark({catalog, map}) {
     }
     clearTimeout(npc.greeting);
     npc.greeting = setTimeout(() => {
-      npc.button.classList.remove("is-greeting");
+      npc.element.classList.remove("is-greeting");
       pose(npc, 0);
     }, 650);
-    activities.openSkill(npc.skill, first);
+    if (show && !nearby) activities.openSkill(npc.skill);
   }
 
   function pose(npc, index) {
     if (npc.frames < 2 || npc.pose === index) return;
     npc.pose = index;
-    npc.button.style.setProperty("--sprite-y", index * 100 / (npc.frames - 1) + "%");
+    npc.element.style.setProperty("--sprite-y", index * 100 / (npc.frames - 1) + "%");
   }
 
   function positionNpc(npc, point) {
     npc.x = Math.max(26, Math.min(point.x, terrain.width - 26));
     npc.y = Math.max(50, Math.min(point.y, terrain.height - 20));
-    place(npc.button, npc);
+    place(npc.element, npc);
   }
 
   function returnToTrail(npc) {
     npc.tour = null;
-    npc.district = terrain.districtAt(npc);
-    npc.target = terrain.nearest(npc, npc.district);
+    npc.goal = null;
+    npc.target = terrain.nearest(npc, terrain.districtAt(npc));
     npc.previous = null;
     npc.waitUntil = performance.now() + 240;
+  }
+
+  const rideMarkers = markers.filter(mark => mark.scene);
+
+  function tourTo(npc, point, goal = null) {
+    const path = terrain.route(npc, point);
+    if (!path.length) return;
+    npc.target = path.shift();
+    npc.tour = path;
+    npc.goal = goal;
+  }
+
+  function leaveVisit(npc) {
+    const mark = npc.visit?.mark;
+    if (mark && !mark.scene) {
+      mark.workers = Math.max(0, mark.workers - 1);
+      mark.sign.dataset.working = String(mark.workers > 0);
+    }
+    delete npc.element.dataset.ride;
+    npc.element.classList.remove("is-riding");
+    npc.visit = null;
+  }
+
+  function beginVisit(npc, mark, now) {
+    const scene = mark.scene;
+    npc.visit = {mark, scene, until: now + (scene ? 6400 : 4200)};
+    npc.nextOuting = now + 15500 + npc.index * 1700;
+    pose(npc, 0);
+    if (scene) {
+      npc.element.dataset.ride = scene.id;
+      npc.element.classList.toggle("is-riding", scene.id === "ferris-wheel" || scene.id === "carousel");
+      if (scene.id === "pond") scene.feed = {duck: npc.index % 2, time: 1.4};
+    } else {
+      mark.workers = (mark.workers ?? 0) + 1;
+      mark.sign.dataset.working = "true";
+    }
   }
 
   function roam(npc, now, delta) {
@@ -315,10 +328,31 @@ function mountPark({catalog, map}) {
       }
       return;
     }
-    if (now < npc.waitUntil || npc.hover || npc.button.matches(":focus-visible")) return;
+    if (npc.visit) {
+      const {mark, scene, until} = npc.visit;
+      if (now < until) {
+        if (scene) positionNpc(npc, terrain.worldPoint(terrain.hub, rideGuestPosition(scene, npc.index)));
+        return;
+      }
+      leaveVisit(npc);
+      if (scene) {
+        positionNpc(npc, mark.stop);
+        tourTo(npc, npc.home);
+      } else {
+        returnToTrail(npc);
+      }
+      return;
+    }
+    if (now < npc.waitUntil || npc.hover || npc.element.matches(":focus-visible")) return;
+    if (!npc.tour && now >= npc.nextOuting) {
+      const ride = rideMarkers[(npc.index + npc.outings) % rideMarkers.length];
+      const marker = npc.outings % 2 === 0 ? npc.station ?? ride : ride;
+      npc.outings += 1;
+      tourTo(npc, marker.stop, marker);
+    }
     const current = npc.target;
     const point = stepToward(npc, current, delta * npc.speed * (reduced.matches ? .7 : 1));
-    if (Math.abs(point.x - npc.x) > .05) npc.button.classList.toggle("is-facing-left", point.x < npc.x);
+    if (Math.abs(point.x - npc.x) > .05) npc.element.classList.toggle("is-facing-left", point.x < npc.x);
     positionNpc(npc, point);
     if (point.arrived) {
       if (npc.tour?.length) {
@@ -326,8 +360,15 @@ function mountPark({catalog, map}) {
         return;
       }
       if (npc.tour) {
-        returnToTrail(npc);
-        pose(npc, 0);
+        if (npc.goal) {
+          const goal = npc.goal;
+          npc.tour = null;
+          npc.goal = null;
+          beginVisit(npc, goal, now);
+        } else {
+          returnToTrail(npc);
+          pose(npc, 0);
+        }
         return;
       }
       const links = current.neighbors ?? current.edge;
@@ -343,17 +384,17 @@ function mountPark({catalog, map}) {
   }
 
   function bindNpc(npc) {
-    const {button} = npc;
-    button.addEventListener("pointerenter", event => {
+    const {element} = npc;
+    element.addEventListener("pointerenter", event => {
       if (event.pointerType === "mouse") npc.hover = true;
     });
-    button.addEventListener("pointerleave", () => { npc.hover = false; });
-    button.addEventListener("pointerdown", event => {
+    element.addEventListener("pointerleave", () => { npc.hover = false; });
+    element.addEventListener("pointerdown", event => {
       if (!event.isPrimary || event.button !== 0) return;
       npc.drag = {id: event.pointerId, clientX: event.clientX, clientY: event.clientY, x: npc.x, y: npc.y};
-      button.setPointerCapture(event.pointerId);
+      element.setPointerCapture(event.pointerId);
     });
-    button.addEventListener("pointermove", event => {
+    element.addEventListener("pointermove", event => {
       const drag = npc.drag;
       if (!drag || drag.id !== event.pointerId) return;
       const dx = event.clientX - drag.clientX;
@@ -362,38 +403,43 @@ function mountPark({catalog, map}) {
       if (!drag.moved) {
         drag.moved = true;
         cancelRoute();
+        keys.clear();
+        leaveVisit(npc);
         npc.animation?.cancel();
-        button.classList.remove("is-greeting");
-        button.classList.add("is-dragging");
+        element.classList.remove("is-greeting");
+        element.classList.add("is-dragging");
         pose(npc, 0);
       }
       drag.target = {x: drag.x + dx / scale, y: drag.y + dy / scale};
-      if (paused) positionNpc(npc, drag.target);
     });
     const release = event => {
       const drag = npc.drag;
       if (drag?.id !== event.pointerId) return;
       npc.drag = null;
       npc.hover = false;
-      button.classList.remove("is-dragging");
+      element.classList.remove("is-dragging");
       if (event.type === "pointerup" && !drag.moved) greet(npc);
       else {
         if (drag.target) positionNpc(npc, drag.target);
         returnToTrail(npc);
+        npc.nextOuting = performance.now() + 6000;
       }
     };
-    for (const name of ["pointerup", "pointercancel", "lostpointercapture"]) button.addEventListener(name, release);
-    button.addEventListener("click", event => {
-      if (!event.detail) greet(npc);
-    });
-    button.addEventListener("keydown", event => {
+    for (const name of ["pointerup", "pointercancel", "lostpointercapture"]) element.addEventListener(name, release);
+    element.addEventListener("keydown", event => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        greet(npc);
+        return;
+      }
       const direction = event.code.startsWith("Arrow") && directions[event.code];
       if (!direction) return;
       event.preventDefault();
+      leaveVisit(npc);
       positionNpc(npc, {x: npc.x + direction[0] * 23, y: npc.y + direction[1] * 23});
       npc.keyboardMove = true;
     });
-    button.addEventListener("blur", () => {
+    element.addEventListener("blur", () => {
       if (!npc.keyboardMove) return;
       npc.keyboardMove = false;
       returnToTrail(npc);
@@ -402,6 +448,7 @@ function mountPark({catalog, map}) {
 
   const fallbackDistrict = terrain.districts.find(district => district.id === "workshop") ?? terrain.hub;
   const districtCounts = new Map();
+  let startingGuest = 0;
   const characters = catalog.skills.map((skill, index) => {
     const district = terrain.districts.find(place => place.id === skill.district) ?? fallbackDistrict;
     const count = districtCounts.get(district) ?? 0;
@@ -410,46 +457,51 @@ function mountPark({catalog, map}) {
     const [x, y] = spots[count % spots.length];
     const home = terrain.nearest(terrain.worldPoint(district, [x + Math.floor(count / spots.length) * 55, y]), district);
     const origin = skill.festivalVisit ? terrain.nearest(terrain.worldPoint(terrain.hub, skill.festivalVisit), terrain.hub) : home;
-    const tour = skill.festivalVisit ? terrain.route(origin, home).slice(1) : null;
     const sprite = spriteInfo(skill, catalog.atlas);
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = "park-character" + (sprite.icon ? " is-icon" : "");
-    button.dataset.skill = skill.name;
-    button.setAttribute("aria-label", skill.name + " character");
-    button.setAttribute("aria-describedby", "park-character-instructions");
-    button.style.setProperty("--sprite-image", 'url("' + asset(sprite.file) + '")');
+    const element = document.createElement("div");
+    element.tabIndex = 0;
+    element.setAttribute("role", "group");
+    element.className = "park-character" + (sprite.icon ? " is-icon" : "");
+    element.dataset.skill = skill.name;
+    element.setAttribute("aria-label", skill.name + " character");
+    element.setAttribute("aria-describedby", "park-character-instructions");
+    element.style.setProperty("--sprite-image", 'url("' + asset(sprite.file) + '")');
     if (!sprite.icon) {
-      button.style.setProperty("--sprite-size", sprite.columns * 100 + "% " + sprite.frames * 100 + "%");
-      button.style.setProperty("--sprite-x", (sprite.columns > 1 ? sprite.column * 100 / (sprite.columns - 1) : 50) + "%");
-      button.style.setProperty("--sprite-y", "0%");
+      element.style.setProperty("--sprite-size", sprite.columns * 100 + "% " + sprite.frames * 100 + "%");
+      element.style.setProperty("--sprite-x", (sprite.columns > 1 ? sprite.column * 100 / (sprite.columns - 1) : 50) + "%");
+      element.style.setProperty("--sprite-y", "0%");
     }
-    if (skill.color) button.style.setProperty("--spark-color", skill.color);
-    button.innerHTML = '<span class="park-character__shadow" aria-hidden="true"></span>' +
+    if (skill.color) element.style.setProperty("--spark-color", skill.color);
+    element.innerHTML = '<span class="park-character__shadow" aria-hidden="true"></span>' +
       '<span class="park-character__art" aria-hidden="true"><span class="park-character__sprite"></span></span>' +
       '<span class="park-character__spark" aria-hidden="true"></span>' +
       '<span class="park-character__name" aria-hidden="true"></span>';
-    button.querySelector(".park-character__name").textContent = skill.name;
-    field.append(button);
+    element.querySelector(".park-character__name").textContent = skill.name;
+    field.append(element);
     const npc = {
-      x: origin.x, y: origin.y, target: tour?.shift() ?? origin.edge[index % 2], skill, district, button, tour,
-      art: button.querySelector(".park-character__art"),
+      x: origin.x, y: origin.y, target: origin.edge[index % 2], skill, district, element, home, index,
+      station: markers.find(mark => !mark.scene && mark.district === district),
+      art: element.querySelector(".park-character__art"),
       frames: sprite.frames, pose: 0, phase: index % 2,
-      speed: 94 + index % 3 * 11, waitUntil: tour ? performance.now() + 500 : 0,
+      speed: 94 + index % 3 * 11, waitUntil: 0, outings: 0,
+      nextOuting: performance.now() + 7600 + index * 910,
     };
-    npc.interaction = {label: "Meet " + skill.name, open: () => greet(npc)};
+    if (skill.festivalVisit) {
+      const ride = rideMarkers[startingGuest % rideMarkers.length];
+      startingGuest += 1;
+      tourTo(npc, ride.stop, ride);
+    }
     bindNpc(npc);
     return npc;
   });
 
-  const regions = document.getElementById("park-districts");
   regions.style.setProperty("--district-columns", terrain.cols);
   for (const district of terrain.districts) {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.dataset.region = district.id;
-    button.style.setProperty("--district-color", district.color);
-    button.style.gridArea = (district.row + 1) + " / " + (district.col + 1);
+    const link = document.createElement("a");
+    link.href = "#park-viewport";
+    link.dataset.region = district.id;
+    link.style.setProperty("--district-color", district.color);
+    link.style.gridArea = (district.row + 1) + " / " + (district.col + 1);
     const preview = document.createElement("img");
     preview.src = world.querySelector('[data-district="' + district.id + '"]').src;
     preview.alt = "";
@@ -458,19 +510,19 @@ function mountPark({catalog, map}) {
     name.textContent = district.name;
     const caption = document.createElement("small");
     caption.textContent = district.caption;
-    button.append(preview, name, caption);
-    button.addEventListener("click", () => {
-      mapDialog.close();
+    link.append(preview, name, caption);
+    link.addEventListener("click", event => {
+      event.preventDefault();
       travel(district);
     });
-    regions.append(button);
+    regions.append(link);
   }
 
   for (const npc of characters) {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.dataset.resident = npc.skill.name;
-    button.setAttribute("aria-label", "Find " + npc.skill.name);
+    const link = document.createElement("a");
+    link.href = "#park-viewport";
+    link.dataset.resident = npc.skill.name;
+    link.setAttribute("aria-label", "Find " + npc.skill.name);
     const icon = document.createElement("img");
     icon.src = asset(npc.skill.icon);
     icon.alt = "";
@@ -480,16 +532,17 @@ function mountPark({catalog, map}) {
     const status = document.createElement("small");
     status.dataset.residentStatus = "";
     info.append(name, status);
-    button.append(icon, info);
-    button.addEventListener("click", () => {
-      journal.close();
-      travel(terrain.districtAt(npc));
+    link.append(icon, info);
+    link.addEventListener("click", event => {
+      event.preventDefault();
+      const destination = npc.visit?.mark.stop ?? npc;
+      travel(terrain.districtAt(destination));
       npc.waitUntil = performance.now() + 3500;
       announce("Looking for " + npc.skill.name);
-      walkTo(npc, () => npc.button.focus({preventScroll: true}));
+      walkTo(destination);
     });
-    npc.journalButton = button;
-    document.getElementById("park-roster").append(button);
+    npc.journalLink = link;
+    document.getElementById("park-roster").append(link);
   }
 
   const stampBoard = document.getElementById("park-stamps");
@@ -501,8 +554,8 @@ function mountPark({catalog, map}) {
       found + " / " + characters.length + " skills met · " + stampCount + " / " + stampList.length + " stamps";
     for (const npc of characters) {
       const visited = progress.skills.has(npc.skill.name);
-      npc.journalButton.dataset.visited = String(visited);
-      npc.journalButton.querySelector("[data-resident-status]").textContent = visited ? "Met" : npc.district.name;
+      npc.journalLink.dataset.visited = String(visited);
+      npc.journalLink.querySelector("[data-resident-status]").textContent = visited ? "Met" : npc.district.name;
     }
     stampBoard.replaceChildren(...stampList.map(stamp => {
       const entry = document.createElement("li");
@@ -516,7 +569,7 @@ function mountPark({catalog, map}) {
       }
       return entry;
     }));
-    for (const marker of markers) marker.button.dataset.collected = String(progress.stamps.has(marker.id));
+    for (const marker of markers) marker.sign.dataset.collected = String(progress.stamps.has(marker.id));
     world.dataset.observatoryOpen = String(progress.stamps.has("observatory"));
   }
 
@@ -530,74 +583,31 @@ function mountPark({catalog, map}) {
   function tick(now) {
     const delta = Math.min(0.064, (now - (lastTime || now)) / 1000);
     lastTime = now;
-    if (!paused && !mapDialog.open && !journal.open) {
-      movePlayer(delta);
-      for (const npc of characters) roam(npc, now, delta);
-      const mounted = attractions.scenes.some(scene => scene.playing && (scene.id === "ferris-wheel" || scene.id === "carousel"));
-      if (boarding !== mounted) {
-        boarding = mounted;
-        player.el.dataset.boarding = String(boarding);
-      }
-      attractions.tick(delta, canvasVisible(), !reduced.matches);
-      activities.tick(delta);
-      nearestInteraction();
+    movePlayer(delta);
+    for (const npc of characters) roam(npc, now, delta);
+    checkVicinity(now);
+    attractions.tick(delta, canvasVisible(), !reduced.matches);
+    activities.tick(delta);
+    const mounted = !keys.size && !waypoints.length && attractions.scenes.some(scene =>
+      scene.playing && (scene.id === "ferris-wheel" || scene.id === "carousel"));
+    if (boarding !== mounted) {
+      boarding = mounted;
+      player.el.dataset.boarding = String(boarding);
     }
     requestAnimationFrame(tick);
   }
 
-  function setPaused(value) {
-    paused = value;
-    pauseButton.textContent = paused ? "Resume" : "Pause";
-    pauseButton.setAttribute("aria-pressed", String(paused));
-    world.dataset.paused = String(paused);
-    activities.setPaused(value);
-    if (paused) {
-      player.el.classList.remove("is-walking");
-      keys.clear();
-    }
-  }
-
-  function openDialog(dialog) {
-    keys.clear();
-    dialog.showModal();
-  }
-
-  document.getElementById("park-open-map").addEventListener("click", () => openDialog(mapDialog));
-  document.getElementById("park-open-journal").addEventListener("click", () => openDialog(journal));
-  for (const dialog of [mapDialog, journal]) {
-    dialog.addEventListener("click", event => {
-      if (event.target === dialog) dialog.close();
-    });
-  }
-  pauseButton.addEventListener("click", () => {
-    setPaused(!paused);
-    if (!paused) focusMap();
-  });
-  actionButton.addEventListener("click", () => {
-    if (!nearby) return;
-    if (paused) setPaused(false);
-    nearby.open();
-  });
-
-  const hasControl = target => target.closest?.("a, button, input, textarea, select, [contenteditable]");
+  const hasControl = target => target.closest?.("a, .park-character, input, textarea, select, [contenteditable]");
   document.addEventListener("keydown", event => {
-    if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey || mapDialog.open || journal.open) return;
-    if (activities.keyboard(event)) {
-      event.preventDefault();
+    if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
+    if (event.key === "Escape") {
+      activities.close();
       return;
     }
     if (hasControl(event.target)) return;
-    if (event.code === "KeyE") {
-      if (!event.repeat && nearby && !activities.visible) actionButton.click();
-      return;
-    }
     if (!directions[event.code]) return;
     event.preventDefault();
-    if (paused) return;
-    if (!keys.size) {
-      cancelRoute();
-      activities.close();
-    }
+    if (!keys.size) cancelRoute();
     keys.add(event.code);
   });
   window.addEventListener("keyup", event => keys.delete(event.code));
@@ -639,10 +649,15 @@ function mountPark({catalog, map}) {
       x: (event.clientX - gesture.rect.left + gesture.left) / scale,
       y: (event.clientY - gesture.rect.top + gesture.top) / scale,
     };
+    const landmark = markers.find(mark => distance(mark.anchor, point) < 61 ||
+      (mark.scene && distance(terrain.worldPoint(mark.district, mark.scene.center), point) < 123));
+    if (landmark) {
+      focusMap();
+      walkTo(landmark.stop);
+      return;
+    }
     const path = terrain.nearest(point);
     if (distance(path, point) > 156) return;
-    if (paused) setPaused(false);
-    activities.close();
     focusMap();
     walkTo(path);
   }

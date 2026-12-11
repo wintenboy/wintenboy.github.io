@@ -19,11 +19,11 @@ Mentoring entries live in `content/profile.json` and appear in the CV. Add an `i
 
 ## Skills Park
 
-Add a skill to `content/skills.json` with a `name` and an `icon` filename. Place the image in `docs/assets/skills/`. The park includes every skill and the homepage previews the first eight. Use `district` to assign a home district and `description` for the skill's dialogue. Unassigned skills roam around the Observatory. A skill with `festivalVisit` starts at those local coordinates in Festival Plaza and walks home.
+Add a skill to `content/skills.json` with a `name` and an `icon` filename. Place the image in `docs/assets/skills/`. The park includes every skill and the homepage previews the first eight. Use `district` to assign a home district and `description` for the skill's dialogue. Unassigned skills roam around the Observatory. A skill with `festivalVisit` starts at those local coordinates in Festival Plaza, visits a ride, then walks home.
 
 To give a skill custom artwork, set `sprite.file` to a transparent PNG in the same folder. For a vertical strip of equal-sized frames, also set `sprite.frames`. The icon becomes the character when a skill has no custom sprite.
 
-The district grid, art, mission steps, and attraction positions are recorded in `content/skills-park.json`. Districts use local coordinates on a 1536 × 1024 tile. Adjacent tiles connect along the central axes. Keep mission positions and attraction stops on walkable paths. New districts can use the default perimeter loop and crosswalk or set `loop` to false for the central crosswalk only. Progress is stored in the visitor's browser.
+The district grid, art, mission steps, and attraction positions are recorded in `content/skills-park.json`. Districts use local coordinates on a 1536 × 1024 tile. Adjacent tiles connect along the central axes. Keep mission positions and attraction stops on walkable paths. New districts can use the default perimeter loop and crosswalk or set `loop` to false for the central crosswalk only. Residents roam between their district stations and the festival rides. The visitor discovers skills and earns stamps by approaching them. Progress is stored in the visitor's browser.
 
 Run `python tools/build.py --site-only` after editing either data file.
 

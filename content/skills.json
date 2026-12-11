@@ -1,13 +1,13 @@
 {
   "atlas": {"file": "characters.png", "columns": 8, "frames": 4},
   "skills": [
-    {"name": "Codex", "icon": "codex.svg", "sprite": {"column": 0}, "color": "#8776e5"},
-    {"name": "Claude", "icon": "claude.svg", "sprite": {"column": 1}, "color": "#dc8167"},
-    {"name": "Figma", "icon": "figma.svg", "sprite": {"column": 2}, "color": "#aa79da"},
-    {"name": "Flower", "icon": "flower.png", "sprite": {"column": 3}, "color": "#8eaa72"},
-    {"name": "PyTorch", "icon": "pytorch.svg", "sprite": {"column": 4}, "color": "#e97150"},
-    {"name": "Linux", "icon": "linux.png", "sprite": {"column": 5}, "color": "#d8a759"},
-    {"name": "Docker", "icon": "docker.svg", "sprite": {"column": 6}, "color": "#429ac8"},
-    {"name": "Jenkins", "icon": "jenkins.svg", "href": "https://www.jenkins.io/", "sprite": {"column": 7}, "color": "#cf6e73"}
+    {"name": "Codex", "icon": "codex.svg", "sprite": {"column": 0}, "color": "#8776e5", "district": "agent", "description": "Coding agent for implementing changes, navigating repositories, and running checks.", "festivalVisit": [600, 528]},
+    {"name": "Claude", "icon": "claude.svg", "sprite": {"column": 1}, "color": "#dc8167", "district": "agent", "description": "AI assistant for tracing problems, reviewing code, and reasoning about trade-offs."},
+    {"name": "Figma", "icon": "figma.svg", "sprite": {"column": 2}, "color": "#aa79da", "district": "design", "description": "Collaborative design tool for prototyping interfaces and maintaining components.", "festivalVisit": [936, 528]},
+    {"name": "Flower", "icon": "flower.png", "sprite": {"column": 3}, "color": "#8eaa72", "district": "design", "description": "Federated learning framework that coordinates local training and aggregates model updates."},
+    {"name": "PyTorch", "icon": "pytorch.svg", "sprite": {"column": 4}, "color": "#e97150", "district": "training", "description": "Deep learning framework for training models and experimenting with tensor computation."},
+    {"name": "Linux", "icon": "linux.png", "sprite": {"column": 5}, "color": "#d8a759", "district": "training", "description": "Operating system used to run training jobs, servers, and development tools."},
+    {"name": "Docker", "icon": "docker.svg", "sprite": {"column": 6}, "color": "#429ac8", "district": "docks", "description": "Container tooling for keeping application runtimes reproducible across machines."},
+    {"name": "Jenkins", "icon": "jenkins.svg", "href": "https://www.jenkins.io/", "sprite": {"column": 7}, "color": "#cf6e73", "district": "docks", "description": "Automation server for building, testing, and delivering software through pipelines."}
   ]
 }

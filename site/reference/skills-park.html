@@ -6,45 +6,83 @@
   @@WB_SEO@@
   <link rel="icon" href="/favicon.svg">
   <link rel="stylesheet" href="/_astro/global.BKloBOnK.css">
-  <link rel="stylesheet" href="/assets/skill-characters.css?v=attractions">
-  <script type="module" src="/assets/skill-characters.js?v=attractions"></script>
+  <link rel="stylesheet" href="/assets/skill-characters.css?v=park-world">
+  <script type="module" src="/assets/skill-characters.js?v=park-world"></script>
 @@WB_PORTFOLIO_THEME@@
 </head>
 <body class="skills-park-page">
   <main class="park">
-    <nav class="park-nav" aria-label="Portfolio">
-      <a href="/"><span aria-hidden="true">←</span> Home</a>
-    </nav>
-
     <header class="park-header">
-      <div>
+      <div class="park-header__title">
+        <a class="park-back" href="/"><span aria-hidden="true">←</span> Portfolio</a>
         <h1>Skills Park</h1>
-        <p id="park-instructions">Choose an attraction or greet a character. Drag characters to move them.</p>
       </div>
-      <button class="park-pause" id="park-pause" type="button" aria-label="Pause park" aria-pressed="false" disabled>
-        <span class="park-pause__symbol" aria-hidden="true"></span>
-        <span class="park-pause__label">Pause</span>
-      </button>
+      <div class="park-toolbar" aria-label="Park controls">
+        <button id="park-open-map" type="button" aria-haspopup="dialog">Map</button>
+        <button id="park-open-journal" type="button" aria-haspopup="dialog">Journal <span id="park-skill-count"></span></button>
+        <button id="park-pause" type="button" aria-pressed="false">Pause</button>
+      </div>
     </header>
 
-    <section class="park-board" aria-label="Skills Park map">
-      <div class="park-viewport" id="park-viewport" tabindex="0" aria-label="Park map. Scroll horizontally on smaller screens.">
-        <div class="park-map" id="park-map" style="--park-aspect: @@WB_PARK_WIDTH@@ / @@WB_PARK_HEIGHT@@">
-          <img class="park-map__ground" src="@@WB_PARK_IMAGE@@" width="@@WB_PARK_WIDTH@@" height="@@WB_PARK_HEIGHT@@" alt="A pixel-art amusement park with a Ferris wheel, carousel, popcorn stand, and pond" draggable="false" fetchpriority="high">
+    <section class="park-board" aria-label="Skills Park game">
+      <div class="park-viewport" id="park-viewport" tabindex="0" aria-label="Park map" aria-describedby="park-instructions">
+        <div class="park-map" id="park-map" style="--park-cols:@@WB_PARK_COLS@@;--park-rows:@@WB_PARK_ROWS@@;--park-aspect:@@WB_PARK_WORLD_WIDTH@@ / @@WB_PARK_WORLD_HEIGHT@@">
+          @@WB_PARK_TILES@@
           <canvas class="park-effects" width="@@WB_PARK_WIDTH@@" height="@@WB_PARK_HEIGHT@@" aria-hidden="true"></canvas>
-          <div class="park-attractions" role="group" aria-label="Attractions"></div>
-          <div class="park-characters" id="park-characters" role="group" aria-label="Park characters"></div>
+          <div class="park-crossings" aria-hidden="true"></div>
+          <div class="park-markers" role="group" aria-label="Park activities"></div>
+          <div class="park-characters" role="group" aria-label="Skill characters"></div>
+          <div class="park-player" aria-hidden="true">
+            <span class="park-player__shadow"></span>
+            <span class="park-player__owl"></span>
+            <span class="park-player__label">You</span>
+          </div>
+          <div class="park-target" aria-hidden="true" hidden></div>
         </div>
       </div>
-      <p class="park-pan-hint">Swipe the map to explore.</p>
+      <div class="park-hud" aria-hidden="true">
+        <strong id="park-location">Festival Plaza</strong>
+      </div>
+      <button type="button" class="park-interact" id="park-interact" hidden><kbd>E</kbd><span></span></button>
+      <section class="park-encounter" id="park-encounter" aria-labelledby="park-encounter-title" hidden>
+        <div class="park-encounter__header">
+          <div><p id="park-encounter-type"></p><h2 id="park-encounter-title"></h2></div>
+          <button id="park-dismiss" type="button" aria-label="Close activity">×</button>
+        </div>
+        <p id="park-encounter-copy"></p>
+        <div id="park-encounter-display"></div>
+        <p id="park-encounter-feedback" role="status" aria-live="polite"></p>
+        <div class="park-encounter__actions" id="park-encounter-actions"></div>
+      </section>
     </section>
+    <footer class="park-footer" id="park-instructions">
+      <span class="park-desktop-instructions"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or arrow keys to move <span aria-hidden="true">·</span> Click a path to walk <span aria-hidden="true">·</span> Drag the ground to look around</span>
+      <span class="park-touch-instructions">Tap a path to walk. Drag the ground to look around.</span>
+      <span>Meet the skills and earn stamps in your journal.</span>
+    </footer>
 
-    <p class="park-ride-status" role="status" hidden></p>
-    <nav class="park-roster" aria-label="Find a character" id="park-roster" hidden></nav>
-    <p class="park-sr-only" id="park-character-instructions">Press Enter or Space to greet this character. Drag or use the arrow keys to move it.</p>
+    <dialog class="park-dialog" id="park-map-dialog" aria-labelledby="park-map-title">
+      <div class="park-dialog__header">
+        <div><h2 id="park-map-title">Park map</h2><p>Choose a district to travel there.</p></div>
+        <form method="dialog"><button aria-label="Close map">×</button></form>
+      </div>
+      <div class="park-minimap" id="park-districts"></div>
+    </dialog>
+    <dialog class="park-dialog" id="park-journal-dialog" aria-labelledby="park-journal-title">
+      <div class="park-dialog__header">
+        <div><h2 id="park-journal-title">Field journal</h2><p id="park-journal-progress"></p></div>
+        <form method="dialog"><button aria-label="Close journal">×</button></form>
+      </div>
+      <h3>Skill residents</h3>
+      <div class="park-roster" id="park-roster"></div>
+      <h3>Stamps</h3>
+      <ul class="park-stamps" id="park-stamps"></ul>
+    </dialog>
 
+    <p class="park-sr-only" id="park-character-instructions">Click or press Enter to meet this character. Drag to move it.</p>
+    <p class="park-sr-only" role="status" id="park-announcement"></p>
     <script id="park-data" type="application/json">@@WB_PARK_DATA@@</script>
-    <noscript><p>Enable JavaScript to play with the characters and attractions.</p></noscript>
+    <noscript><p>Enable JavaScript to explore the park and meet the skill characters.</p></noscript>
   </main>
 </body>
 </html>

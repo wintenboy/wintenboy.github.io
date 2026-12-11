@@ -119,8 +119,8 @@
 }
 
 .work-shell.tab-widgets {
-  width: min(894px, calc(100% - 44px));
-  padding: clamp(44px, 8vw, 80px) 0 36px;
+  width: var(--portfolio-rail);
+  padding: var(--portfolio-page-top) 0 36px;
   zoom: 1;
   transform: none;
 }
@@ -208,10 +208,6 @@
   max-width: 60%;
 }
 
-.canvas-page:has(.canvas-shell.tab-widgets) {
-  --canvas-board-top: max(120px, calc(env(safe-area-inset-top) + 106px));
-}
-
 @media (max-width: 760px) {
   .tab-widgets .academic-record-list {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -227,12 +223,6 @@
 
   .work-shell.tab-widgets .work-grid:not(.widget-layout) > .case-card {
     grid-column: auto;
-  }
-}
-
-@media (max-width: 639px) {
-  .canvas-page:has(.canvas-shell.tab-widgets) {
-    --canvas-board-top: max(156px, calc(env(safe-area-inset-top) + 140px));
   }
 }
 

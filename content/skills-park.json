@@ -9,7 +9,11 @@
       "https://kenney.nl/assets/tiny-town",
       "https://kenney.nl/assets/ui-pack-pixel-adventure",
       "https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/main/skills/disciplines/create-game-assets/SKILL.md"
-    ]
+    ],
+    "districts": {
+      "source": "OpenAI ImageGen, five original overhead pixel-art districts based on the color and scale of the existing festival tile",
+      "layout": "Each district has a central crosswalk, with scenery and technical landmarks in the four quadrants."
+    }
   },
   "trails": [
     [[96, 112], [768, 112], [1440, 112], [1440, 528], [1440, 753], [1440, 921], [768, 921], [345, 921], [96, 921], [96, 528], [96, 112]],
@@ -20,9 +24,105 @@
     [[1440, 753], [1294, 753], [1060, 753], [984, 753]]
   ],
   "attractions": [
-    {"id": "ferris-wheel", "label": "Ferris wheel", "activity": "The Ferris wheel is turning.", "marker": [395, 473], "stop": [390, 528], "center": [395, 298], "seconds": 13},
-    {"id": "carousel", "label": "Carousel", "activity": "The carousel is turning.", "marker": [1140, 473], "stop": [1140, 528], "center": [1140, 297], "seconds": 11},
-    {"id": "popcorn", "label": "Popcorn stand", "activity": "Fresh popcorn is popping.", "marker": [345, 890], "stop": [345, 921], "center": [346, 653], "seconds": 8},
-    {"id": "pond", "label": "Pond", "activity": "The ducks are swimming.", "marker": [1175, 888], "stop": [1294, 753], "center": [1174, 674], "seconds": 12}
+    {"id": "ferris-wheel", "label": "Ferris wheel", "marker": [395, 473], "stop": [390, 528], "center": [395, 298], "seconds": 13, "challenge": "Skyline Photos", "intro": "Take a photo when a cabin crosses the top marker.", "stamp": "Skyline photographer"},
+    {"id": "carousel", "label": "Carousel", "marker": [1140, 473], "stop": [1140, 528], "center": [1140, 297], "seconds": 11, "challenge": "Carousel Rings", "intro": "Grab a ring when a horse crosses the front marker.", "stamp": "Brass rings"},
+    {"id": "popcorn", "label": "Popcorn stand", "marker": [345, 890], "stop": [345, 921], "center": [346, 653], "seconds": 8, "challenge": "Popcorn Catch", "intro": "Move your cup under the falling kernels. Catch three out of five.", "stamp": "Popcorn catcher"},
+    {"id": "pond", "label": "Pond", "marker": [1175, 888], "stop": [1294, 753], "center": [1174, 674], "seconds": 12, "challenge": "Feed the Ducks", "intro": "Read the ducks’ cues and feed the hungry one three times.", "stamp": "Duck keeper"}
+  ],
+  "districts": [
+    {"id": "agent", "name": "Agent Lab", "col": 0, "row": 0, "image": "/assets/skills/park-agent.webp", "color": "#747eb5", "caption": "Codex · Claude", "station": "patch", "npcStarts": [[430, 528], [1100, 528]]},
+    {"id": "festival", "name": "Festival Plaza", "col": 1, "row": 0, "color": "#bf745a", "caption": "Ferris wheel · Carousel · Food stand · Pond", "npcStarts": [[640, 528], [900, 528]]},
+    {"id": "design", "name": "Design Garden", "col": 2, "row": 0, "image": "/assets/skills/park-design.webp", "color": "#9c699f", "caption": "Figma · Flower", "station": "federation", "npcStarts": [[385, 528], [1130, 528]]},
+    {"id": "training", "name": "Training Field", "col": 0, "row": 1, "image": "/assets/skills/park-training.webp", "color": "#b57842", "caption": "PyTorch · Linux", "station": "training-run", "npcStarts": [[386, 528], [1150, 528]]},
+    {"id": "docks", "name": "Container Docks", "col": 1, "row": 1, "image": "/assets/skills/park-docks.webp", "color": "#417c94", "caption": "Docker · Jenkins", "station": "delivery", "npcStarts": [[450, 528], [1080, 528]], "loop": false},
+    {"id": "workshop", "name": "Observatory", "col": 2, "row": 1, "image": "/assets/skills/park-workshop.webp", "color": "#527b60", "caption": "Park finale", "station": "observatory", "npcStarts": [[440, 528], [1140, 528]]}
+  ],
+  "stations": [
+    {
+      "id": "patch",
+      "name": "Ship the Patch",
+      "position": [
+        768,
+        328
+      ],
+      "stamp": "Verified patch",
+      "intro": "A failing test came in. Use Claude to investigate, Codex to make a focused edit, and the tests to verify it.",
+      "actions": [["edit", "Make the patch"], ["verify", "Run tests"], ["inspect", "Inspect the failure"]],
+      "steps": [
+        ["inspect", "The failure points to an empty-input edge case."],
+        ["edit", "Codex adds an empty-input guard and a regression test."],
+        ["verify", "The original suite and the new test both pass."]
+      ]
+    },
+    {
+      "id": "federation",
+      "name": "Link the Gardens",
+      "position": [
+        768,
+        338
+      ],
+      "stamp": "Federated round",
+      "intro": "Sketch the interface in Figma, train at each garden, then use Flower to combine model updates.",
+      "actions": [["aggregate", "Aggregate updates"], ["prototype", "Build a prototype"], ["local", "Train locally"]],
+      "steps": [
+        ["prototype", "The Figma prototype gives each garden the same screen."],
+        ["local", "Each garden updates the model with data held on site."],
+        ["aggregate", "Flower combines the updates into one shared model."]
+      ]
+    },
+    {
+      "id": "training-run",
+      "name": "Train a Model",
+      "position": [
+        768,
+        332
+      ],
+      "stamp": "Validated model",
+      "intro": "Set up the Linux environment, train with PyTorch, and check the result on held-out examples.",
+      "actions": [["validate", "Check held-out data"], ["train", "Run training"], ["setup", "Set up Linux"]],
+      "steps": [
+        ["setup", "The Linux training process has its dependencies and data paths."],
+        ["train", "PyTorch computes gradients and updates the model weights."],
+        ["validate", "The evaluation uses examples held out from training."]
+      ]
+    },
+    {
+      "id": "delivery",
+      "name": "Deliver a Build",
+      "position": [
+        768,
+        324
+      ],
+      "stamp": "Tested release",
+      "intro": "Package the app with Docker, test the container in Jenkins, and publish the tested build.",
+      "actions": [["publish", "Publish build"], ["pack", "Build Docker image"], ["test", "Test in Jenkins"]],
+      "steps": [
+        ["pack", "The image bundles the app and its runtime dependencies."],
+        ["test", "Jenkins runs the checks in a container from that image."],
+        ["publish", "The same tested image is ready for release."]
+      ]
+    },
+    {
+      "id": "observatory",
+      "name": "Open the Observatory",
+      "position": [
+        768,
+        322
+      ],
+      "stamp": "Observatory opened",
+      "requires": [
+        "patch",
+        "federation",
+        "training-run",
+        "delivery"
+      ],
+      "intro": "Bring the four district systems online and run the observatory's final check.",
+      "actions": [["checks", "Run final check"], ["connect", "Connect the systems"], ["open", "Open the dome"]],
+      "steps": [
+        ["connect", "The agent, design, training, and deployment systems report in."],
+        ["checks", "The observatory confirms a complete research-to-release workflow."],
+        ["open", "The dome opens. The workshop is ready for the next project."]
+      ]
+    }
   ]
 }

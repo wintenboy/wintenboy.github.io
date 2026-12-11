@@ -10,16 +10,17 @@ from seo import SITE_URL, page_head, profile_schema
 ROOT = Path(__file__).resolve().parents[1]
 FRONTEND = ROOT / "site/reference"
 ART = "/assets/portfolio-art/retro"
-TAB_WIDGET_STYLE = '<link rel="stylesheet" href="/assets/portfolio-widgets.css?v=retro-widgets">'
+TAB_WIDGET_STYLE = '<link rel="stylesheet" href="/assets/portfolio-widgets.css?v=shared-rail">'
 WIDGET_EDITOR_ASSETS = (
     '<link rel="stylesheet" href="/assets/widget-layout.css?v=retro-widgets">\n'
-    '  <script type="module" src="/assets/widget-layout.js?v=hold-to-edit"></script>'
+    '  <script type="module" src="/assets/widget-layout.js?v=inline-media"></script>'
 )
 TOKEN = re.compile(r"@@WB_([A-Z_0-9]+)@@")
 PORTFOLIO_THEME = (
     '<meta name="theme-color" content="#dcf3f0">\n'
     '  <link rel="preload" href="/assets/fonts/nunito-latin.woff2" as="font" type="font/woff2" crossorigin>\n'
-    '  <link rel="stylesheet" href="/assets/portfolio-theme.css?v=spring-widgets">'
+    '  <link rel="stylesheet" href="/assets/portfolio-nav.css?v=shared-rail" data-astro-transition-persist="portfolio-nav">\n'
+    '  <link rel="stylesheet" href="/assets/portfolio-theme.css?v=shared-rail" data-astro-transition-persist="portfolio-theme">'
 )
 
 
@@ -187,9 +188,20 @@ def render_reference_site(profile, details):
     contact = current.get("href") or next(iter(profile["links"]), {}).get("href") or "/education/"
     catalog = json.loads((ROOT / "content/skills.json").read_text(encoding="utf-8"))
     park = json.loads((ROOT / "content/skills-park.json").read_text(encoding="utf-8"))
+    park_cols = max(district["col"] for district in park["districts"]) + 1
+    park_rows = max(district["row"] for district in park["districts"]) + 1
+    park_tiles = []
+    for district in park["districts"]:
+        slug = escape(district["id"])
+        image = escape(district.get("image", park["image"]))
+        loading = 'fetchpriority="high"' if slug == "festival" else 'loading="lazy"'
+        park_tiles.append(
+            f'<img class="park-map__ground" data-district="{slug}" src="{image}" alt="" '
+            f'draggable="false" {loading} decoding="async" style="--tile-col:{district["col"]};--tile-row:{district["row"]}">'
+        )
     park_data = json.dumps({
         "catalog": catalog,
-        "map": {key: park[key] for key in ("width", "height", "trails", "attractions")},
+        "map": {key: park[key] for key in ("width", "height", "trails", "districts", "attractions", "stations")},
     }, ensure_ascii=False).replace("<", "\\u003c")
     skills = []
     for skill in catalog["skills"][:8]:
@@ -234,6 +246,11 @@ def render_reference_site(profile, details):
         "PARK_IMAGE": escape(park["image"]),
         "PARK_WIDTH": park["width"],
         "PARK_HEIGHT": park["height"],
+        "PARK_COLS": park_cols,
+        "PARK_ROWS": park_rows,
+        "PARK_WORLD_WIDTH": park["width"] * park_cols,
+        "PARK_WORLD_HEIGHT": park["height"] * park_rows,
+        "PARK_TILES": "".join(park_tiles),
         "PARK_DATA": park_data,
         "GOOGLE_SCHOLAR": escape(scholar_url(profile)),
         "RESEARCH_NOTE": "Publications and conference presentations.",
@@ -272,7 +289,7 @@ def render_reference_site(profile, details):
         "work": page("work", "work", work_title, common["WORK_INTRO"],
                      (artwork("posco"), "A hot steel plate on a rolling line")),
         "skills": page("skills-park", "skills", f"Skills Park | {name}",
-                       "Explore a playable 2D pixel park, try its attractions, and meet the technology stack as roaming characters.",
+                       "Explore six pixel-art districts, play festival attractions, and meet the technology stack through hands-on missions.",
                        (park["image"], "Pixel-art park with a Ferris wheel, carousel, popcorn stand, and pond")),
     }
     for project in projects:

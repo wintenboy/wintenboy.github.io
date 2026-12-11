@@ -4,27 +4,19 @@ function wheelAngle(scene) {
   return Math.PI / 2 + scene.elapsed * TAU / scene.seconds;
 }
 
-function wheelSeat(scene) {
-  const [x, y] = scene.center;
-  const angle = wheelAngle(scene);
-  return [x + 99 * Math.cos(angle), y + 99 * Math.sin(angle) + 15];
-}
-
-function carouselAngle(scene) {
-  return scene.elapsed * 1.05;
-}
-
-function carouselSeat(scene) {
-  const [x, y] = scene.center;
-  const angle = carouselAngle(scene);
-  return [x + 86 * Math.sin(angle), y + 91 + 23 * Math.cos(angle)];
+export function rideCue(scene) {
+  const seats = scene.id === "ferris-wheel" ? 8 : 6;
+  const lap = scene.elapsed / scene.seconds * seats;
+  const pass = Math.round(lap);
+  const position = lap - pass + 0.5;
+  return {pass, position, ready: Math.abs(position - 0.5) < (scene.assist ? 0.23 : 0.16)};
 }
 
 function isGrass(red, green, blue) {
   return green > red + 16 && green > blue + 35;
 }
 
-function wheelBackdrop(ground, [x, y], mapWidth, mapHeight) {
+function rideBackdrop(ground, [x, y], mapWidth, mapHeight) {
   const left = x - 128;
   const top = y - 120;
   const patch = document.createElement("canvas");
@@ -39,7 +31,7 @@ function wheelBackdrop(ground, [x, y], mapWidth, mapHeight) {
   const pixels = ctx.getImageData(0, 0, patch.width, patch.height);
   const data = pixels.data;
   const grass = isGrass(data[0], data[1], data[2]) ? data.slice(0, 3) : [164, 205, 83];
-  // Replace the painted wheel and supports with the flat grass inside its enclosure.
+  // Clear the painted ride inside this enclosure while retaining its grass detail.
   for (let i = 0; i < data.length; i += 4) {
     if (isGrass(data[i], data[i + 1], data[i + 2])) continue;
     data.set(grass, i);
@@ -64,9 +56,31 @@ function disc(ctx, x, y, radius, fill) {
   ctx.fill();
 }
 
+function ellipse(ctx, x, y, rx, ry, fill) {
+  ctx.fillStyle = fill;
+  ctx.beginPath();
+  ctx.ellipse(x, y, rx, ry, 0, 0, TAU);
+  ctx.fill();
+}
+
+function paintOwl(ctx, scene, x, y, width) {
+  if (!scene.playing || !scene.owl.complete || !scene.owl.naturalWidth) return;
+  ctx.drawImage(scene.owl, 0, 0, 80, 86, x - width / 2, y - width, width, width * 86 / 80);
+}
+
+function paintCue(ctx, scene, x, y) {
+  if (!scene.playing && !scene.hit) return;
+  const ready = scene.hit || rideCue(scene).ready;
+  ctx.strokeStyle = ready ? "#f7ffc7" : "#8d591b";
+  ctx.lineWidth = ready ? 4 : 3;
+  ctx.beginPath();
+  ctx.arc(x, y, scene.hit ? 15 + (1 - scene.hit / 0.42) * 18 : 12, 0, TAU);
+  ctx.stroke();
+}
+
 function paintWheel(ctx, ground, scene) {
   const [x, y] = scene.center;
-  scene.backdrop ??= wheelBackdrop(ground, scene.center, ctx.canvas.width, ctx.canvas.height);
+  scene.backdrop ??= rideBackdrop(ground, scene.center, ctx.canvas.width, ctx.canvas.height);
   const {patch, left, top} = scene.backdrop;
   ctx.drawImage(patch, left, top);
   ctx.beginPath();
@@ -107,19 +121,87 @@ function paintWheel(ctx, ground, scene) {
     ctx.fillStyle = "#90d9e9";
     ctx.fillRect(sx - 15, sy, 12, 11);
     ctx.fillRect(sx + 3, sy, 12, 11);
+    if (i === 0) paintOwl(ctx, scene, sx, sy + 10, 33);
   }
+  paintCue(ctx, scene, x, y - 108);
+}
+
+function paintHorse(ctx, scene, horse, y) {
+  const {x, ground, bob, index, facing} = horse;
+  const body = ground - 21 + bob;
+  line(ctx, "#805037", 6, [x, y - 21], [x, ground + 4]);
+  line(ctx, "#e2a953", 3, [x, y - 21], [x, ground + 4]);
+  ctx.save();
+  ctx.translate(x, body);
+  ctx.scale(facing, 1);
+  const coat = ["#ffe3a9", "#dca16d", "#fff4d7"][index % 3];
+  ctx.fillStyle = "#77432f";
+  ctx.fillRect(-17, -2, 34, 16);
+  ctx.fillRect(8, -14, 16, 17);
+  ctx.fillRect(-22, -1, 9, 10);
+  ctx.fillRect(-13, 10, 7, 12);
+  ctx.fillRect(8, 10, 7, 12);
+  ctx.fillStyle = coat;
+  ctx.fillRect(-14, 0, 28, 11);
+  ctx.fillRect(10, -11, 13, 11);
+  ctx.fillStyle = "#cb554d";
+  ctx.fillRect(-6, -5, 13, 7);
+  ctx.fillStyle = "#432a23";
+  ctx.fillRect(17, -9, 3, 3);
+  ctx.restore();
+  if (index === 0) paintOwl(ctx, scene, x - 2, body - 3, 29);
+}
+
+function paintCanopy(ctx, x, y) {
+  const rim = y + 1;
+  const tip = y - 120;
+  ellipse(ctx, x, rim + 8, 117, 41, "#a65a3d");
+  ellipse(ctx, x, rim + 3, 118, 40, "#f7d397");
+  for (let i = 0; i < 10; i += 1) {
+    const start = -Math.PI + i * TAU / 10;
+    ctx.beginPath();
+    ctx.moveTo(x, tip);
+    ctx.ellipse(x, rim, 117, 38, 0, start, start + TAU / 10);
+    ctx.closePath();
+    ctx.fillStyle = i % 2 ? "#f4ca71" : "#e86d57";
+    ctx.fill();
+  }
+  for (let i = 0; i < 9; i += 1) {
+    const angle = (i + .5) * Math.PI / 9;
+    ellipse(ctx, x + Math.cos(angle) * 114, rim + Math.sin(angle) * 38 + 4, 9, 8, i % 2 ? "#ef7b61" : "#ffe5a2");
+  }
+  disc(ctx, x, tip + 2, 11, "#9f5838");
+  disc(ctx, x - 1, tip, 8, "#ffe07c");
 }
 
 function paintCarousel(ctx, ground, scene) {
   const [x, y] = scene.center;
-  ctx.save();
-  ctx.translate(x, y);
-  ctx.beginPath();
-  ctx.arc(0, 0, 91, 0, TAU);
-  ctx.clip();
-  ctx.rotate(carouselAngle(scene));
-  ctx.drawImage(ground, -x, -y, ctx.canvas.width, ctx.canvas.height);
-  ctx.restore();
+  scene.backdrop ??= rideBackdrop(ground, scene.center, ctx.canvas.width, ctx.canvas.height);
+  const {patch, left, top} = scene.backdrop;
+  ctx.drawImage(patch, left, top);
+  ellipse(ctx, x + 4, y + 99, 118, 44, "#59883e");
+  ellipse(ctx, x, y + 94, 113, 44, "#9b5538");
+  ellipse(ctx, x, y + 80, 114, 44, "#e6a36a");
+  ellipse(ctx, x, y + 78, 104, 37, "#f6ce92");
+  const horses = [];
+  const rotation = scene.elapsed * TAU / scene.seconds;
+  for (let index = 0; index < 6; index += 1) {
+    const angle = rotation + index * TAU / 6;
+    const depth = Math.cos(angle);
+    horses.push({
+      index, depth, facing: depth >= 0 ? 1 : -1,
+      x: Math.round(x + 87 * Math.sin(angle)),
+      ground: Math.round(y + 75 + 30 * depth),
+      bob: Math.round(Math.sin(angle * 3) * 5),
+    });
+  }
+  horses.sort((a, b) => a.depth - b.depth);
+  for (const horse of horses.filter(item => item.depth < 0)) paintHorse(ctx, scene, horse, y);
+  line(ctx, "#ad613a", 18, [x, y - 32], [x, y + 81]);
+  line(ctx, "#f7c66c", 9, [x, y - 32], [x, y + 81]);
+  for (const horse of horses.filter(item => item.depth >= 0)) paintHorse(ctx, scene, horse, y);
+  paintCanopy(ctx, x, y);
+  paintCue(ctx, scene, x, y + 119);
 }
 
 function paintPopcorn(ctx, _ground, scene) {
@@ -137,6 +219,19 @@ function paintPopcorn(ctx, _ground, scene) {
     ctx.fillRect(px - 4, py - 2, 15, 7);
   }
   ctx.globalAlpha = 1;
+  if (scene.cup) {
+    const {lane, target, drop} = scene.cup;
+    const trayX = x + (lane - 1) * 50;
+    const kernelX = x + (target - 1) * 50;
+    ctx.fillStyle = "#935438";
+    ctx.fillRect(trayX - 16, y + 110, 32, 23);
+    ctx.fillStyle = "#f88d6f";
+    ctx.fillRect(trayX - 13, y + 112, 26, 18);
+    ctx.fillStyle = "#fff0b0";
+    ctx.fillRect(trayX - 4, y + 113, 7, 16);
+    disc(ctx, kernelX, y + 29 + 78 * drop, 7, "#fff5b8");
+    if (scene.hit) disc(ctx, trayX, y + 108, 6, "#ffdf75");
+  }
 }
 
 function paintPond(ctx, _ground, scene) {
@@ -145,10 +240,19 @@ function paintPond(ctx, _ground, scene) {
   for (const [i, [ox, oy]] of [[0, 0], [-66, 134]].entries()) {
     const angle = turn + i * Math.PI;
     const facing = Math.cos(angle) < 0 ? -1 : 1;
-    const px = Math.round(x + ox + Math.sin(angle) * 63);
-    const py = Math.round(y + oy + Math.cos(angle) * 20);
+    let px = x + ox + Math.sin(angle) * 60;
+    let py = y + oy + Math.cos(angle) * 17;
+    if (scene.feed?.duck === i) {
+      const waterX = x + ox + (i ? 26 : -28);
+      const waterY = y + oy + 4;
+      const ripple = Math.sin(Math.PI * scene.feed.time / 1.4);
+      px += (waterX - px) * ripple;
+      py += (waterY - py) * ripple;
+      ellipse(ctx, waterX, waterY, 7 + 11 * ripple, 3 + 5 * ripple, "#a4deeb");
+      disc(ctx, waterX, waterY, 3, "#d39d59");
+    }
     ctx.save();
-    ctx.translate(px, py);
+    ctx.translate(Math.round(px), Math.round(py));
     ctx.scale(facing, 1);
     ctx.fillStyle = "#9edcff";
     ctx.fillRect(-28, 8, 15, 2);
@@ -164,6 +268,12 @@ function paintPond(ctx, _ground, scene) {
     ctx.fillStyle = "#442c22";
     ctx.fillRect(12, -8, 2, 2);
     ctx.restore();
+    if (scene.playing && scene.hungry === i) {
+      disc(ctx, px, py - 25, 8, "#fff7d4");
+      ctx.fillStyle = "#85542f";
+      ctx.fillRect(px - 1, py - 30, 3, 5);
+      ctx.fillRect(px - 1, py - 23, 3, 2);
+    }
   }
 }
 
@@ -174,70 +284,40 @@ const painters = {
   pond: paintPond,
 };
 
-export function rideSeat(scene) {
-  if (scene.id === "ferris-wheel") return wheelSeat(scene);
-  if (scene.id === "carousel") return carouselSeat(scene);
-  return scene.stop;
-}
-
-export function installAttractions(world, map, {start, finish}) {
-  const ground = world.querySelector(".park-map__ground");
-  const canvas = world.querySelector(".park-effects");
-  const controls = world.querySelector(".park-attractions");
-  const status = document.querySelector(".park-ride-status");
+export function createAttractions(canvas, ground, attractions) {
   const ctx = canvas.getContext("2d");
-  const active = new Set();
-  if (!ctx) return {tick() {}};
-  ctx.imageSmoothingEnabled = false;
-
-  function stop(scene) {
-    active.delete(scene);
-    scene.button.setAttribute("aria-pressed", "false");
-    finish(scene);
-    status.textContent = `${scene.label} has stopped.`;
-  }
+  const owl = new Image();
+  owl.src = "/assets/hero-owl/owl-flight.png";
+  const scenes = attractions.map((attraction, index) => ({
+    ...attraction, elapsed: index * 0.39, hit: 0, owl, playing: false,
+  }));
+  let sincePaint = 0;
 
   function render() {
+    if (!ctx || !ground.naturalWidth) return;
     ctx.clearRect(0, 0, canvas.width, canvas.height);
-    if (!ground.complete || !ground.naturalWidth) return;
-    for (const scene of active) painters[scene.id](ctx, ground, scene);
+    ctx.imageSmoothingEnabled = false;
+    for (const scene of scenes) painters[scene.id](ctx, ground, scene);
   }
 
-  for (const attraction of map.attractions) {
-    const scene = {...attraction, elapsed: 0};
-    const button = document.createElement("button");
-    button.className = "park-attraction";
-    button.type = "button";
-    button.dataset.attraction = scene.id;
-    button.textContent = scene.label;
-    button.setAttribute("aria-pressed", "false");
-    button.style.left = scene.marker[0] * 100 / map.width + "%";
-    button.style.top = scene.marker[1] * 100 / map.height + "%";
-    scene.button = button;
-    button.addEventListener("click", () => {
-      if (active.has(scene)) {
-        stop(scene);
-        render();
-        return;
-      }
-      scene.elapsed = 0;
-      active.add(scene);
-      button.setAttribute("aria-pressed", "true");
-      status.hidden = false;
-      status.textContent = scene.activity;
-      start(scene);
-    });
-    controls.append(button);
-  }
-
+  ground.addEventListener("load", render, {once: true});
+  if (ground.complete) render();
   return {
-    tick(delta) {
-      if (!active.size) return;
-      for (const scene of active) {
-        scene.elapsed += delta;
-        if (scene.elapsed >= scene.seconds) stop(scene);
+    scenes,
+    tick(delta, visible, ambient) {
+      for (const scene of scenes) {
+        if (ambient || scene.playing) scene.elapsed += scene.assist ? delta * .82 : delta;
+        scene.hit = Math.max(0, scene.hit - delta);
+        if (scene.feed) {
+          scene.feed.time -= delta;
+          if (scene.feed.time <= 0) scene.feed = null;
+        }
       }
-      render();
+      sincePaint += delta;
+      if (visible && sincePaint >= 1 / 32) {
+        sincePaint = 0;
+        render();
+      }
     },
   };
 }

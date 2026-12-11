@@ -1,22 +1,11 @@
-.education-page .site-header {
-  padding-top: max(16px, env(safe-area-inset-top));
-}
-
-.education-page .site-header__inner,
 .education-shell,
 .academic-footer {
-  width: min(672px, calc(100% - 44px));
+  width: var(--portfolio-rail);
   margin-inline: auto;
 }
 
-.education-page .site-header__inner {
-  left: auto;
-  flex: none;
-  transform: none;
-}
-
 .education-shell {
-  margin-top: 52px;
+  padding-top: var(--portfolio-page-top);
 }
 
 .education-shell h1,
@@ -187,16 +176,6 @@
 }
 
 @media (max-width: 520px) {
-  .education-page .site-header__inner,
-  .education-shell,
-  .academic-footer {
-    width: calc(100% - 36px);
-  }
-
-  .education-shell {
-    margin-top: 38px;
-  }
-
   .academic-degree {
     padding-inline: 17px;
   }

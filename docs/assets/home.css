@@ -70,6 +70,13 @@
   box-shadow: none;
 }
 
+.home-page .spotify-art picture,
+.home-page .clients-card .clients-image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
 .home-page .spotify-card .spotify-art img {
   filter: none;
 }
@@ -97,9 +104,11 @@
   height: 100%;
   min-height: 0;
   margin: 0;
-  object-fit: cover;
-  object-position: 50% 52%;
   transform: none;
+}
+
+.home-page .clients-card .clients-image img {
+  object-fit: cover;
 }
 
 .home-page .clients-card .card-copy {

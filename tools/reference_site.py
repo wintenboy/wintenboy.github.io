@@ -237,9 +237,11 @@ def render_reference_site(profile, details):
         "PARK_DATA": park_data,
         "GOOGLE_SCHOLAR": escape(scholar_url(profile)),
         "RESEARCH_NOTE": "Publications and conference presentations.",
-        "RESEARCH_IMG": artwork("research"),
+        "RESEARCH_IMG": artwork("home-research-works"),
+        "RESEARCH_MOTION": artwork("home-research-works-loop"),
         "RESEARCH_TITLE": "Research record",
-        "PLAYLIST_IMG": artwork("record"),
+        "RECORD_IMG": artwork("home-research-record"),
+        "RECORD_MOTION": artwork("home-research-record-loop"),
         "WORK_TITLE": "Selected work",
         "WORK_INTRO": "Industrial projects in process modeling, computer vision, and applied AI.",
     }

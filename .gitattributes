@@ -1,6 +1,7 @@
 * text=auto eol=lf
 *.pdf binary
 *.webp binary
+*.gif binary
 *.woff2 binary
 *.png binary
 *.jpg binary

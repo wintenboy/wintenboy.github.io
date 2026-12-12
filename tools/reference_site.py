@@ -10,7 +10,7 @@ from seo import SITE_URL, page_head, profile_schema
 ROOT = Path(__file__).resolve().parents[1]
 FRONTEND = ROOT / "site/reference"
 ART = "/assets/portfolio-art/retro"
-TAB_WIDGET_STYLE = '<link rel="stylesheet" href="/assets/portfolio-widgets.css?v=research-grid">'
+TAB_WIDGET_STYLE = '<link rel="stylesheet" href="/assets/portfolio-widgets.css?v=research-pairs">'
 WIDGET_EDITOR_ASSETS = (
     '<link rel="stylesheet" href="/assets/widget-layout.css?v=retro-widgets">\n'
     '  <script type="module" src="/assets/widget-layout.js?v=hold-to-edit"></script>'
@@ -20,7 +20,7 @@ PORTFOLIO_THEME = (
     '<meta name="theme-color" content="#dcf3f0">\n'
     '  <link rel="preload" href="/assets/fonts/nunito-latin.woff2" as="font" type="font/woff2" crossorigin>\n'
     '  <link rel="stylesheet" href="/assets/portfolio-nav.css?v=drag-tabs" data-astro-transition-persist="portfolio-nav-drag-tabs">\n'
-    '  <link rel="stylesheet" href="/assets/portfolio-theme.css?v=drag-tabs" data-astro-transition-persist="portfolio-theme-drag-tabs">\n'
+    '  <link rel="stylesheet" href="/assets/portfolio-theme.css?v=field-loops" data-astro-transition-persist="portfolio-theme-field-loops">\n'
     '  <script type="module" src="/assets/portfolio-nav.js?v=drag-tabs"></script>'
 )
 
@@ -37,12 +37,24 @@ def artwork(name):
     return f"{ART}/{name}.webp"
 
 
-def project_image(project):
+def animated_artwork(name):
+    path = f"{ART}/{name}.gif"
+    return path if (ROOT / "docs" / path.lstrip("/")).is_file() else artwork(name)
+
+
+def description_html(text):
+    """Allow short emphasis and a decorative opening emoji in portfolio copy."""
+    safe = escape(text)
+    safe = re.sub(r"^([🔎🏆🎓]) ", r'<span aria-hidden="true">\1</span> ', safe)
+    return re.sub(r"\*\*([^*\n]+)\*\*", r'<strong class="copy-highlight">\1</strong>', safe)
+
+
+def project_image(project, *, animated=False):
     slug = project["id"]
     image = artwork(slug)
     if not (ROOT / "docs" / image.lstrip("/")).is_file():
-        return artwork("projects")
-    return image
+        slug = "projects"
+    return animated_artwork(slug) if animated else artwork(slug)
 
 
 def case_content(project, sections, heading_level=3):
@@ -61,7 +73,7 @@ def case_content(project, sections, heading_level=3):
     )
     rows = []
     for heading, *paragraphs in sections:
-        text = "".join(f"<p>{escape(paragraph)}</p>" for paragraph in paragraphs)
+        text = "".join(f"<p>{description_html(paragraph)}</p>" for paragraph in paragraphs)
         rows.append(f'<section class="case-study-section"><{heading_tag}>{escape(heading)}</{heading_tag}>{text}</section>')
     return intro, "\n".join(rows)
 
@@ -76,7 +88,7 @@ def work_content(templates, projects, details, name):
             "SLUG": escape(slug),
             "NAME": escape(project["name"]),
             "CARD_TITLE": escape(project.get("card_title", project["name"])),
-            "IMAGE": escape(project_image(project)),
+            "IMAGE": escape(project_image(project, animated=True)),
             "SUMMARY": escape(project["summary"]),
             "CASE_HREF": escape(path),
             "CARD_CLASS": f"case-card--{classes[index % len(classes)]}",
@@ -132,6 +144,8 @@ def canvas_art():
     tiles = json.loads((FRONTEND / "canvas-props.json").read_text(encoding="utf-8"))
     for layer, tile in enumerate(tiles, start=1):
         tile["zIndex"] = layer
+        if tile["src"].startswith(ART + "/"):
+            tile["src"] = animated_artwork(Path(tile["src"]).stem)
     # Astro serializes arrays as type 1 and scalar and object entries as type 0.
     entries = [[0, {key: [0, value] for key, value in tile.items()}] for tile in tiles]
     props = {"images": [1, entries]}
@@ -197,7 +211,9 @@ def render_reference_site(profile, details):
     park_tiles = []
     for district in park["districts"]:
         slug = escape(district["id"])
-        image = escape(district.get("image", park["image"]))
+        plate = district.get("image", park["image"])
+        loop = plate.removesuffix(".webp") + ".gif"
+        image = escape(loop if (ROOT / "docs" / loop.lstrip("/")).is_file() else plate)
         loading = 'fetchpriority="high"' if slug == "festival" else 'loading="lazy"'
         park_tiles.append(
             f'<img class="park-map__ground" data-district="{slug}" src="{image}" alt="" '
@@ -205,6 +221,7 @@ def render_reference_site(profile, details):
         )
     park_data = json.dumps({
         "catalog": catalog,
+        "village": json.loads((ROOT / "content/village.json").read_text(encoding="utf-8")),
         "map": {key: park[key] for key in ("width", "height", "trails", "districts", "attractions", "stations")},
     }, ensure_ascii=False).replace("<", "\\u003c")
     skills = []
@@ -238,13 +255,14 @@ def render_reference_site(profile, details):
         "OWL": templates["owl"],
         "CONTACT": escape(contact),
         "CONTACT_LABEL": "Visit the UNNEST website",
+        "GITHUB": escape(next(link["href"] for link in profile["links"] if link["label"] == "GitHub")),
         "EXPERIENCE": escape(profile["university"]),
         "EXPERIENCE_NOTE": escape(profile["role"]),
         "EXPERIENCE_IMG": "/assets/canvas-logos/yonsei.png",
         "PROJECT_NOTE": "Projects across industrial data and applied AI.",
-        "PROJECT_IMG": artwork("projects"),
+        "PROJECT_IMG": animated_artwork("projects"),
         "TOPICS_TITLE": "Research areas",
-        "TOPICS_IMG": artwork("topics"),
+        "TOPICS_IMG": animated_artwork("topics"),
         "TOPIC_CHIPS": "".join(f'<span class="industry-chip">{escape(topic)}</span>' for topic in profile.get("topics", [])),
         "SKILL_ITEMS": "".join(skills),
         "PARK_WIDTH": park["width"],
@@ -290,7 +308,7 @@ def render_reference_site(profile, details):
         "work": page("work", "work", work_title, common["WORK_INTRO"],
                      (artwork("posco"), "A hot steel plate on a rolling line")),
         "skills": page("skills-park", "skills", f"Skills Park | {name}",
-                       "Explore six pixel-art districts, visit festival rides, and meet technology-stack characters on their rounds.",
+                       "Meet Seungyeol Ryu’s technology stack in six pixel-art districts. Visit rides, fish at the pond and pier, and help the neighbors.",
                        (park["image"], "Pixel-art park with a Ferris wheel, carousel, popcorn stand, and pond")),
     }
     for project in projects:
@@ -302,6 +320,6 @@ def render_reference_site(profile, details):
         pages[route] = page(
             "case-page", route, f'{project["name"]} | {name}', project["summary"], (image, image_alt),
             CASE_NAME=escape(project["name"]), CASE_SUMMARY=escape(project["summary"]),
-            CASE_IMAGE=escape(image), CASE_IMAGE_ALT=escape(image_alt), CASE_INTRO=intro, CASE_BODY=body,
+            CASE_IMAGE=escape(project_image(project, animated=True)), CASE_IMAGE_ALT=escape(image_alt), CASE_INTRO=intro, CASE_BODY=body,
         )
     return pages

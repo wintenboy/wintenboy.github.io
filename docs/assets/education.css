@@ -62,8 +62,32 @@
 }
 
 .academic-degree h2,
-.academic-program {
+.academic-program,
+.degree-facts {
   grid-column: 1 / -1;
+}
+
+.degree-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 5px 0 0;
+  color: var(--portfolio-muted);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.degree-facts strong {
+  color: var(--portfolio-ink);
+}
+
+.academic-experience > h2 span {
+  font-size: .68em;
+  vertical-align: .1em;
+}
+
+.academic-labs[data-widget-grid="recognition"]:not(.widget-layout) {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
 }
 
 .academic-degree h2 {

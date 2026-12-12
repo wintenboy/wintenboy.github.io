@@ -146,6 +146,11 @@ export function createActivities({progress, award, stationById}) {
 
   return {
     close, openRide, openSkill, openStation,
+    message(id, name, description, hint, seconds = 0) {
+      open(id, name, description);
+      display.textContent = hint;
+      if (seconds) active.update = run => { if (run.elapsed >= seconds) close(); };
+    },
     get id() { return active?.id; },
     tick(delta) {
       if (!active) return;

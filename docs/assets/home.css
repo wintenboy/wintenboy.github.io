@@ -16,6 +16,23 @@
   line-height: 1.06;
 }
 
+.about-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.about-heading a {
+  color: var(--portfolio-link);
+  font-size: 14px;
+  font-weight: 700;
+  text-underline-offset: 3px;
+}
+
+.about-heading a:hover {
+  text-decoration: underline;
+}
+
 .home-page .industry-chip {
   background: var(--widget-face);
   box-shadow: inset 0 0 0 1px #cadbcc;

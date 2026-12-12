@@ -6,15 +6,15 @@
     "sk-hynix-dss-8th-cohort": [
       [
         "Reducing SSD qualification test time",
-        "The project is planning an agent that uses historical test and failure records to propose shorter test sequences for entire SSD lots. The planned comparison weighs estimated time savings against the risk of missed defects. Engineers will review the evidence behind each proposed change."
+        "An SSD lot finishes testing when its last drive is done. The proposed agent uses test records to find steps that could be shortened or skipped for the whole lot. Engineers will weigh **time saved against the risk of missed defects** for each candidate sequence."
       ],
       [
         "Generating patterns for optical proximity correction",
-        "The project plans to identify full-chip design patterns that existing calibration data cover poorly. A diffusion model conditioned on optical features will generate patterns for those gaps. The planned evaluation measures pattern coverage and the accuracy of the recalibrated model on separate verification layouts."
+        "The team will compare patterns on a chip with the patterns used to calibrate its optical proximity correction model. A diffusion model will generate examples for the gaps. The team will then test whether those examples improve accuracy on separate layouts."
       ],
       [
         "Research mentoring",
-        "I reviewed key papers with the researchers, helped refine their research questions, and advised on experiment design and evaluation criteria."
+        "I review key papers with the researchers and help them turn each research question into an experiment with clear evaluation criteria."
       ]
     ],
     "sk-hynix-dss-7th-cohort": [
@@ -52,35 +52,39 @@
       ]
     ],
     "education": [
-      ["At Yonsei", "I joined the System Intelligence Lab in 2024. My first-author paper in IEEE Access looks at training a surface defect detector on data that already contains defects. At INFORMS I presented a method for choosing a classifier for each time series."],
+      ["At Yonsei", "I joined the System Intelligence Lab in 2024. My **first-author paper in IEEE Access** studies how to train a detector when some images labeled normal already contain defects."],
       ["At the Catholic University of Korea", "I worked in the Applied AI Lab on caregiver matching and care product recommendations. The first project led to a granted patent. The second led to a published application."],
-      ["At UNNEST", "I am the CTO. We build AI agents that organizations can run on their own networks."]
+      ["At UNNEST", "As **Chief Technology Officer**, I build AI agents that organizations can run on their own networks."]
     ],
     "furnace-process-forecasting": [
       ["Learning from trends and fluctuations", "During active melting, an induction furnace can produce sharp swings in cooling-water temperature. The model separates each sensor series into a slow trend and a faster remainder, then trains the two representations to predict what comes next together."],
-      ["Monitoring the melting endpoint", "On two cooling-water channels, the study reports mean absolute error reductions of 11.9% and 4.0% against the comparison methods. The predicted temperature trajectories helped identify when melting was complete."]
+      ["Monitoring the melting endpoint", "On two cooling-water channels, the study reports **11.9% and 4.0% reductions in mean absolute error** against the comparison methods. The predicted temperature trajectories helped identify when melting was complete."]
     ],
     "surface-defect-detection": [
       ["Temperature for positive pairs", "A production image labeled normal may still contain a defect. We made two augmented views of each training image. We compared their cosine similarity with the similarities between those views and the rest of the mini-batch. The p-value from a two-sided one-sample t-test picked one of two InfoNCE temperatures. At the lower temperature, difficult negative pairs have a stronger effect on training."],
-      ["Scoring new images", "After training, we used k-nearest neighbors on the encoder features before the projection layer. Each image got one anomaly score. Locating the faulty region within an image would need a separate evaluation."],
+      ["Scoring new images", "We used k-nearest neighbors to compare image features from the encoder, before the projection layer. The detector assigned **one anomaly score per image**. Locating the faulty region would need a separate evaluation."],
       ["What the temperature comparison showed", "The adaptive rule gave a higher mean ROC AUC than the fixed and random settings tested on Surface Crack and Magnetic Tile. We also evaluated image-level detection on KolektorSDD2. Similarities within a mini-batch share samples, so in the paper we used the p-value as a training rule."]
     ],
     "informs-2026": [
-      ["Picking a classifier for each input", "A classifier can rank first on a dataset and still miss a series that another model gets right. The router reads dataset metadata, tokens made from the series, and a text description. It picks a pre-trained classifier, which then predicts the class."],
+      ["Picking a classifier for each input", "A classifier can rank first on a dataset and still miss a series that another model gets right. Our router picks **a classifier for each time series** using dataset metadata, tokens from the series, and a text description."],
       ["Training the router", "Several classifiers can get the same example right. We used Partial Cross-Entropy and Reinforcement Learning from Calibrated Decision to train the router on those examples. At INFORMS I compared this with running one classifier per dataset across 18 UCR 2019 datasets."]
     ],
+    "kiie-korms-2023": [
+      ["When a defect looks normal to the model", "A surface inspection system learns what normal material looks like from training images. If some of those images contain scratches or cracks, the system can learn to accept the very defects it should flag."],
+      ["The research question", "🔎 Our 2023 oral presentation explored **adaptive self-supervised learning** for this setting. We asked how a detector could learn useful visual features even when the training set contains mislabeled examples."]
+    ],
     "solideo": [
-      ["Routing a request", "I coordinated the prototype team, managed the schedule, and worked on the workflow and database design. When a request is missing information, the chat asks a follow-up. The regulation search agent uses vector search and graph traversal. A separate agent handles forms."],
+      ["Routing a request", "I **coordinated the prototype team** and worked on the workflow and database design. The assistant asks follow-up questions, finds the relevant regulations using vector search and graph traversal, and passes forms to a separate agent."],
       ["Reviewing a form", "The prototype routes the form to a person for review. The memory agent carries the original request forward when the user answers a follow-up. We submitted the prototype to a public-service innovation competition."]
     ],
     "ecopro": [
-      ["Matching sensor and lab records", "The sensor data came as timestamped readings. The lab reported ICP results by production lot. I worked on identifying which stretch of sensor data belonged to each tested lot, so those records could be paired for training."],
+      ["Matching sensor and lab records", "The sensors recorded measurements over time. The lab reported metal concentrations by production lot. I **matched each lot to its sensor readings** so we could use both records to train the model."],
       ["Estimating metal concentration", "I worked on features that track changes in sensor readings and how different process variables move together. The virtual metrology model estimated ICP metal concentrations from QCP sensor readings. Those estimates could help the team investigate where contamination arose."],
       ["Equipment health index", "I also worked on an equipment health index and a criterion for judging whether the sensor signals could give early warning of a change in equipment condition."]
     ],
     "posco": [
       ["Measuring the direction of the bend", "I helped select usable frames and extract the plate’s lower edge. In the pipeline shown here, the team labeled plates in CVAT and used YOLO11-seg for segmentation. The entry and exit cameras face different directions, so we flipped the entry images. We kept the sign of the curvature to distinguish an upward bend from a downward one."],
-      ["Two passes ahead", "Entry and exit images came from different collection dates, so consecutive passes of the same plate were hard to pair. We matched frames from the same side of the line, two passes apart. I helped build the support vector regression model using the image-derived warping index and process measurements such as rolling speed and plate thickness."]
+      ["Two passes ahead", "We matched images of the same plate taken from the same side of the line, **two rolling passes apart**. I helped build a support vector regression model that combined the plate’s curvature with rolling speed and thickness to forecast the next bend."]
     ],
     "care-products": [
       ["From a patient profile to a shortlist", "The team combined intake and consultation records with product information and reviews. We shortlisted products that suited the patient, then checked whether those items could be used in their care setting."],
@@ -91,8 +95,7 @@
       ["Patent", "I am a co-inventor on the resulting Korean patent 10-2635315."]
     ],
     "data-analysis-assistant": [
-      ["Review data behind the chat", "The patent covers preparing blog reviews and purchase reviews in a common database. The analysis module reads a marketer’s question, then selects and runs an analysis. Examples include extracting keywords and plotting the distribution of star ratings."],
-      ["Inventors", "Jaeyeon Jang, Geon Woo Kim, Hyeoni Kim, Chae Won Yun, and Seungyeol Ryu."]
+      ["Review data behind the chat", "The system brings blog and purchase reviews into one database. It uses **the marketer’s question** to choose an analysis, such as extracting keywords or plotting star ratings."]
     ],
     "caregiver-patient-matching": [
       ["How location enters training", "The patent compares the patient’s hospital location and the caregiver’s area of residence. It describes filtering pairs below a minimum match score or keeping the score as a feature."],
@@ -103,7 +106,7 @@
     ],
     "special-topics-semiconductor-data-science-1": [
       ["Course focus", "The course applies data science to semiconductor manufacturing. Its topics include association rule learning, class imbalance, and data preprocessing. Students review research papers and develop plans for their own projects."],
-      ["Teaching assistance", "I helped prepare course materials, explained the requirements for key paper and research plan presentations, and supported assessment for presentations and exams."]
+      ["Teaching assistance", "I helped prepare course materials and explained how to present **a key paper and a research plan**. I also helped assess presentations and exams."]
     ],
     "machine-learning-1": [
       ["Regression assignment", "I helped prepare an assignment on predicting plate-tip warping from rolling-process measurements. The handout asked students to handle missing values and categorical variables, then compare multiple linear regression, Ridge, and Lasso. The submission included train and validation scores for R² and RMSE and a cross-validation result for a regularized model."],

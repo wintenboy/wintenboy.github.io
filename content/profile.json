@@ -15,6 +15,7 @@
   ],
   "topics": [
     "Surface defect detection",
+    "Anomaly detection",
     "Time-series classification",
     "Federated learning",
     "AI Agent"
@@ -84,6 +85,7 @@
       "featured": true
     },
     {
+      "id": "kiie-korms-2023",
       "type": "Conference presentation",
       "year": "2023",
       "title": "Adaptive Self-Supervised Learning: Development of a Robust Surface Anomaly Detection Model Against Data Noise",
@@ -91,10 +93,10 @@
       "details": "Oral presentation",
       "credit": "Seungyeol Ryu, Geon Woo Kim, and Jaeyeon Jang",
       "role": "First author",
-      "summary": "",
+      "summary": "How can a model learn to spot surface defects when some training images are mislabeled?",
       "href": "",
       "link_label": "",
-      "featured": false
+      "featured": true
     }
   ],
   "patents": [
@@ -134,11 +136,15 @@
     {
       "name": "Yonsei University",
       "detail": "Integrated M.S.–Ph.D. program in Industrial Engineering",
+      "gpa": "4.21 / 4.5",
+      "advisor": "Prof. Chang Ouk Kim",
       "period": "2024–present"
     },
     {
       "name": "The Catholic University of Korea",
       "detail": "B.S. in International Studies and Business (Data Science Track)",
+      "gpa": "4.4 / 4.5",
+      "advisor": "Prof. Jaeyeon Jang",
       "period": "2018–2024"
     }
   ],
@@ -335,6 +341,7 @@
   "recognition": [
     {
       "name": "Summa cum laude",
+      "distinction": "Ranked 1st in department",
       "detail": "The Catholic University of Korea",
       "period": "2024"
     },
@@ -347,6 +354,18 @@
       "name": "Data Analysis Competition, First Prize",
       "detail": "The Catholic University of Korea",
       "period": "2022"
+    }
+  ],
+  "certifications": [
+    {
+      "name": "Advanced Data Analytics Semi-Professional (ADsP)",
+      "detail": "Korea Data Agency",
+      "period": "2021"
+    },
+    {
+      "name": "The Test of English for International Trade, Level 1",
+      "detail": "KCCI",
+      "period": "2021"
     }
   ]
 }

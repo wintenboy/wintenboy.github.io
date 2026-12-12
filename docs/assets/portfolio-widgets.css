@@ -16,7 +16,7 @@
 }
 
 .tab-widgets .publication-list:not(.widget-layout) {
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   grid-auto-rows: 1fr;
 }
 
@@ -217,7 +217,7 @@
 }
 
 @media (max-width: 540px) {
-  .tab-widgets :is(.academic-record-list, .academic-degrees, .academic-labs, .academic-notes):not(.widget-layout),
+  .tab-widgets :is(.publication-list, .academic-record-list, .academic-degrees, .academic-labs, .academic-notes):not(.widget-layout),
   .work-shell.tab-widgets .work-grid:not(.widget-layout) {
     grid-template-columns: minmax(0, 1fr);
   }

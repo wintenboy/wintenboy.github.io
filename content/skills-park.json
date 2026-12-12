@@ -30,12 +30,12 @@
     {"id": "pond", "label": "Pond", "marker": [1175, 888], "stop": [1294, 753], "center": [1174, 674], "seconds": 12, "challenge": "Feed the Ducks", "intro": "The resident ducks swim up for crumbs.", "stamp": "Duck keeper"}
   ],
   "districts": [
-    {"id": "agent", "name": "Agent Lab", "col": 0, "row": 0, "image": "/assets/skills/park-agent.webp", "color": "#747eb5", "caption": "Codex · Claude", "station": "patch", "npcStarts": [[430, 528], [1100, 528]]},
+    {"id": "agent", "name": "Agent Lab", "col": 0, "row": 0, "image": "/assets/skills/park-agent.webp", "color": "#747eb5", "caption": "Codex · Claude · LangChain · LangGraph", "station": "patch", "npcStarts": [[430, 528], [1100, 528], [768, 320], [768, 756]]},
     {"id": "festival", "name": "Festival Plaza", "col": 1, "row": 0, "color": "#bf745a", "caption": "Ferris wheel · Carousel · Food stand · Pond", "npcStarts": [[640, 528], [900, 528]]},
     {"id": "design", "name": "Design Garden", "col": 2, "row": 0, "image": "/assets/skills/park-design.webp", "color": "#9c699f", "caption": "Figma · Flower", "station": "federation", "npcStarts": [[385, 528], [1130, 528]]},
     {"id": "training", "name": "Training Field", "col": 0, "row": 1, "image": "/assets/skills/park-training.webp", "color": "#b57842", "caption": "PyTorch · Linux", "station": "training-run", "npcStarts": [[386, 528], [1150, 528]]},
     {"id": "docks", "name": "Container Docks", "col": 1, "row": 1, "image": "/assets/skills/park-docks.webp", "color": "#417c94", "caption": "Docker · Jenkins", "station": "delivery", "npcStarts": [[450, 528], [1080, 528]], "loop": false},
-    {"id": "workshop", "name": "Observatory", "col": 2, "row": 1, "image": "/assets/skills/park-workshop.webp", "color": "#527b60", "caption": "Park finale", "station": "observatory", "npcStarts": [[440, 528], [1140, 528]]}
+    {"id": "workshop", "name": "Observatory", "col": 2, "row": 1, "image": "/assets/skills/park-workshop.webp", "color": "#527b60", "caption": "Python · Rust · Pydantic AI", "station": "observatory", "npcStarts": [[440, 528], [1140, 528], [768, 320]]}
   ],
   "stations": [
     {

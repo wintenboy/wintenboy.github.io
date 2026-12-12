@@ -1,6 +1,7 @@
 import {createTerrain, distance} from "./park-world.js?v=autonomous-park";
 import {createAttractions, rideGuestPosition} from "./park-attractions.js?v=autonomous-park";
-import {createActivities, loadProgress} from "./park-activities.js?v=autonomous-park";
+import {createActivities, loadProgress} from "./park-activities.js?v=pond";
+import {createVillage} from "./park-village.js?v=pond";
 
 const directions = {
   ArrowLeft: [-1, 0], KeyA: [-1, 0],
@@ -20,7 +21,7 @@ function spriteInfo(skill, atlas) {
   return {file: skill.icon, columns: 1, column: 0, frames: 1, icon: true};
 }
 
-function mountPark({catalog, map}) {
+function mountPark({catalog, map, village: data}) {
   const viewport = document.getElementById("park-viewport");
   const world = document.getElementById("park-map");
   const field = world.querySelector(".park-characters");
@@ -53,13 +54,15 @@ function mountPark({catalog, map}) {
   let waypoints = [];
   let boarding = false;
 
+  const spawn = terrain.worldPoint(terrain.hub, [768, 552]);
   const player = {
-    ...terrain.worldPoint(terrain.hub, [768, 552]),
+    ...spawn,
     el: world.querySelector(".park-player"),
     direction: 1,
   };
   const focusMap = () => viewport.focus({preventScroll: true});
   const activities = createActivities({progress, award, stationById});
+  const village = createVillage({data, terrain, player, world, activities, walkTo, travel, positionMarker, focusMap, announce});
 
   function announce(message) {
     announcement.textContent = message;
@@ -82,7 +85,10 @@ function mountPark({catalog, map}) {
   }
 
   function centerOn({x, y}) {
-    viewport.scrollLeft = x * scale - viewportWidth / 2;
+    // Frame the plaza pond beside the owl on a phone without clipping the spawn.
+    const nearSpawn = Math.max(0, 1 - distance(player, spawn) / 500);
+    const offset = nearSpawn * Math.min(viewportWidth * .15, Math.max(0, 465 * scale - viewportWidth / 2));
+    viewport.scrollLeft = x * scale - viewportWidth / 2 + offset;
     viewport.scrollTop = y * scale - viewportHeight / 2;
   }
 
@@ -119,6 +125,7 @@ function mountPark({catalog, map}) {
   }
 
   function checkVicinity(now) {
+    if (village.engaged || activities.id === "village") return;
     let closest;
     let best = 78;
     for (const marker of markers) {
@@ -143,6 +150,7 @@ function mountPark({catalog, map}) {
   }
 
   function cancelRoute() {
+    village.cancel();
     waypoints = [];
     target.hidden = true;
   }
@@ -154,6 +162,7 @@ function mountPark({catalog, map}) {
   }
 
   function walkTo(point) {
+    keys.clear();
     const path = terrain.route(player, point);
     if (!path.length) return;
     waypoints = path.filter((step, index) => !index || distance(step, path[index - 1]) > 1);
@@ -239,6 +248,7 @@ function mountPark({catalog, map}) {
   }
 
   function greet(npc, show = true) {
+    if (show) village.cancel();
     if (!progress.skills.has(npc.skill.name)) {
       progress.skills.add(npc.skill.name);
       progress.save();
@@ -585,6 +595,7 @@ function mountPark({catalog, map}) {
     lastTime = now;
     movePlayer(delta);
     for (const npc of characters) roam(npc, now, delta);
+    village.tick(delta, now, !waypoints.length);
     checkVicinity(now);
     attractions.tick(delta, canvasVisible(), !reduced.matches);
     activities.tick(delta);
@@ -601,10 +612,15 @@ function mountPark({catalog, map}) {
   document.addEventListener("keydown", event => {
     if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
     if (event.key === "Escape") {
+      cancelRoute();
       activities.close();
       return;
     }
     if (hasControl(event.target)) return;
+    if ((event.code === "Space" || event.code === "KeyE") && !event.repeat && village.action()) {
+      event.preventDefault();
+      return;
+    }
     if (!directions[event.code]) return;
     event.preventDefault();
     if (!keys.size) cancelRoute();
@@ -645,6 +661,11 @@ function mountPark({catalog, map}) {
     pan = null;
     delete viewport.dataset.panning;
     if (gesture.moved || event.type !== "pointerup") return;
+    if (village.fishing) {
+      village.action();
+      return;
+    }
+    village.cancel();
     const point = {
       x: (event.clientX - gesture.rect.left + gesture.left) / scale,
       y: (event.clientY - gesture.rect.top + gesture.top) / scale,

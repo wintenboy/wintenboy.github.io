@@ -11,7 +11,7 @@ import subprocess
 from tempfile import TemporaryDirectory
 
 from reference_site import PORTFOLIO_THEME, TAB_WIDGET_STYLE, WIDGET_EDITOR_ASSETS, artwork
-from reference_site import render_portfolio_header, render_reference_site, scholar_url
+from reference_site import animated_artwork, description_html, render_portfolio_header, render_reference_site, scholar_url
 from seo import SITE_URL as PORTFOLIO_URL
 from seo import DEFAULT_IMAGE, page_head, sitemap
 
@@ -324,7 +324,7 @@ def render_home(template, profile, labels, language, specimen):
 def article_sections(sections):
     parts = []
     for heading, *paragraphs in sections:
-        content = "".join(f"<p>{escape(p)}</p>" for p in paragraphs)
+        content = "".join(f"<p>{description_html(p)}</p>" for p in paragraphs)
         parts.append(f'<section><h2>{escape(heading)}</h2>{content}</section>')
     return "\n".join(parts)
 
@@ -345,10 +345,29 @@ def render_education(profile, labels, details):
     for entry in profile["education"]:
         mark = logos.get(entry["name"])
         logo = f'<img class="academic-mark" src="/assets/canvas-logos/{mark}" alt="">' if mark else ""
+        facts = []
+        if entry.get("gpa"):
+            facts.append(f'<span>GPA <strong>{escape(entry["gpa"])}</strong></span>')
+        if entry.get("advisor"):
+            facts.append(f'<span>Advisor <strong>{escape(entry["advisor"])}</strong></span>')
+        metadata = f'<p class="degree-facts">{"".join(facts)}</p>' if facts else ""
         degrees.append(
             f'<li class="academic-degree bento-card" data-widget="{escape(entry["name"])}"><p class="academic-period">{escape(entry["period"])}</p>'
             f'{logo}<h2>{escape(entry["name"])}</h2>'
-            f'<p class="academic-program">{escape(entry["detail"])}</p></li>'
+            f'<p class="academic-program">{escape(entry["detail"])}</p>{metadata}</li>'
+        )
+    credentials = []
+    for key, heading, symbol in (("recognition", "Honors", "🏆"), ("certifications", "Certifications", "🎓")):
+        entries = []
+        for item in profile[key]:
+            note = item["detail"]
+            if item.get("distinction"):
+                note += " · " + item["distinction"]
+            entries.append(record(item["name"], item["period"], note))
+        credentials.append(
+            f'<section class="academic-experience" id="{key}" aria-labelledby="{key}-title">'
+            f'<h2 id="{key}-title"><span aria-hidden="true">{symbol}</span> {heading}</h2>'
+            f'<ul class="academic-labs" role="list" data-widget-grid="{key}">{"".join(entries)}</ul></section>'
         )
     return template.substitute(
         seo=page_head(
@@ -360,6 +379,7 @@ def render_education(profile, labels, details):
         degrees="\n".join(degrees),
         experience_title=escape(labels["experience_label"]),
         experience=timeline(profile["experience"]),
+        credentials="\n    ".join(credentials),
         notes=article_sections(details["education"]),
     )
 
@@ -418,7 +438,7 @@ def render_mentoring(template, profile, details):
         summary = escape(item["summary"])
         outcome = item.get("outcome")
         outcome_html = (
-            f'\n            <p class="mentoring-outcome">{escape(outcome)}</p>' if outcome else ""
+            f'\n            <p class="mentoring-outcome"><span aria-hidden="true">🏆</span> {escape(outcome)}</p>' if outcome else ""
         )
         mark = academic_record_mark(item["logo"], item["detail"])
         records.append(f'''<li data-widget="{escape(slug)}" data-widget-name="{escape(heading)}"><article class="academic-record mentoring-record bento-card">
@@ -434,7 +454,7 @@ def render_mentoring(template, profile, details):
         title = f"{heading} mentoring"
         sections = list(details[slug])
         if outcome:
-            sections.append(("Recognition", outcome))
+            sections.append(("Recognition", f"🏆 {outcome}"))
         body = f'''<article class="research-detail mentoring-detail">
           <a class="research-return" href="/teaching/#mentoring">← All mentoring</a>
           <header>
@@ -507,6 +527,9 @@ def render_academic_records(template, profile, labels, details, section):
         </article></li>''')
 
         source_link = f'\n            <div class="publication-links">{source}</div>' if source else ""
+        sections = list(details[slug])
+        if patents:
+            sections.append(("Inventors", item["inventors"] + "."))
         body = f'''<article class="research-detail">
           <a class="research-return" href="/{section}/">← {back_label}</a>
           <header>
@@ -515,7 +538,7 @@ def render_academic_records(template, profile, labels, details, section):
             <p class="academic-record__code">{code}</p>
             <p class="publication-summary">{caption}</p>{source_link}
           </header>
-          <div class="research-article-body">{article_sections(details[slug])}</div>
+          <div class="research-article-body">{article_sections(sections)}</div>
         </article>'''
         search_description = description if patents else (
             f'{name} was a teaching assistant for {item["name"]} ({item["code"]}) '
@@ -548,6 +571,7 @@ def render_research(template, profile, details):
         "furnace-process-forecasting": ("furnace", "furnace"),
         "surface-defect-detection": ("record", "inspection"),
         "informs-2026": ("research", "timeseries"),
+        "kiie-korms-2023": ("kiie", "anomaly"),
     }
     name = profile["name"]
     introduction = "I study how models learn from noisy industrial data and how to choose a classifier for each time series."
@@ -574,7 +598,7 @@ def render_research(template, profile, details):
             image, subject = covers[slug]
             cover = (
                 f'\n          <div class="publication-cover publication-cover--{subject}">'
-                f'<img alt="" decoding="async" src="{artwork(image)}"></div>'
+                f'<img alt="" decoding="async" src="{animated_artwork(image)}"></div>'
             )
         abstract = item.get("abstract")
         overview_href = f"/{route}/#abstract" if abstract else f"/{route}/"
@@ -591,13 +615,15 @@ def render_research(template, profile, details):
         </article></li>''')
 
         credit = f'{item["credit"]} · {item["role"]}'
-        detail_links = f'<div class="publication-links">{source}</div>' if source else ""
+        detail_links = f'\n            <div class="publication-links">{source}</div>' if source else ""
         detail_image = DEFAULT_IMAGE
         detail_cover = ""
-        if slug == "furnace-process-forecasting":
-            detail_image = (artwork("furnace"), "Pixel-art induction furnace and a temperature monitor")
-            src, alt = map(escape, detail_image)
-            detail_cover = f'\n          <img class="publication-detail-image" src="{src}" alt="{alt}" width="960" height="640">'
+        if slug in covers and slug in ("furnace-process-forecasting", "kiie-korms-2023"):
+            alt = ("Pixel-art induction furnace and a temperature monitor" if image == "furnace"
+                   else "A magnifying glass reveals a hairline crack on a sample tile")
+            detail_image = (artwork(image), alt)
+            height = 640 if image == "furnace" else 540
+            detail_cover = f'\n          <img class="publication-detail-image" src="{animated_artwork(image)}" alt="{alt}" width="960" height="{height}">'
         abstract_section = ""
         if abstract:
             attribution = escape(abstract.get("credit", ""))
@@ -617,8 +643,7 @@ def render_research(template, profile, details):
             <h1>{escape(title)}</h1>
             {citation}
             <p class="publication-credit">{escape(credit)}</p>
-            {summary}
-            {detail_links}
+            {summary}{detail_links}
           </header>{detail_cover}
           <div class="research-article-body">{abstract_section}{article_sections(details[slug])}</div>
         </article>'''

@@ -4,8 +4,10 @@ An English portfolio and a Typst CV built from the same records. The site is pub
 
 ## Update the portfolio
 
-1. Edit `content/profile.json` for the shared profile, research, projects, patents, and teaching records. Use one record per course. Set `featured` to `true` to include a research entry on the homepage.
-2. Edit `content/details.json` for the bilingual long-form copy. Match each detail to its route slug. Update Korean labels and translations of shared records in `content/profile.ko.json` using the fields in `TRANSLATION_KEYS` in `tools/build.py`. Use [im-not-ai's Korean editing guide](https://github.com/epoko77-ai/im-not-ai/tree/c07df14d9f68da482ff5183591808a7d132d4a71/codex/skills/humanize-korean) when drafting or revising Korean copy. Preserve roles, dates, technical terms, and source claims.
+Follow [DESIGN.md](DESIGN.md) for writing, visual tokens, motion, Skills Park data and release checks.
+
+1. Edit `content/profile.json` for shared records. Use one record per course. Set `featured` to `true` to include a research entry on Research. The CV lists every research entry, so keep the source public and publication-ready.
+2. Edit the English sections of `content/details.json` for long-form copy. Match each detail to its route slug. Preserve roles, dates, technical terms and source claims.
 3. Run `python tools/build.py --site-only` with Python 3.10+ to regenerate the site. Run `python tools/build.py` with Typst 0.15.1 to rebuild the PDF too. If Typst is outside PATH, pass its path with `--typst`.
 4. Preview with `python -m http.server 8000 --directory docs`. Review the home page and affected details at desktop and mobile widths before committing the source and generated files.
 

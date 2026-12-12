@@ -48,7 +48,7 @@ body {
 body {
   --landscape-height: clamp(35rem, max(88svh, 64vw), 76rem);
   --landscape-fade: linear-gradient(to bottom, transparent 74%, var(--portfolio-paper) 98%);
-  background-image: var(--landscape-fade), url("/assets/portfolio-art/field-station.webp");
+  background-image: var(--landscape-fade), url("/assets/portfolio-art/field-station.gif");
   background-position: center top;
   background-repeat: no-repeat;
   background-size:
@@ -61,6 +61,12 @@ body {
     --landscape-height: clamp(34rem, 72svh, 38rem);
     --landscape-fade: linear-gradient(to bottom, rgb(248 248 244 / 12%), rgb(248 248 244 / 52%) 69%, var(--portfolio-paper) 98%);
     background-position: center top, 8% top;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body {
+    background-image: var(--landscape-fade), url("/assets/portfolio-art/field-station.webp");
   }
 }
 
@@ -115,6 +121,14 @@ body::before {
 .case-modal__body li,
 .case-study-figure figcaption {
   color: var(--portfolio-copy);
+}
+
+.copy-highlight {
+  background: linear-gradient(transparent 54%, #c8e4b9 54%, #c8e4b9 94%, transparent 94%);
+  color: var(--portfolio-ink);
+  font-weight: 700;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
 }
 
 .case-modal__body {

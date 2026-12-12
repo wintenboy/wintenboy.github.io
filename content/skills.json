@@ -8,6 +8,11 @@
     {"name": "PyTorch", "icon": "pytorch.svg", "sprite": {"column": 4}, "color": "#e97150", "district": "training", "description": "Deep learning framework for training models and experimenting with tensor computation."},
     {"name": "Linux", "icon": "linux.png", "sprite": {"column": 5}, "color": "#d8a759", "district": "training", "description": "Operating system used to run training jobs, servers, and development tools."},
     {"name": "Docker", "icon": "docker.svg", "sprite": {"column": 6}, "color": "#429ac8", "district": "docks", "description": "Container tooling for keeping application runtimes reproducible across machines."},
-    {"name": "Jenkins", "icon": "jenkins.svg", "href": "https://www.jenkins.io/", "sprite": {"column": 7}, "color": "#cf6e73", "district": "docks", "description": "Automation server for building, testing, and delivering software through pipelines."}
+    {"name": "Jenkins", "icon": "jenkins.svg", "href": "https://www.jenkins.io/", "sprite": {"column": 7}, "color": "#cf6e73", "district": "docks", "description": "Automation server for building, testing, and delivering software through pipelines."},
+    {"name": "Python", "icon": "python.png", "sprite": {"file": "python-walk.png", "frames": 4}, "color": "#5288b6", "district": "workshop", "description": "I use Python to explore data, run experiments and compare models."},
+    {"name": "Rust", "icon": "rust.png", "sprite": {"file": "rust-walk.png", "frames": 4}, "color": "#c36344", "district": "workshop", "description": "A systems language for building fast tools with explicit memory ownership."},
+    {"name": "LangChain", "icon": "langchain.png", "sprite": {"file": "langchain-walk.png", "frames": 4}, "color": "#449a90", "district": "agent", "description": "Connects language models to tools and external data."},
+    {"name": "LangGraph", "icon": "langgraph.png", "sprite": {"file": "langgraph-walk.png", "frames": 4}, "color": "#8979bd", "district": "agent", "description": "I use graphs to keep track of what an agent has done and choose its next step."},
+    {"name": "Pydantic AI", "icon": "pydanticai.png", "sprite": {"file": "pydanticai-walk.png", "frames": 4}, "color": "#cb548a", "district": "workshop", "description": "Checks the data an agent returns against typed Python models."}
   ]
 }

@@ -1,14 +1,15 @@
 #let d = json("../content/profile.json")
+#let catalog = json("../content/skills.json")
 #let ink = rgb("#142942")
 #let blue = rgb("#215479")
 #let muted = rgb("#425671")
 #let rule-color = rgb("#a9bad7")
 #set document(title: d.name + " | Curriculum Vitae", author: d.name)
 #set page(paper: "a4", margin: (x: 17mm, top: 14mm, bottom: 15mm), numbering: "1")
-#set text(font: "New Computer Modern", size: 11pt, fill: ink)
-#set par(leading: .62em, justify: false)
+#set text(font: "New Computer Modern", size: 10.5pt, fill: ink)
+#set par(leading: .48em, justify: false)
 #show link: set text(fill: blue)
-#let section(title) = block(above: 12pt, below: 6pt, width: 100%, sticky: true, stack(
+#let section(title) = block(above: 9pt, below: 5pt, width: 100%, sticky: true, stack(
   spacing: 4pt,
   text(size: 13pt, weight: "bold", fill: blue, title),
   line(length: 100%, stroke: .55pt + rule-color),
@@ -56,7 +57,11 @@
     text(weight: "bold", item.name), text(size: 9.5pt, fill: muted, item.period)),
   [#text(fill: muted)[#item.organization · #item.role] #linebreak() #item.summary],
 ))
-#let records(items, render) = items.map(render).join(v(5pt))
+#let records(items, render) = items.map(render).join(v(3pt))
+#let degree(item) = entry(item + (detail: [#item.detail #linebreak() #text(fill: muted)[GPA #item.gpa · Advisor #item.advisor]],))
+#let credential(item) = grid(columns: (1fr, auto), column-gutter: 6pt,
+  [#strong(item.name) · #item.detail#if "distinction" in item [ · #item.distinction]],
+  text(size: 9.5pt, fill: muted, item.period))
 
 #stack(
   spacing: 8pt,
@@ -68,7 +73,7 @@
 #section("Professional experience")
 #records(d.professional_experience, professional)
 #section("Education")
-#records(d.education, entry)
+#records(d.education, degree)
 #section("Research experience")
 #records(d.experience, entry)
 #section("Research interests")
@@ -78,6 +83,7 @@
 #section("Patents")
 #records(d.patents, patent)
 
+#pagebreak()
 #section("Projects")
 #records(d.projects, project)
 #section("Teaching")
@@ -85,4 +91,8 @@
 #section("Mentoring")
 #records(d.mentoring, mentorship)
 #section("Honors")
-#records(d.recognition, entry)
+#records(d.recognition, credential)
+#section("Certifications")
+#records(d.certifications, credential)
+#section("Skills")
+#catalog.skills.map(skill => skill.name).join(" · ")

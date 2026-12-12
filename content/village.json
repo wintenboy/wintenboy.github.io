@@ -1,0 +1,50 @@
+{
+  "items": {
+    "minnow": {"name": "Sky minnow", "source": "pond", "cm": [6, 15]},
+    "koi": {"name": "Sun koi", "source": "pond", "cm": [25, 62]},
+    "perch": {"name": "Leaf perch", "source": "pier", "cm": [12, 32]},
+    "ray": {"name": "Star ray", "source": "pier", "cm": [33, 80]},
+    "pear": {"name": "Pear", "source": "orchard"},
+    "daisy": {"name": "Daisy", "source": "garden"},
+    "shell": {"name": "Shell", "source": "beach"}
+  },
+  "spots": [
+    {"id": "pond", "name": "Plaza pond", "district": "festival", "at": [1194, 814], "stop": [1085, 753], "fish": ["minnow", "koi"]},
+    {"id": "pier", "name": "West pier", "district": "docks", "at": [495, 710], "stop": [495, 528], "fish": ["perch", "ray"]},
+    {"id": "orchard", "name": "Pear tree", "district": "festival", "at": [579, 663], "stop": [640, 594], "item": "pear"},
+    {"id": "garden", "name": "Daisy patch", "district": "design", "at": [506, 660], "stop": [506, 528], "item": "daisy"},
+    {"id": "beach", "name": "Shell bank", "district": "docks", "at": [1030, 616], "stop": [1030, 528], "item": "shell"}
+  ],
+  "villagers": [
+    {
+      "id": "pip", "name": "Pip", "district": "festival",
+      "route": [[768, 416], [768, 320], [768, 463], [900, 480], [900, 594], [768, 595], [640, 594], [640, 480]],
+      "gift": "A bamboo rod gives you more time to reel in a fish.",
+      "requests": [
+        ["pear", "I promised the ducks a picnic. Could you pick a pear by the popcorn stand?", "I'll cut this into little slices. Take my spare bamboo rod!"],
+        ["minnow", "I'm drawing the pond for my field notes. Can you bring me a sky minnow?", "Look at that blue tail! I'll sketch it before we let it go."],
+        ["daisy", "I need a daisy from Design Garden for the last page of my notebook.", "A pressed daisy is the perfect bookmark."]
+      ]
+    },
+    {
+      "id": "maple", "name": "Maple", "district": "design",
+      "route": [[609, 528], [990, 528], [768, 528], [768, 756], [768, 528]],
+      "gift": "A woven basket doubles what you gather.",
+      "requests": [
+        ["daisy", "Will you bring me one daisy from the garden? I'm weaving a basket.", "There! A flower on the handle. This basket is yours."],
+        ["shell", "A shell from Container Docks would make a lovely wind chime.", "Hear that? My garden sounds like the sea."],
+        ["koi", "I want to match the colors of a sun koi from the plaza pond.", "Gold and orange! I'll plant marigolds by the fountain."]
+      ]
+    },
+    {
+      "id": "nori", "name": "Nori", "district": "docks",
+      "route": [[930, 528], [1230, 528], [768, 528], [550, 528]],
+      "gift": "A silver lure attracts rare fish more often.",
+      "requests": [
+        ["shell", "Could you find a shell on this bank? I need one to polish my lure.", "It shines again. Take this silver lure out for a cast!"],
+        ["perch", "I saw a flash of green near the west pier. Could you catch a leaf perch?", "A leaf perch! Now I know which fish is nibbling my line."],
+        ["ray", "Try the silver lure at the pier. I'd love to see a star ray.", "Those little speckles look just like the night sky."]
+      ]
+    }
+  ]
+}

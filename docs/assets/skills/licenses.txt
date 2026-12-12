@@ -1,5 +1,8 @@
 Skills card icon artwork
 
+Python, Rust, LangChain, LangGraph and Pydantic AI icons come from Seungyeol Ryu's CV artwork.
+The individual walk strips, neighbors and inventory sprites are original drawings from tools/render-residents.mjs.
+
 Codex and Claude: Lobe Icons — https://github.com/lobehub/lobe-icons
 Figma, PyTorch, and Docker: Devicon — https://github.com/devicons/devicon
 Flower: Flower Labs — https://flower.ai/static/images/icon/icon.png

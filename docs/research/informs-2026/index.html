@@ -30,7 +30,7 @@
   <meta name="theme-color" content="#dcf3f0">
   <link rel="preload" href="/assets/fonts/nunito-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/assets/portfolio-nav.css?v=drag-tabs" data-astro-transition-persist="portfolio-nav-drag-tabs">
-  <link rel="stylesheet" href="/assets/portfolio-theme.css?v=drag-tabs" data-astro-transition-persist="portfolio-theme-drag-tabs">
+  <link rel="stylesheet" href="/assets/portfolio-theme.css?v=field-loops" data-astro-transition-persist="portfolio-theme-field-loops">
   <script type="module" src="/assets/portfolio-nav.js?v=drag-tabs"></script>
 </head>
 <body class="research-page" id="top">
@@ -47,7 +47,7 @@
             <p class="publication-summary">Using a language model to choose a classifier for each incoming time series.</p>
             <div class="publication-links"><a href="https://www.informs.org/Meetings-Conferences/INFORMS-Conference-Calendar/2026-INFORMS-Annual-Meeting">Conference information</a></div>
           </header>
-          <div class="research-article-body"><section><h2>Picking a classifier for each input</h2><p>A classifier can rank first on a dataset and still miss a series that another model gets right. The router reads dataset metadata, tokens made from the series, and a text description. It picks a pre-trained classifier, which then predicts the class.</p></section>
+          <div class="research-article-body"><section><h2>Picking a classifier for each input</h2><p>A classifier can rank first on a dataset and still miss a series that another model gets right. Our router picks <strong class="copy-highlight">a classifier for each time series</strong> using dataset metadata, tokens from the series, and a text description.</p></section>
 <section><h2>Training the router</h2><p>Several classifiers can get the same example right. We used Partial Cross-Entropy and Reinforcement Learning from Calibrated Decision to train the router on those examples. At INFORMS I compared this with running one classifier per dataset across 18 UCR 2019 datasets.</p></section></div>
         </article>
   </main>

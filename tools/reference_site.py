@@ -10,7 +10,7 @@ from seo import SITE_URL, page_head, profile_schema
 ROOT = Path(__file__).resolve().parents[1]
 FRONTEND = ROOT / "site/reference"
 ART = "/assets/portfolio-art/retro"
-TAB_WIDGET_STYLE = '<link rel="stylesheet" href="/assets/portfolio-widgets.css?v=shared-rail">'
+TAB_WIDGET_STYLE = '<link rel="stylesheet" href="/assets/portfolio-widgets.css?v=research-grid">'
 WIDGET_EDITOR_ASSETS = (
     '<link rel="stylesheet" href="/assets/widget-layout.css?v=retro-widgets">\n'
     '  <script type="module" src="/assets/widget-layout.js?v=hold-to-edit"></script>'
@@ -19,8 +19,9 @@ TOKEN = re.compile(r"@@WB_([A-Z_0-9]+)@@")
 PORTFOLIO_THEME = (
     '<meta name="theme-color" content="#dcf3f0">\n'
     '  <link rel="preload" href="/assets/fonts/nunito-latin.woff2" as="font" type="font/woff2" crossorigin>\n'
-    '  <link rel="stylesheet" href="/assets/portfolio-nav.css?v=shared-rail" data-astro-transition-persist="portfolio-nav">\n'
-    '  <link rel="stylesheet" href="/assets/portfolio-theme.css?v=shared-rail" data-astro-transition-persist="portfolio-theme">'
+    '  <link rel="stylesheet" href="/assets/portfolio-nav.css?v=drag-tabs" data-astro-transition-persist="portfolio-nav-drag-tabs">\n'
+    '  <link rel="stylesheet" href="/assets/portfolio-theme.css?v=drag-tabs" data-astro-transition-persist="portfolio-theme-drag-tabs">\n'
+    '  <script type="module" src="/assets/portfolio-nav.js?v=drag-tabs"></script>'
 )
 
 
@@ -170,7 +171,7 @@ def render_portfolio_header(route):
         if slug == section:
             page = "page" if slug == route else "location"
             current = f' aria-current="{page}"'
-        links.append(f'<a class="nav-link" href="{href}"{current}>{label}</a>')
+        links.append(f'<a class="nav-link" href="{href}" draggable="false"{current}>{label}</a>')
 
     return (
         '<header class="site-header portfolio-header" aria-label="Primary navigation">'

@@ -74,12 +74,6 @@ main h1 {
   font-weight: 700;
 }
 
-@media (max-width: 720px) {
-  :root {
-    --portfolio-nav-height: 82px;
-  }
-}
-
 body::before {
   opacity: 0.17;
   animation: none;

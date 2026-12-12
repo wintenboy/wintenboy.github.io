@@ -3,6 +3,20 @@
     "hyundai-green-food-cds": [
       ["The forecasting projects", "One project examined price signals for U.S. pork. The other developed a beef price forecasting model. Both projects addressed how to anticipate price changes when purchasing imported meat."]
     ],
+    "sk-hynix-dss-8th-cohort": [
+      [
+        "Reducing SSD qualification test time",
+        "The project is planning an agent that uses historical test and failure records to propose shorter test sequences for entire SSD lots. The planned comparison weighs estimated time savings against the risk of missed defects. Engineers will review the evidence behind each proposed change."
+      ],
+      [
+        "Generating patterns for optical proximity correction",
+        "The project plans to identify full-chip design patterns that existing calibration data cover poorly. A diffusion model conditioned on optical features will generate patterns for those gaps. The planned evaluation measures pattern coverage and the accuracy of the recalibrated model on separate verification layouts."
+      ],
+      [
+        "Research mentoring",
+        "I reviewed key papers with the researchers, helped refine their research questions, and advised on experiment design and evaluation criteria."
+      ]
+    ],
     "sk-hynix-dss-7th-cohort": [
       [
         "Anomaly detection in stack bonding",
@@ -86,6 +100,10 @@
     ],
     "care-product-recommendations": [
       ["Product similarity and the care setting", "The application uses a multimodal model trained with structured patient data and text from consultations and product reviews. The system checks product similarity, then checks whether the shortlisted products fit the care setting."]
+    ],
+    "special-topics-semiconductor-data-science-1": [
+      ["Course focus", "The course applies data science to semiconductor manufacturing. Its topics include association rule learning, class imbalance, and data preprocessing. Students review research papers and develop plans for their own projects."],
+      ["Teaching assistance", "I helped prepare course materials, explained the requirements for key paper and research plan presentations, and supported assessment for presentations and exams."]
     ],
     "machine-learning-1": [
       ["Regression assignment", "I helped prepare an assignment on predicting plate-tip warping from rolling-process measurements. The handout asked students to handle missing values and categorical variables, then compare multiple linear regression, Ridge, and Lasso. The submission included train and validation scores for R² and RMSE and a cross-validation result for a regularized model."],

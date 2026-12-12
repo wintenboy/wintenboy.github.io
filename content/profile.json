@@ -252,6 +252,14 @@
   ],
   "teaching": [
     {
+      "id": "special-topics-semiconductor-data-science-1",
+      "name": "Special Topics in Semiconductor Data Science 1",
+      "code": "DSS6011-01",
+      "institution": "Yonsei University",
+      "role": "Teaching assistant",
+      "period": "Fall 2026"
+    },
+    {
       "id": "machine-learning-1",
       "name": "Machine Learning 1",
       "code": "DSS6003",
@@ -288,6 +296,18 @@
       "summary": "Mentored two Hyundai Green Food employees on forecasting prices for imported meat procurement.",
       "outcome": "Both mentees received Excellence Awards.",
       "logo": "hyundai-green-food.png"
+    },
+    {
+      "id": "sk-hynix-dss-8th-cohort",
+      "name": "DSS program, 8th cohort",
+      "title": "DSS 8th Cohort",
+      "detail": "SK hynix",
+      "period": "Fall 2026–present",
+      "role": "Research mentor",
+      "host": "Yonsei University",
+      "topic": "SSD qualification testing and lithography pattern generation",
+      "summary": "Mentoring two semiconductor research projects on reducing SSD qualification test time and generating calibration patterns for optical proximity correction.",
+      "logo": "sk-hynix.jpg"
     },
     {
       "id": "sk-hynix-dss-7th-cohort",

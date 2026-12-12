@@ -630,7 +630,10 @@ def render_research(template, profile, details):
     index_body = f'''<header class="research-mast">
       <div class="research-mast__row">
         <h1>Research</h1>
-        <a class="research-scholar" href="{escape(scholar_url(profile))}" target="_blank" rel="noopener noreferrer">Google Scholar <span aria-hidden="true">↗</span></a>
+        <a class="research-scholar" href="{escape(scholar_url(profile))}" target="_blank" rel="noopener noreferrer">
+          <img src="/assets/google-scholar.svg" alt="" width="17" height="17">
+          Google Scholar <span aria-hidden="true">↗</span>
+        </a>
       </div>
       <p class="research-deck">{escape(introduction)}</p>
     </header>
